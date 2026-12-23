@@ -1,0 +1,1 @@
+{"type":"minecraft:block","random_sequence":"createtelecom:blocks/tower_mast","pools":[{"rolls":1.0,"conditions":[{"condition":"minecraft:survives_explosion"}],"bonus_rolls":0.0,"entries":[{"name":"createtelecom:tower_mast","type":"minecraft:item"}]}]}

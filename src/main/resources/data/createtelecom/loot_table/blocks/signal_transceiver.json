@@ -1,0 +1,1 @@
+{"type":"minecraft:block","random_sequence":"createtelecom:blocks/signal_transceiver","pools":[{"rolls":1.0,"conditions":[{"condition":"minecraft:survives_explosion"}],"bonus_rolls":0.0,"entries":[{"name":"createtelecom:signal_transceiver","type":"minecraft:item"}]}]}

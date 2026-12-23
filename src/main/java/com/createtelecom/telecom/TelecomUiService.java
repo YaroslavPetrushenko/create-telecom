@@ -1,0 +1,717 @@
+package com.createtelecom.telecom;
+
+import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
+import com.createtelecom.blockentity.ProviderServerBlockEntity;
+import com.createtelecom.network.NetworkSnapshot;
+import com.createtelecom.network.ProviderNetwork;
+import com.createtelecom.network.TelecomPayloads.MessageLine;
+import com.createtelecom.network.TelecomPayloads.OfferLine;
+import com.createtelecom.network.TelecomPayloads.PhoneActionPayload;
+import com.createtelecom.network.TelecomPayloads.PhoneScreenPayload;
+import com.createtelecom.network.TelecomPayloads.TerminalActionPayload;
+import com.createtelecom.network.TelecomPayloads.TerminalScreenPayload;
+import com.createtelecom.network.TelecomPayloads.UiNoticePayload;
+import com.createtelecom.network.TelecomPayloads.WifiActionPayload;
+import com.createtelecom.network.TelecomPayloads.WifiNetworkLine;
+import com.createtelecom.network.TelecomPayloads.WifiScanPayload;
+import com.createtelecom.network.TelecomPayloads.TariffEditorSavePayload;
+import com.createtelecom.network.TelecomPayloads.ProviderStaffActionPayload;
+import com.createtelecom.network.TelecomPayloads.ProviderStaffPayload;
+import com.createtelecom.network.TelecomPayloads.StaffLine;
+import com.createtelecom.blockentity.RouterBlockEntity;
+import com.createtelecom.blockentity.HomeComputerBlockEntity;
+import com.createtelecom.network.ServerMultiblock;
+import com.createtelecom.provider.ProviderData;
+import com.createtelecom.provider.ProviderSavedData;
+import com.createtelecom.provider.TariffOffer;
+import com.createtelecom.provider.TariffType;
+import com.createtelecom.registry.ModDataComponents;
+import com.createtelecom.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * Server-side UI service. Builds snapshots for screens and performs all
+ * actions after re-validating every value.
+ */
+public final class TelecomUiService {
+    private static final double TERMINAL_SERVER_RANGE = 8.0D;
+    private TelecomUiService() {
+    }
+
+    public static void openPhone(ServerPlayer player, ItemStack phoneStack) {
+        if (!(phoneStack.getItem() instanceof com.createtelecom.item.PhoneItem)) {
+            phoneStack = PhoneInventory.findPhone(player);
+        }
+        if (phoneStack.isEmpty()) {
+            sendNotice(player, "Телефон не найден в инвентаре.", true);
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, buildPhoneScreen(player, phoneStack));
+    }
+
+    public static PhoneScreenPayload buildPhoneScreen(ServerPlayer player, ItemStack phoneStack) {
+        PhoneData phoneData = PhoneInventory.phoneData(phoneStack);
+        SimData sim = PhoneInventory.simData(phoneStack);
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+
+        boolean hasSim = sim != null;
+        String number = hasSim ? sim.phoneNumber() : "";
+        String providerName = "";
+        String tariffName = "";
+        boolean tariffActive = hasSim && sim.hasActiveTariff(now);
+        long remainingTicks = hasSim ? sim.remainingTicks(now) : 0L;
+        if (hasSim) {
+            ProviderData provider = ProviderSavedData.get(level).getProvider(sim.providerId());
+            providerName = provider == null ? "?" : provider.getName();
+            if (tariffActive) {
+                tariffName = sim.tariffName();
+            }
+        }
+
+        SignalService.SignalInfo signal = SignalService.signalFor(level, player, phoneData);
+        HomeInternetService.WifiInfo wifi = HomeInternetService.findConnectedWifi(level, player, phoneData);
+        String wifiProviderName = "";
+        if (wifi.connected()) {
+            ProviderData wifiProvider = ProviderSavedData.get(level).getProvider(wifi.providerId());
+            wifiProviderName = wifiProvider == null ? "?" : wifiProvider.getName();
+        }
+
+        List<MessageLine> messages = new ArrayList<>();
+        if (hasSim) {
+            for (MessageRecord message : ProviderSavedData.get(level).getMessages()) {
+                boolean outgoing = message.getFromNumber().equals(number);
+                if (!outgoing && !message.getToNumber().equals(number)) {
+                    continue;
+                }
+                messages.add(new MessageLine(
+                        outgoing ? message.getToNumber() : message.getFromNumber(),
+                        message.getText(),
+                        outgoing,
+                        message.isDelivered()));
+            }
+            if (messages.size() > 16) {
+                messages = new ArrayList<>(messages.subList(messages.size() - 16, messages.size()));
+            }
+        }
+
+        return new PhoneScreenPayload(hasSim, number, providerName, tariffName,
+                tariffActive, remainingTicks, phoneData.maxGeneration(),
+                wifi.connected(), wifiProviderName, signal.connected(),
+                signal.effectiveGeneration(), signal.strength(), List.copyOf(messages));
+    }
+
+    public static void handlePhoneAction(ServerPlayer player, PhoneActionPayload payload) {
+        ItemStack phoneStack = PhoneInventory.findPhone(player);
+        if (phoneStack.isEmpty()) {
+            sendNotice(player, "Телефон не найден в инвентаре.", true);
+            return;
+        }
+        if ("wifi_scan".equals(payload.action())) {
+            if (!PhoneInventory.phoneData(phoneStack).hasSim()) {
+                sendNotice(player, "Без SIM телефон не работает.", true);
+                return;
+            }
+            sendWifiScan(player, phoneStack);
+            return;
+        }
+
+        String notice = "";
+        boolean error = false;
+        switch (payload.action()) {
+            case "send" -> {
+                MessageService.SendResult result = MessageService.trySendFromPhone(
+                        player, payload.recipient().trim(), payload.text());
+                notice = result.message();
+                error = !result.ok();
+            }
+            case "insert" -> {
+                PhoneData data = PhoneInventory.phoneData(phoneStack);
+                if (data.hasSim()) {
+                    notice = "В телефоне уже есть SIM.";
+                    error = true;
+                } else {
+                    ItemStack simStack = takeSimFromInventory(player);
+                    if (simStack.isEmpty()) {
+                        notice = "В инвентаре нет SIM-карты.";
+                        error = true;
+                    } else {
+                        phoneStack.set(ModDataComponents.PHONE_DATA.get(), data.withSim(simStack));
+                        notice = "SIM установлена в телефон.";
+                    }
+                }
+            }
+            case "eject" -> {
+                PhoneData data = PhoneInventory.phoneData(phoneStack);
+                if (!data.hasSim()) {
+                    notice = "В телефоне нет SIM.";
+                    error = true;
+                } else {
+                    ItemStack simStack = data.sim().copy();
+                    phoneStack.set(ModDataComponents.PHONE_DATA.get(), data.withSim(ItemStack.EMPTY));
+                    if (!player.addItem(simStack)) {
+                        player.drop(simStack, false);
+                    }
+                    notice = "SIM извлечена.";
+                }
+            }
+            case "upgrade" -> {
+                PhoneData data = PhoneInventory.phoneData(phoneStack);
+                int bestGeneration = data.maxGeneration();
+                int bestModuleIndex = -1;
+                for (int i = ModItems.PHONE_MODULES.size() - 1; i >= 0; i--) {
+                    int generation = i + 2;
+                    if (generation > data.maxGeneration()
+                            && player.getInventory().contains(new ItemStack(ModItems.PHONE_MODULES.get(i).get()))) {
+                        bestGeneration = generation;
+                        bestModuleIndex = i;
+                        break;
+                    }
+                }
+                if (bestModuleIndex < 0) {
+                    notice = "В инвентаре нет подходящего модуля поколения.";
+                    error = true;
+                } else {
+                    Item module = ModItems.PHONE_MODULES.get(bestModuleIndex).get();
+                    for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                        ItemStack slot = player.getInventory().getItem(i);
+                        if (slot.is(module)) {
+                            slot.shrink(1);
+                            break;
+                        }
+                    }
+                    phoneStack.set(ModDataComponents.PHONE_DATA.get(),
+                            data.withMaxGeneration(bestGeneration));
+                    notice = "Телефон улучшен до " + bestGeneration + "G.";
+                }
+            }
+            case "refresh" -> {
+            }
+            default -> {
+                notice = "Неизвестное действие телефона.";
+                error = true;
+            }
+        }
+
+        if (player.getInventory() != null) {
+            player.getInventory().setChanged();
+        }
+        PacketDistributor.sendToPlayer(player, buildPhoneScreen(player, phoneStack));
+        if (!notice.isEmpty()) {
+            sendNotice(player, notice, error);
+        }
+    }
+
+    private static void sendWifiScan(ServerPlayer player, ItemStack phoneStack) {
+        PhoneData phoneData = PhoneInventory.phoneData(phoneStack);
+        List<WifiNetworkLine> lines = new ArrayList<>();
+        ProviderSavedData savedData = ProviderSavedData.get(player.serverLevel());
+        for (HomeInternetService.WifiEntry entry
+                : HomeInternetService.scanAvailableWifi(player.serverLevel(), player, phoneData)) {
+            ProviderData provider = savedData.getProvider(entry.providerId());
+            lines.add(new WifiNetworkLine(entry.ssid(), entry.routerPos(), entry.signalPercent(),
+                    entry.locked(), entry.connected(), provider == null ? "?" : provider.getName()));
+        }
+        PacketDistributor.sendToPlayer(player, new WifiScanPayload(List.copyOf(lines)));
+    }
+
+    public static void handleWifiAction(ServerPlayer player, WifiActionPayload payload) {
+        ItemStack phoneStack = PhoneInventory.findPhone(player);
+        if (phoneStack.isEmpty()) {
+            sendNotice(player, "Телефон не найден в инвентаре.", true);
+            return;
+        }
+        PhoneData phoneData = PhoneInventory.phoneData(phoneStack);
+        if (!phoneData.hasSim()) {
+            sendNotice(player, "Без SIM телефон не работает.", true);
+            return;
+        }
+        String notice = "";
+        boolean error = false;
+        switch (payload.action()) {
+            case "connect" -> {
+                ProviderSavedData savedData = ProviderSavedData.get(player.serverLevel());
+                HomeInternetService.WifiEntry found = HomeInternetService.scanAvailableWifi(
+                                player.serverLevel(), player, phoneData).stream()
+                        .filter(entry -> entry.routerPos().equals(payload.routerPos()))
+                        .findFirst().orElse(null);
+                if (found == null) {
+                    notice = "Сеть недоступна: далеко, нет тарифа или сеть провайдера не работает.";
+                    error = true;
+                } else if (!(player.level().getBlockEntity(payload.routerPos())
+                        instanceof RouterBlockEntity router)) {
+                    notice = "Роутер не найден.";
+                    error = true;
+                } else if (!router.getPassword().isEmpty()
+                        && !router.getPassword().equals(payload.password())) {
+                    notice = "Неверный пароль Wi-Fi.";
+                    error = true;
+                } else {
+                    phoneStack.set(ModDataComponents.PHONE_DATA.get(), phoneData.withWifiRouter(
+                            HomeInternetService.routerKey(player.serverLevel(), payload.routerPos())));
+                    phoneData = PhoneInventory.phoneData(phoneStack);
+                    notice = "Подключено к сети «" + found.ssid() + "».";
+                }
+            }
+            case "disconnect" -> {
+                phoneStack.set(ModDataComponents.PHONE_DATA.get(), phoneData.withWifiRouter(""));
+                phoneData = PhoneInventory.phoneData(phoneStack);
+                notice = "Wi-Fi отключён.";
+            }
+            case "refresh" -> {
+            }
+            default -> {
+                notice = "Неизвестное действие Wi-Fi.";
+                error = true;
+            }
+        }
+        if (player.getInventory() != null) {
+            player.getInventory().setChanged();
+        }
+        sendWifiScan(player, phoneStack);
+        if (!notice.isEmpty()) {
+            sendNotice(player, notice, error);
+        }
+    }
+
+    private static ItemStack takeSimFromInventory(ServerPlayer player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.getItem() == ModItems.SIM_CARD.get() && stack.has(ModDataComponents.SIM_DATA.get())) {
+                ItemStack result = stack.copyWithCount(1);
+                stack.shrink(1);
+                return result;
+            }
+        }
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.getItem() == ModItems.SIM_CARD.get() && offhand.has(ModDataComponents.SIM_DATA.get())) {
+            ItemStack result = offhand.copyWithCount(1);
+            offhand.shrink(1);
+            return result;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static void openTerminal(ServerPlayer player, BlockPos pos) {
+        if (!(player.level().getBlockEntity(pos) instanceof ProviderTerminalBlockEntity terminal)) {
+            sendNotice(player, "Терминал не найден.", true);
+            return;
+        }
+        if (!hasNearbyProviderServer(player.serverLevel(), pos)) {
+            sendNotice(player, "Терминал не работает: рядом нет сервера провайдера (радиус 8 блоков).", true);
+            return;
+        }
+        if (!isTerminalSpinning(terminal)) {
+            sendNotice(player, "Терминал не работает: подайте вращение Create на его нижний вал.", true);
+            return;
+        }
+        PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, pos, terminal));
+    }
+
+    public static boolean isTerminalSpinning(ProviderTerminalBlockEntity terminal) {
+        return Math.abs(terminal.getSpeed()) > 1.0e-4F && !terminal.isOverStressed();
+    }
+
+    public static boolean hasNearbyProviderServer(ServerLevel level, BlockPos terminalPos) {
+        int range = (int) Math.ceil(TERMINAL_SERVER_RANGE);
+        for (BlockPos pos : BlockPos.betweenClosed(
+                terminalPos.offset(-range, -range, -range),
+                terminalPos.offset(range, range, range))) {
+            if (level.getBlockEntity(pos) instanceof ProviderServerBlockEntity
+                    && pos.distSqr(terminalPos) <= TERMINAL_SERVER_RANGE * TERMINAL_SERVER_RANGE) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static TerminalScreenPayload buildTerminalScreen(ServerPlayer player, BlockPos pos,
+                                                             ProviderTerminalBlockEntity terminal) {
+        ProviderData provider = ProviderSavedData.get(player.serverLevel()).getProvider(terminal.getProviderId());
+        if (provider == null) {
+            return new TerminalScreenPayload(pos, false, "", false, false,
+                    "", 0.0D, 0.0D, 0, 0, 0, 0, 0, 0.0D, 0, 0, List.of());
+        }
+        NetworkSnapshot snapshot = ProviderNetwork.inspect(player.serverLevel(), provider);
+        List<OfferLine> offers = new ArrayList<>();
+        for (TariffOffer offer : provider.getOffers()) {
+            if (offer.getType() != TariffType.MOBILE) {
+                continue;
+            }
+            offers.add(new OfferLine(offer.getId().toString(), offer.getName(),
+                    offer.getType().name(), offer.getDurationDays(),
+                    offer.getPrice().getCount() + " × " + offer.getPrice().getHoverName().getString()));
+        }
+        int cashboxItems = 0;
+        for (ItemStack stack : provider.getCashbox()) {
+            cashboxItems += stack.getCount();
+        }
+        long now = player.serverLevel().getGameTime();
+        int activeUsers = 0;
+        for (ServerPlayer online : player.server.getPlayerList().getPlayers()) {
+            ItemStack phone = PhoneInventory.findPhone(online);
+            if (phone.isEmpty()) {
+                continue;
+            }
+            SimData onlineSim = PhoneInventory.simData(phone);
+            if (onlineSim != null && provider.getId().equals(onlineSim.providerId())
+                    && onlineSim.hasActiveTariff(now)) {
+                activeUsers++;
+            }
+        }
+        int pendingMessages = 0;
+        for (MessageRecord message : ProviderSavedData.get(player.serverLevel()).getMessages()) {
+            if (!message.isDelivered() && provider.getId().equals(message.getProviderId())) {
+                pendingMessages++;
+            }
+        }
+        double trafficLoad = 0.0D;
+        for (var ref : ProviderSavedData.get(player.serverLevel()).getComputers()) {
+            ServerLevel refLevel = player.server.getLevel(ref.dimension());
+            if (refLevel != null && refLevel.isLoaded(ref.pos())
+                    && refLevel.getBlockEntity(ref.pos()) instanceof HomeComputerBlockEntity computer
+                    && computer.isDownloading()
+                    && provider.getId().equals(computer.getTrafficProviderId())) {
+                trafficLoad += computer.getTrafficLoad();
+            }
+        }
+        int faultyServers = 0;
+        for (var ref : provider.getServers()) {
+            ServerLevel refLevel = player.server.getLevel(ref.dimension());
+            if (refLevel != null && refLevel.isLoaded(ref.pos())
+                    && refLevel.getBlockEntity(ref.pos()) instanceof ProviderServerBlockEntity server
+                    && server.isFaulted()) {
+                faultyServers++;
+            }
+        }
+        int terminalRpm = Math.round(Math.abs(terminal.getSpeed()));
+        var positionsByDimension = new java.util.HashMap<
+                net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>,
+                java.util.Set<BlockPos>>();
+        for (GlobalPos ref : provider.getServers()) {
+            positionsByDimension.computeIfAbsent(ref.dimension(),
+                    ignored -> new java.util.HashSet<>()).add(ref.pos());
+        }
+        int registeredServerGroups = 0;
+        for (var positions : positionsByDimension.values()) {
+            registeredServerGroups += ServerMultiblock.groupAll(positions).size();
+        }
+        return new TerminalScreenPayload(pos, true, provider.getName(),
+                provider.canManage(player.getUUID()), provider.isOwner(player.getUUID()),
+                snapshot.code().translationKey(), snapshot.load(), snapshot.capacity(),
+                registeredServerGroups, snapshot.servers().size(), cashboxItems,
+                activeUsers, pendingMessages, trafficLoad, faultyServers, terminalRpm,
+                List.copyOf(offers));
+    }
+
+    public static void handleTerminalAction(ServerPlayer player, TerminalActionPayload payload) {
+        ServerLevel level = player.serverLevel();
+        if (player.distanceToSqr(payload.pos().getX() + 0.5D, payload.pos().getY() + 0.5D,
+                payload.pos().getZ() + 0.5D) > 144.0D) {
+            sendNotice(player, "Терминал слишком далеко.", true);
+            return;
+        }
+        if (!(level.getBlockEntity(payload.pos()) instanceof ProviderTerminalBlockEntity terminal)) {
+            sendNotice(player, "Терминал не найден.", true);
+            return;
+        }
+        if (!hasNearbyProviderServer(level, payload.pos())) {
+            sendNotice(player, "Терминал не работает: рядом нет сервера провайдера.", true);
+            return;
+        }
+        if (!isTerminalSpinning(terminal)) {
+            sendNotice(player, "Терминал не работает: подайте вращение Create на его нижний вал.", true);
+            return;
+        }
+        ProviderData provider = ProviderSavedData.get(level).getProvider(terminal.getProviderId());
+        if (provider == null) {
+            sendNotice(player, "Терминал не привязан к провайдеру.", true);
+            return;
+        }
+        if ("staff".equals(payload.action())) {
+            if (!provider.isOwner(player.getUUID())) {
+                sendNotice(player, "Назначать сотрудников может только владелец провайдера.", true);
+                return;
+            }
+            sendStaffScreen(player, payload.pos(), provider);
+            return;
+        }
+
+        String notice = "";
+        boolean error = false;
+        switch (payload.action()) {
+            case "refresh" -> {
+            }
+            case "cash" -> {
+                if (!provider.isOwner(player.getUUID())) {
+                    notice = "Забрать кассу может только владелец.";
+                    error = true;
+                } else {
+                    int count = BillingService.withdrawCash(player, provider);
+                    notice = count == 0 ? "Касса пуста." : "Из кассы забрано предметов: " + count;
+                }
+            }
+            case "buy" -> {
+                UUID offerId = parseUuid(payload.offerId());
+                TariffOffer offer = provider.findOffer(offerId);
+                if (offer == null) {
+                    notice = "Тариф не найден.";
+                    error = true;
+                } else if (offer.getType() == TariffType.HOME) {
+                    notice = "Домашних тарифов больше нет: роутер подключается по оптоволокну сотрудником провайдера.";
+                    error = true;
+                } else {
+                    BillingService.Result result = BillingService.buyMobile(player, provider, offer);
+                    notice = result.message();
+                    error = !result.ok();
+                }
+            }
+            case "delete_tariff" -> {
+                if (!provider.canManage(player.getUUID())) {
+                    notice = "Удалять тарифы может только владелец или менеджер.";
+                    error = true;
+                } else {
+                    UUID offerId = parseUuid(payload.offerId());
+                    TariffOffer offer = provider.findOffer(offerId);
+                    if (offer == null) {
+                        notice = "Тариф не найден.";
+                        error = true;
+                    } else {
+                        provider.getOffers().remove(offer);
+                        ProviderSavedData.get(level).setDirty();
+                        notice = "Тариф «" + offer.getName() + "» удалён.";
+                    }
+                }
+            }
+            case "add_mobile", "add_home" -> {
+                if ("add_home".equals(payload.action())) {
+                    notice = "Домашние тарифы убраны: роутер подключается по кабелю.";
+                    error = true;
+                } else if (!provider.canManage(player.getUUID())) {
+                    notice = "Создавать тарифы может только владелец или менеджер.";
+                    error = true;
+                } else {
+                    ItemStack price = player.getMainHandItem();
+                    if (price.isEmpty()) {
+                        notice = "Возьмите предмет-цену в основную руку и нажмите ещё раз.";
+                        error = true;
+                    } else {
+                        String name = "Мобильный тариф " + (provider.getOffers().size() + 1);
+                        provider.addOffer(name, TariffType.MOBILE, price.copy(), 30);
+                        ProviderSavedData.get(level).setDirty();
+                        notice = "Создан тариф «" + name + "»: " + price.getCount()
+                                + " × " + price.getHoverName().getString() + " за 30 дней.";
+                    }
+                }
+            }
+            default -> {
+                notice = "Неизвестное действие терминала.";
+                error = true;
+            }
+        }
+
+        if (player.getInventory() != null) {
+            player.getInventory().setChanged();
+        }
+        PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, payload.pos(), terminal));
+        if (!notice.isEmpty()) {
+            sendNotice(player, notice, error);
+        }
+    }
+
+    private static void sendStaffScreen(ServerPlayer player, BlockPos terminalPos, ProviderData provider) {
+        List<StaffLine> staff = new ArrayList<>();
+        staff.add(new StaffLine(provider.getOwner().toString(),
+                playerName(player, provider.getOwner(), provider.getOwnerName()), true));
+        for (UUID manager : provider.getManagers()) {
+            staff.add(new StaffLine(manager.toString(), playerName(player, manager, null), false));
+        }
+        List<StaffLine> candidates = new ArrayList<>();
+        for (ServerPlayer online : player.server.getPlayerList().getPlayers()) {
+            if (provider.getOwner().equals(online.getUUID())
+                    || provider.getManagers().contains(online.getUUID())) {
+                continue;
+            }
+            candidates.add(new StaffLine(online.getUUID().toString(),
+                    online.getName().getString(), false));
+        }
+        candidates.sort(java.util.Comparator.comparing(StaffLine::name));
+        PacketDistributor.sendToPlayer(player,
+                new ProviderStaffPayload(terminalPos, provider.getName(),
+                        List.copyOf(staff), List.copyOf(candidates)));
+    }
+
+    private static String playerName(ServerPlayer context, UUID uuid, String fallback) {
+        ServerPlayer online = context.server.getPlayerList().getPlayer(uuid);
+        if (online != null) {
+            return online.getName().getString();
+        }
+        return fallback == null || fallback.isBlank() ? uuid.toString() : fallback;
+    }
+
+    public static void handleStaffAction(ServerPlayer player, ProviderStaffActionPayload payload) {
+        ServerLevel level = player.serverLevel();
+        if (player.distanceToSqr(payload.terminalPos().getX() + 0.5D,
+                payload.terminalPos().getY() + 0.5D,
+                payload.terminalPos().getZ() + 0.5D) > 144.0D) {
+            sendNotice(player, "Терминал слишком далеко.", true);
+            return;
+        }
+        if (!(level.getBlockEntity(payload.terminalPos()) instanceof ProviderTerminalBlockEntity terminal)) {
+            sendNotice(player, "Терминал не найден.", true);
+            return;
+        }
+        if (!hasNearbyProviderServer(level, payload.terminalPos())
+                || !isTerminalSpinning(terminal)) {
+            sendNotice(player, "Терминал не работает: нужен сервер рядом и вращение вала.", true);
+            return;
+        }
+        ProviderData provider = ProviderSavedData.get(level).getProvider(terminal.getProviderId());
+        if (provider == null) {
+            sendNotice(player, "Терминал не привязан к провайдеру.", true);
+            return;
+        }
+        if (!provider.isOwner(player.getUUID())) {
+            sendNotice(player, "Назначать сотрудников может только владелец провайдера.", true);
+            return;
+        }
+        UUID target = parseUuid(payload.targetId());
+        if (target == null) {
+            sendNotice(player, "Некорректный игрок.", true);
+            return;
+        }
+
+        String notice = "";
+        boolean error = false;
+        switch (payload.action()) {
+            case "add" -> {
+                ServerPlayer targetPlayer = player.server.getPlayerList().getPlayer(target);
+                if (targetPlayer == null) {
+                    notice = "Игрок не в сети.";
+                    error = true;
+                } else if (provider.addManager(target)) {
+                    ProviderSavedData.get(level).setDirty();
+                    notice = targetPlayer.getName().getString() + " назначен сотрудником провайдера.";
+                } else {
+                    notice = "Этот игрок уже является сотрудником.";
+                    error = true;
+                }
+            }
+            case "remove" -> {
+                if (provider.removeManager(target)) {
+                    ProviderSavedData.get(level).setDirty();
+                    notice = "Сотрудник убран.";
+                } else {
+                    notice = "Игрок не является сотрудником.";
+                    error = true;
+                }
+            }
+            case "refresh" -> {
+            }
+            default -> {
+                notice = "Неизвестное действие сотрудников.";
+                error = true;
+            }
+        }
+        sendStaffScreen(player, payload.terminalPos(), provider);
+        if (!notice.isEmpty()) {
+            sendNotice(player, notice, error);
+        }
+    }
+
+    public static void handleTariffEditorSave(ServerPlayer player, TariffEditorSavePayload payload) {
+        ServerLevel level = player.serverLevel();
+        if (player.distanceToSqr(payload.terminalPos().getX() + 0.5D,
+                payload.terminalPos().getY() + 0.5D,
+                payload.terminalPos().getZ() + 0.5D) > 144.0D) {
+            sendNotice(player, "Терминал слишком далеко.", true);
+            return;
+        }
+        if (!(level.getBlockEntity(payload.terminalPos()) instanceof ProviderTerminalBlockEntity terminal)) {
+            sendNotice(player, "Терминал не найден.", true);
+            return;
+        }
+        if (!hasNearbyProviderServer(level, payload.terminalPos())) {
+            sendNotice(player, "Терминал не работает: рядом нет сервера провайдера.", true);
+            return;
+        }
+        if (!isTerminalSpinning(terminal)) {
+            sendNotice(player, "Терминал не работает: подайте вращение Create на его нижний вал.", true);
+            return;
+        }
+        ProviderData provider = ProviderSavedData.get(level).getProvider(terminal.getProviderId());
+        if (provider == null) {
+            sendNotice(player, "Терминал не привязан к провайдеру.", true);
+            return;
+        }
+        if (!provider.canManage(player.getUUID())) {
+            sendNotice(player, "Создавать тарифы может только владелец или менеджер.", true);
+            return;
+        }
+
+        String name = payload.name() == null ? "" : payload.name().trim();
+        if (name.isEmpty() || name.length() > 40) {
+            sendNotice(player, "Название тарифа: от 1 до 40 символов.", true);
+            return;
+        }
+        if (payload.days() < 1 || payload.days() > 3650) {
+            sendNotice(player, "Срок тарифа: от 1 до 3650 дней.", true);
+            return;
+        }
+        if (payload.inventorySlot() < 0
+                || payload.inventorySlot() >= player.getInventory().items.size()) {
+            sendNotice(player, "Некорректный слот предмета-цены.", true);
+            return;
+        }
+        ItemStack source = player.getInventory().items.get(payload.inventorySlot());
+        if (source.isEmpty()) {
+            sendNotice(player, "В выбранном слоте нет предмета.", true);
+            return;
+        }
+        if (payload.count() < 1 || payload.count() > source.getMaxStackSize()) {
+            sendNotice(player, "Количество должно быть от 1 до " + source.getMaxStackSize() + ".", true);
+            return;
+        }
+        TariffType type;
+        try {
+            type = TariffType.valueOf(payload.tariffType());
+        } catch (IllegalArgumentException e) {
+            sendNotice(player, "Неизвестный тип тарифа.", true);
+            return;
+        }
+        if (type != TariffType.MOBILE) {
+            sendNotice(player, "Домашних тарифов нет: роутер подключается по кабелю сотрудником провайдера.", true);
+            return;
+        }
+
+        ItemStack price = source.copyWithCount(payload.count());
+        provider.addOffer(name, type, price, payload.days());
+        ProviderSavedData.get(level).setDirty();
+        PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, payload.terminalPos(), terminal));
+        sendNotice(player, "Тариф «" + name + "» создан: " + price.getCount()
+                + " × " + price.getHoverName().getString() + " / " + payload.days() + " дн.", false);
+    }
+
+    private static UUID parseUuid(String value) {
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static void sendNotice(ServerPlayer player, String message, boolean error) {
+        PacketDistributor.sendToPlayer(player, new UiNoticePayload(message, error));
+    }
+}

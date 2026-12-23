@@ -1,0 +1,105 @@
+package com.createtelecom.blockentity;
+
+import com.createtelecom.registry.ModBlockEntities;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
+
+/**
+ * Transmitter/receiver at the top of a provider tower. Level is numeric and
+ * not limited to three; generation is a separate data-driven scale (2G..).
+ */
+public class SignalTransceiverBlockEntity extends KineticBlockEntity {
+    public static final int MIN_LEVEL = 1;
+    public static final int MIN_GENERATION = 2;
+    public static final int DEFAULT_MAX_GENERATION = 6;
+
+    private int level = MIN_LEVEL;
+    private int generation = MIN_GENERATION;
+    private boolean mainTower;
+    private int antennaLevel;
+    private int amplifierLevel;
+
+    public SignalTransceiverBlockEntity(BlockPos pos, BlockState state) {
+        this(ModBlockEntities.SIGNAL_TRANSCEIVER.get(), pos, state);
+    }
+
+    public SignalTransceiverBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public int getUpgradeLevel() {
+        return level;
+    }
+
+    public void setUpgradeLevel(int level) {
+        this.level = Math.max(MIN_LEVEL, level);
+        notifyUpdate();
+    }
+
+    public int getGeneration() {
+        return generation;
+    }
+
+    public void setGeneration(int generation) {
+        this.generation = Math.max(MIN_GENERATION, Math.min(DEFAULT_MAX_GENERATION, generation));
+        notifyUpdate();
+    }
+
+    public boolean isMainTower() {
+        return mainTower;
+    }
+
+    public void setMainTower(boolean mainTower) {
+        this.mainTower = mainTower;
+        notifyUpdate();
+    }
+
+    public int getAntennaLevel() {
+        return antennaLevel;
+    }
+
+    public void setAntennaLevel(int antennaLevel) {
+        this.antennaLevel = Math.max(0, antennaLevel);
+        notifyUpdate();
+    }
+
+    public int getAmplifierLevel() {
+        return amplifierLevel;
+    }
+
+    public void setAmplifierLevel(int amplifierLevel) {
+        this.amplifierLevel = Math.max(0, amplifierLevel);
+        notifyUpdate();
+    }
+
+    @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        tag.putInt("Level", level);
+        tag.putInt("Generation", generation);
+        tag.putBoolean("MainTower", mainTower);
+        tag.putInt("AntennaLevel", antennaLevel);
+        tag.putInt("AmplifierLevel", amplifierLevel);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        level = Math.max(MIN_LEVEL, tag.getInt("Level"));
+        generation = tag.getInt("Generation") == 0 ? MIN_GENERATION : tag.getInt("Generation");
+        mainTower = tag.getBoolean("MainTower");
+        antennaLevel = tag.getInt("AntennaLevel");
+        amplifierLevel = tag.getInt("AmplifierLevel");
+    }
+}
