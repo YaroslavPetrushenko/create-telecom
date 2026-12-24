@@ -10,7 +10,8 @@ remaining work in [TODO.md](TODO.md).
   amplifier and server upgrades, and 2G–6G modules for network and phone.
 - **Block entities (5):** terminal, server, transceiver, router, home computer.
 - **Custom block art:** author textures for the terminal, server and the new
-  `signal_transceiver`, `router` and `network_switch` (with facing and shapes).
+  `signal_transceiver`, `router` and `network_switch` (with facing and shapes);
+  `data_cable` now uses the author's copper palette plus a curved-cable item icon.
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
@@ -21,9 +22,10 @@ remaining work in [TODO.md](TODO.md).
 - **Cables and topology:** six-face data cables and fibre cables, switches,
   splitters and poles. BFS checks reachability from the main transceiver;
   `BackhaulNetwork` adds fibre/wireless backhaul between towers.
-- **Data cable geometry:** `data_cable` now uses a multipart blockstate — a 4×4×4
-  core plus six separate 4×4 arms matching the collision shape. A temporary
-  `data_cable.png` is in place until the author's texture arrives.
+- **Data cable geometry and art:** `data_cable` uses a multipart blockstate — a
+  4×4×4 core plus six separate 4×4 arms matching the collision shape. The author's
+  16×16 curved copper cable drawing is the inventory icon; a seamless copper tile
+  derived from the same palette textures the 3D cable.
 - **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
   and generation 2G–6G; range/strength; best common generation for phone/tower.
 - **Server load:** capacity from level × RPM × generation, load from phones,

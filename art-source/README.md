@@ -54,6 +54,13 @@ screens. No connected-texture sheets are used.
   (Ethernet ports); FACING points the opposite, clean face toward the player.
 - `network_switch/textures/network_switch.png` — 32×32 atlas.
 
+## Data cable
+
+- [`data_cable/textures/data_cable_item.png`](data_cable/textures/data_cable_item.png)
+  — author's 16×16 curved copper cable. Used directly as the inventory item icon.
+- `data_cable/textures/data_cable.png` — seamless copper block tile derived from
+  the same four-colour palette for the 3D core/arm faces.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied
