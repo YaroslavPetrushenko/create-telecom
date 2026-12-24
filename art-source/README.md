@@ -26,20 +26,15 @@
 | Файл | Назначение |
 |---|---|
 | `provider_server_casing.png` | корпус: `north`, `east`, `south`, `up`, `down` |
-| `provider_server_panel.png` | панель на `west`; показывается только у одиночного сервера. Обновлена 24.12.2026 из `brass_casing_server.png` (новый график на экране) |
+| `provider_server_panel.png` | экран-панель на боковых гранях; у мультиблока растягивается на всю видимую сторону. Обновлена 24.12.2026 из `brass_casing_server.png` (новый график на экране) |
 
-## Connected-текстура сервера
+## Большая текстура сервера
 
-Файл `src/main/resources/assets/createtelecom/textures/block/provider_server_casing_connected.png`
-— временный процедурный CT-лист 64×64 для `CTModel` Create: 4×4 ячеек по
-16×16, индексы выбирает `AllCTTypes.RECTANGLE`. Сгенерировать его заново можно
-командой из корня репозитория:
-
-```powershell
-python art-source/tools/generate_server_connected_sheet.py
-```
-
-Лист можно заменить нарисованной версией, сохранив размер и раскладку 4×4.
+Для собранного мультиблока используется не сетка из повторяющихся панелей, а
+одна текстура на всю видимую сторону: `ProviderServerRenderer` растягивает
+`provider_server_panel.png` на весь бок кубоида, а `provider_server_casing.png`
+— на верх и низ. Поэтому 3×3×3 показывает один большой экран, а не девять
+одинаковых. Отдельные connected-листы для этого не нужны.
 
 ## Крупный эскиз `provider_server_casing_connected.json`
 
@@ -48,7 +43,8 @@ python art-source/tools/generate_server_connected_sheet.py
 `[0,0,16,16]`. Это **не** CT-лист 4×4 и не Minecraft block model; в игре он бы
 просто растянул один сервер на два блока по каждой оси. Файл оставлен как
 авторский эскиз. Новая боковая панель из него (`brass_casing_server.png`)
-перенесена в `provider_server_panel.png` и используется у одиночного сервера.
+перенесена в `provider_server_panel.png`; большая версия теперь получается
+растягиванием этой текстуры на весь кубоид в `ProviderServerRenderer`.
 
 ## Старый экспорт
 

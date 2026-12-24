@@ -113,37 +113,41 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
             updateConnectivity = false;
             if (isController()) {
                 ConnectivityHandler.formMulti(this);
-                refreshGroupPresentation();
+            }
+            if (world instanceof ServerLevel serverLevel) {
+                refreshGroupState(serverLevel);
             }
         }
     }
 
     /**
-     * Create caches each block's stress contribution. Resizing a multiblock
-     * changes the contribution of a rotating member without changing its RPM,
-     * so refresh the cached value explicitly after a successful reformation.
+     * Create caches each block's stress contribution, and block-state data can
+     * lag behind a saved shape after a resource/version update. Normalize every
+     * member after formation so exactly the whole cuboid uses the renderer and
+     * the controller's stretched shell is not overdrawn by a leftover baked
+     * single-block model.
      */
-    private void refreshGroupPresentation() {
-        net.minecraft.world.level.Level world = getLevel();
-        if (!(world instanceof ServerLevel serverLevel)) {
+    private void refreshGroupState(ServerLevel serverLevel) {
+        java.util.Set<BlockPos> group = ServerMultiblock.groupPositions(serverLevel, worldPosition);
+        boolean standalone = group.size() <= 1;
+        for (BlockPos memberPos : group) {
+            if (serverLevel.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
+                if (member.hasNetwork()) {
+                    member.getOrCreateNetwork().updateStressFor(member, member.calculateStressApplied());
+                }
+                member.setStandaloneState(standalone);
+            }
+        }
+    }
+
+    private void setStandaloneState(boolean standalone) {
+        if (getLevel() == null) {
             return;
         }
-        java.util.Set<BlockPos> group = ServerMultiblock.groupPositions(serverLevel, worldPosition);
-        BlockPos panelPos = null;
-        if (group.size() > 1) {
-            // Keep one small display on the west face, centred as well as the
-            // square grid allows. Everything around it uses the CT casing.
-            BlockPos origin = ServerMultiblock.representative(group);
-            panelPos = origin.offset(0, getHeight() / 2, getWidth() / 2);
-        }
-        for (BlockPos memberPos : group) {
-            if (world.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member
-                    && member.hasNetwork()) {
-                member.getOrCreateNetwork().updateStressFor(member, member.calculateStressApplied());
-            }
-            if (world.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
-                member.setPanelVisible(panelPos == null || memberPos.equals(panelPos));
-            }
+        BlockState state = getBlockState();
+        if (state.hasProperty(ProviderServerBlock.STANDALONE)
+                && state.getValue(ProviderServerBlock.STANDALONE) != standalone) {
+            getLevel().setBlock(worldPosition, state.setValue(ProviderServerBlock.STANDALONE, standalone), 6);
         }
     }
 
@@ -231,20 +235,6 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
         // Rebuild the CT model data even when only the group dimensions changed
         // (for example 2x2 -> 3x3, where the block state itself stays the same).
         getLevel().sendBlockUpdated(worldPosition, updated, updated, 2);
-    }
-
-    private void setPanelVisible(boolean visible) {
-        if (getLevel() == null) {
-            return;
-        }
-        BlockState state = getBlockState();
-        if (!state.hasProperty(ProviderServerBlock.STANDALONE)) {
-            return;
-        }
-        BlockState updated = state.setValue(ProviderServerBlock.STANDALONE, visible);
-        if (updated != state) {
-            getLevel().setBlock(worldPosition, updated, 6);
-        }
     }
 
     @Override
