@@ -26,7 +26,7 @@ public final class ClientChatEvents {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null) {
             minecraft.player.displayClientMessage(
-                    Component.literal("Чат отключён. Ввод команд — только через /createtelecom."), true);
+                    Component.literal("Chat is disabled. Entering commands is only through /createtelecom."), true);
         }
     }
 }

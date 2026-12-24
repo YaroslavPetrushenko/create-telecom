@@ -33,7 +33,7 @@ public final class DeviceUiService {
     public static void open(ServerPlayer player, BlockPos pos) {
         DeviceScreenPayload payload = build(player, pos);
         if (payload == null) {
-            sendNotice(player, "У блока нет интерфейса устройства.", true);
+            sendNotice(player, "The block does not have a device interface.", true);
             return;
         }
         PacketDistributor.sendToPlayer(player, payload);
@@ -59,32 +59,32 @@ public final class DeviceUiService {
         double range = SignalService.rangeOf(level, pos, tower);
         double height = SignalService.heightFactor(level, pos);
         List<String> lines = new ArrayList<>();
-        lines.add("Уровень: " + tower.getUpgradeLevel());
-        lines.add("Поколение сети: " + tower.getGeneration() + "G");
-        lines.add("Антенна: уровень " + tower.getAntennaLevel());
-        lines.add("Усилитель: уровень " + tower.getAmplifierLevel());
-        lines.add("Скорость: " + Math.round(Math.abs(tower.getSpeed())) + " RPM"
-                + (tower.isOverStressed() ? " (перегружена)" : ""));
-        lines.add("Главная вышка: " + (tower.isMainTower() ? "да" : "нет"));
-        lines.add("Дальность: " + String.format(Locale.ROOT, "%.1f", range)
-                + " бл. | высота ×" + String.format(Locale.ROOT, "%.2f", height));
-        lines.add("Улучшения: ПКМ антенной, усилителем, модулем поколения.");
-        List<DeviceButtonLine> buttons = List.of(new DeviceButtonLine("refresh", "Обновить", true));
-        return new DeviceScreenPayload(pos, "Излучатель-приёмник", List.copyOf(lines), buttons);
+        lines.add("Level: " + tower.getUpgradeLevel());
+        lines.add("Network generation: " + tower.getGeneration() + "G");
+        lines.add("Antenna: level " + tower.getAntennaLevel());
+        lines.add("Amplifier: level " + tower.getAmplifierLevel());
+        lines.add("Speed: " + Math.round(Math.abs(tower.getSpeed())) + " RPM"
+                + (tower.isOverStressed() ? " (overloaded)" : ""));
+        lines.add("Main tower: " + (tower.isMainTower() ? "Yes" : "No"));
+        lines.add("Range: " + String.format(Locale.ROOT, "%.1f", range)
+                + " bl. | height ×" + String.format(Locale.ROOT, "%.2f", height));
+        lines.add("Improvements: RMB antenna, amplifier, generation module.");
+        List<DeviceButtonLine> buttons = List.of(new DeviceButtonLine("refresh", "Update", true));
+        return new DeviceScreenPayload(pos, "Emitter-receiver", List.copyOf(lines), buttons);
     }
 
     private static DeviceScreenPayload buildRouter(ServerLevel level, BlockPos pos,
                                                     RouterBlockEntity router, ServerPlayer viewer) {
         List<String> lines = new ArrayList<>();
-        lines.add("Владелец: " + playerName(level.getServer(), router.getOwner()));
-        lines.add("Сеть: " + router.getNetworkName()
-                + " | " + (router.getPassword().isEmpty() ? "без пароля" : "защищена паролем"));
+        lines.add("Owner: " + playerName(level.getServer(), router.getOwner()));
+        lines.add("Net: " + router.getNetworkName()
+                + " | " + (router.getPassword().isEmpty() ? "without password" : "password protected"));
         boolean manager = router.canManage(viewer.getUUID());
         if (manager) {
-            lines.add("Пароль: " + (router.getPassword().isEmpty() ? "не задан" : router.getPassword()));
+            lines.add("Password: " + (router.getPassword().isEmpty() ? "not specified" : router.getPassword()));
         }
         if (!router.getManagers().isEmpty()) {
-            StringBuilder managers = new StringBuilder("Со-владельцы: ");
+            StringBuilder managers = new StringBuilder("Co-owners: ");
             for (UUID managerId : router.getManagers()) {
                 managers.append(playerName(level.getServer(), managerId)).append(" ");
             }
@@ -92,18 +92,18 @@ public final class DeviceUiService {
         }
         ProviderData provider = router.getProviderId() == null
                 ? null : ProviderSavedData.get(level).getProvider(router.getProviderId());
-        lines.add("Провайдер: " + (provider == null ? "не выбран" : provider.getName()));
+        lines.add("Provider: " + (provider == null ? "not selected" : provider.getName()));
         boolean connectedByCable = provider != null
                 && BackhaulNetwork.discover(level, provider).routerPositions().contains(pos);
         if (provider != null) {
-            lines.add("Оптоволокно: " + (connectedByCable ? "подключено" : "НЕТ соединения с сетью провайдера"));
+            lines.add("Optical fiber: " + (connectedByCable ? "connected" : "NO connection to the provider's network"));
         }
-        lines.add("Дальность Wi-Fi: " + router.getWifiRadius() + " бл.");
+        lines.add("Wi-Fi range: " + router.getWifiRadius() + " bl.");
         lines.add(manager
-                ? "Настройка: /createtelecom router name|password|addmanager|removemanager"
-                : "Управление доступно владельцу и со-владельцам.");
-        lines.add("Подключение телефона: телефон → Wi-Fi сети → пароль.");
-        lines.add("Подключает роутер по кабелю сотрудник из терминала провайдера.");
+                ? "Settings: /createtelecom router name|password|addmanager|removemanager"
+                : "Management is available to the owner and co-owners.");
+        lines.add("Connecting a phone: phone → Wi-Fi network → password.");
+        lines.add("An employee connects the router via cable from the provider's terminal.");
         List<DeviceButtonLine> buttons = new ArrayList<>();
         if (router.getProviderId() == null) {
             int added = 0;
@@ -114,50 +114,50 @@ public final class DeviceUiService {
                 boolean cableReady = BackhaulNetwork.discover(level, candidate)
                         .routerPositions().contains(pos);
                 buttons.add(new DeviceButtonLine("link_router:" + candidate.getId(),
-                        "Подключить к " + candidate.getName() + (cableReady ? "" : " (нужен кабель)"),
+                        "Connect to " + candidate.getName() + (cableReady ? "" : " (need cable)"),
                         cableReady));
                 if (++added >= 2) {
                     break;
                 }
             }
         }
-        buttons.add(new DeviceButtonLine("refresh", "Обновить", true));
-        return new DeviceScreenPayload(pos, "Домашний роутер", List.copyOf(lines), buttons);
+        buttons.add(new DeviceButtonLine("refresh", "Update", true));
+        return new DeviceScreenPayload(pos, "Home router", List.copyOf(lines), buttons);
     }
 
     private static DeviceScreenPayload buildComputer(ServerLevel level, BlockPos pos,
                                                       HomeComputerBlockEntity computer) {
         List<String> lines = new ArrayList<>();
-        lines.add("Владелец: " + playerName(level.getServer(), computer.getOwner()));
+        lines.add("Owner: " + playerName(level.getServer(), computer.getOwner()));
         HomeInternetService.WifiInfo wifi = HomeInternetService.findWifi(level,
                 pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, computer.getOwner());
         if (wifi.connected()) {
             ProviderData provider = ProviderSavedData.get(level).getProvider(wifi.providerId());
-            lines.add("Wi-Fi: подключён, " + (provider == null ? "?" : provider.getName()));
+            lines.add("Wi-Fi: connected, " + (provider == null ? "?" : provider.getName()));
         } else {
-            lines.add("Wi-Fi: нет активного домашнего роутера.");
+            lines.add("Wi-Fi: no active home router.");
         }
         if (computer.isDownloading()) {
             int total = Math.max(1, computer.getTotalTicks());
             int percent = Math.round(100.0F * (total - computer.getRemainingTicks()) / total);
-            lines.add("Загрузка: " + computer.getProfile() + " | " + percent + "%"
-                    + " | нагрузка " + String.format(Locale.ROOT, "%.1f", computer.getTrafficLoad()));
+            lines.add("Loading: " + computer.getProfile() + " | " + percent + "%"
+                    + " | load " + String.format(Locale.ROOT, "%.1f", computer.getTrafficLoad()));
         } else {
-            lines.add("Загрузка: не идёт.");
+            lines.add("Loading: not working.");
         }
-        lines.add("Трафик ПК нагружает серверы провайдера.");
+        lines.add("PC traffic loads the provider's servers.");
         List<DeviceButtonLine> buttons = new ArrayList<>();
-        buttons.add(new DeviceButtonLine("download_small", "Скачать: мелкая", true));
-        buttons.add(new DeviceButtonLine("download_medium", "Скачать: средняя", true));
-        buttons.add(new DeviceButtonLine("download_heavy", "Скачать: тяжёлая", true));
-        buttons.add(new DeviceButtonLine("stop_download", "Остановить", computer.isDownloading()));
-        buttons.add(new DeviceButtonLine("refresh", "Обновить", true));
-        return new DeviceScreenPayload(pos, "Домашний компьютер", List.copyOf(lines), List.copyOf(buttons));
+        buttons.add(new DeviceButtonLine("download_small", "Download: small", true));
+        buttons.add(new DeviceButtonLine("download_medium", "Download: medium", true));
+        buttons.add(new DeviceButtonLine("download_heavy", "Download: heavy", true));
+        buttons.add(new DeviceButtonLine("stop_download", "Stop", computer.isDownloading()));
+        buttons.add(new DeviceButtonLine("refresh", "Update", true));
+        return new DeviceScreenPayload(pos, "Home computer", List.copyOf(lines), List.copyOf(buttons));
     }
 
     private static String playerName(MinecraftServer server, UUID uuid) {
         if (uuid == null) {
-            return "не назначен";
+            return "not assigned";
         }
         ServerPlayer online = server.getPlayerList().getPlayer(uuid);
         return online == null ? uuid.toString() : online.getName().getString();
@@ -167,12 +167,12 @@ public final class DeviceUiService {
         ServerLevel level = player.serverLevel();
         BlockPos pos = payload.pos();
         if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 144.0D) {
-            sendNotice(player, "Устройство слишком далеко.", true);
+            sendNotice(player, "The device is too far away.", true);
             return;
         }
         BlockEntity be = level.getBlockEntity(pos);
         if (be == null) {
-            sendNotice(player, "Устройство не найдено.", true);
+            sendNotice(player, "Device not found.", true);
             return;
         }
         String notice = "";
@@ -191,22 +191,22 @@ public final class DeviceUiService {
             ProviderData provider = providerId == null ? null
                     : ProviderSavedData.get(level).getProvider(providerId);
             if (provider == null || !provider.canManage(player.getUUID())) {
-                notice = "Подключать роутер может только сотрудник, назначенный в терминале провайдера.";
+                notice = "Only the employee assigned to the provider’s terminal can connect the router.";
                 error = true;
             } else if (router.getProviderId() != null) {
-                notice = "Роутер уже подключён к провайдеру.";
+                notice = "The router is already connected to the provider.";
                 error = true;
             } else if (!BackhaulNetwork.discover(level, provider).routerPositions().contains(pos)) {
-                notice = "Нет оптоволоконного подключения от сети провайдера до этого роутера.";
+                notice = "There is no fiber optic connection from the provider's network to this router.";
                 error = true;
             } else {
                 router.setProviderId(providerId);
-                notice = "Роутер подключён к сети «" + provider.getName() + "» по оптоволокну.";
+                notice = "The router is connected to the network \"" + provider.getName() + "» via fiber optic.";
             }
         } else if (be instanceof HomeComputerBlockEntity computer
                 && action.startsWith("download_")) {
             if (computer.getOwner() != null && !computer.getOwner().equals(player.getUUID())) {
-                notice = "Это чужой компьютер.";
+                notice = "This is someone else's computer.";
                 error = true;
             } else {
                 String profile = action.substring("download_".length());
@@ -216,17 +216,17 @@ public final class DeviceUiService {
             }
         } else if (be instanceof HomeComputerBlockEntity computer && "stop_download".equals(action)) {
             if (computer.getOwner() != null && !computer.getOwner().equals(player.getUUID())) {
-                notice = "Это чужой компьютер.";
+                notice = "This is someone else's computer.";
                 error = true;
             } else if (!computer.isDownloading()) {
-                notice = "Загрузка уже не идёт.";
+                notice = "The download is no longer happening.";
                 error = true;
             } else {
                 computer.stopDownload();
-                notice = "Загрузка остановлена.";
+                notice = "The download has stopped.";
             }
         } else {
-            notice = "Неизвестное действие устройства.";
+            notice = "Unknown device action.";
             error = true;
         }
 

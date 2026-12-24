@@ -95,11 +95,11 @@ public class SignalTransceiverBlock extends KineticBlock
         String message = "";
         if (stack.is(ModItems.ANTENNA_UPGRADE.get())) {
             tower.setAntennaLevel(tower.getAntennaLevel() + 1);
-            message = "Антенна улучшена до уровня " + tower.getAntennaLevel() + ".";
+            message = "The antenna has been improved to the level " + tower.getAntennaLevel() + ".";
             applied = true;
         } else if (stack.is(ModItems.AMPLIFIER_UPGRADE.get())) {
             tower.setAmplifierLevel(tower.getAmplifierLevel() + 1);
-            message = "Усилитель улучшен до уровня " + tower.getAmplifierLevel() + ".";
+            message = "The amplifier has been upgraded to the level " + tower.getAmplifierLevel() + ".";
             applied = true;
         } else {
             for (int i = 0; i < ModItems.NETWORK_MODULES.size(); i++) {
@@ -108,10 +108,10 @@ public class SignalTransceiverBlock extends KineticBlock
                     continue;
                 }
                 if (generation <= tower.getGeneration()) {
-                    message = "На вышке уже установлено поколение не ниже " + generation + "G.";
+                    message = "The tower has already installed a generation no lower " + generation + "G.";
                 } else {
                     tower.setGeneration(generation);
-                    message = "Поколение сети вышки улучшено до " + generation + "G.";
+                    message = "Tower network generation improved to " + generation + "G.";
                     applied = true;
                 }
                 break;

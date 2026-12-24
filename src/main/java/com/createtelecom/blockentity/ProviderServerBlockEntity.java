@@ -99,14 +99,14 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
         ProviderServerBlockEntity controller = getControllerBE();
         int groupWidth = Math.max(1, controller.getWidth());
         int groupHeight = Math.max(1, controller.getHeight());
-        tooltip.add(Component.literal("Сервер провайдера").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Мультиблок: " + groupWidth + "×" + groupWidth + "×" + groupHeight)
+        tooltip.add(Component.literal("Provider server").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Multiblock: " + groupWidth + "×" + groupWidth + "×" + groupHeight)
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Уровень: " + getUpgradeLevel()).withStyle(ChatFormatting.GRAY));
-        String state = isFaulted() ? "авария — ПКМ пустой рукой"
-                : isOverStressed() ? "перегружен вал"
-                : "работает";
-        tooltip.add(Component.literal("Состояние: " + state).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Level: " + getUpgradeLevel()).withStyle(ChatFormatting.GRAY));
+        String state = isFaulted() ? "accident - RMB empty hand"
+                : isOverStressed() ? "shaft overloaded"
+                : "works";
+        tooltip.add(Component.literal("State: " + state).withStyle(ChatFormatting.GRAY));
         return true;
     }
 

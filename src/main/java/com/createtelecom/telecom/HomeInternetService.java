@@ -57,9 +57,9 @@ public final class HomeInternetService {
     public static final Map<String, TrafficProfile> PROFILES = new LinkedHashMap<>();
 
     static {
-        PROFILES.put("small", new TrafficProfile("small", "Мелкая", 200, 1.0D));
-        PROFILES.put("medium", new TrafficProfile("medium", "Средняя", 600, 3.0D));
-        PROFILES.put("heavy", new TrafficProfile("heavy", "Тяжёлая", 1200, 6.0D));
+        PROFILES.put("small", new TrafficProfile("small", "Small", 200, 1.0D));
+        PROFILES.put("medium", new TrafficProfile("medium", "Average", 600, 3.0D));
+        PROFILES.put("heavy", new TrafficProfile("heavy", "Heavy", 1200, 6.0D));
     }
 
     private HomeInternetService() {
@@ -231,24 +231,24 @@ public final class HomeInternetService {
     public static BillingService.Result buyHome(ServerPlayer buyer, ProviderData provider,
                                                 TariffOffer offer, RouterBlockEntity router) {
         return BillingService.Result.fail(
-                "У роутера нет тарифов. Его подключает по оптоволокну сотрудник провайдера.");
+                "The router has no tariffs. It is connected via fiber optic by an employee of the provider.");
     }
 
     public static BillingService.Result startDownload(ServerLevel level, HomeComputerBlockEntity computer,
                                                        String profileKey) {
         TrafficProfile profile = PROFILES.get(profileKey);
         if (profile == null) {
-            return BillingService.Result.fail("Профиль загрузки: small, medium или heavy.");
+            return BillingService.Result.fail("Load profile: small, medium or heavy.");
         }
         WifiInfo wifi = findWifi(level, computer.getBlockPos().getX() + 0.5D,
                 computer.getBlockPos().getY() + 0.5D, computer.getBlockPos().getZ() + 0.5D,
                 computer.getOwner());
         if (!wifi.connected()) {
-            return BillingService.Result.fail("Нет Wi-Fi: нужен активный домашний роутер и оптоволокно.");
+            return BillingService.Result.fail("No Wi-Fi: requires an active home router and fiber optics.");
         }
         computer.startDownload(profile.key(), profile.durationTicks(), profile.load(), wifi.providerId());
-        return BillingService.Result.success("Загрузка «" + profile.displayName() + "» началась: "
-                + profile.durationTicks() / 20 + " с, нагрузка " + profile.load());
+        return BillingService.Result.success("Loading \"" + profile.displayName() + "\"began: "
+                + profile.durationTicks() / 20 + " s, load " + profile.load());
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {

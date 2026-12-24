@@ -27,7 +27,7 @@ public class WifiScreen extends Screen {
     private int panelWidth;
 
     public WifiScreen(WifiScanPayload data) {
-        super(Component.literal("Wi-Fi сети"));
+        super(Component.literal("Wi-Fi networks"));
         this.data = data;
     }
 
@@ -43,27 +43,27 @@ public class WifiScreen extends Screen {
             WifiNetworkLine network = networks.get(i);
             String label = (network.connected() ? "> " : "") + network.ssid()
                     + "  " + network.signalPercent() + "%"
-                    + (network.locked() ? "  [пароль]" : "  [открыта]")
-                    + (network.connected() ? "  [подключено]" : "");
+                    + (network.locked() ? "  [password]" : "  [open]")
+                    + (network.connected() ? "  [connected]" : "");
             addRenderableWidget(Button.builder(Component.literal(label),
                             b -> sendAction("connect", network.routerPos()))
                     .bounds(left, top + 28 + i * 22, panelWidth, 20).build());
         }
 
         passwordBox = new EditBox(this.font, left, top + 142, panelWidth, 18,
-                Component.literal("Пароль Wi-Fi"));
+                Component.literal("Wi-Fi password"));
         passwordBox.setMaxLength(32);
-        passwordBox.setHint(Component.literal("Пароль Wi-Fi (если сеть закрыта)"));
+        passwordBox.setHint(Component.literal("Wi-Fi password (if the network is closed)"));
         addRenderableWidget(passwordBox);
 
         int bottomY = top + 176;
-        addRenderableWidget(Button.builder(Component.literal("Отключиться"),
+        addRenderableWidget(Button.builder(Component.literal("Disconnect"),
                         b -> sendAction("disconnect", BlockPos.ZERO))
                 .bounds(left, bottomY, 110, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Обновить"),
+        addRenderableWidget(Button.builder(Component.literal("Update"),
                         b -> sendAction("refresh", BlockPos.ZERO))
                 .bounds(left + 116, bottomY, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Назад к телефону"),
+        addRenderableWidget(Button.builder(Component.literal("Back to phone"),
                         b -> PacketDistributor.sendToServer(
                                 new PhoneActionPayload("refresh", "", "")))
                 .bounds(left + 222, bottomY, Math.max(60, panelWidth - 222), 20).build());
@@ -82,20 +82,20 @@ public class WifiScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "WI-FI СЕТИ", left, top + 2, 0x55FFFF, true);
+        graphics.drawString(this.font, "WI-FI NETWORKS", left, top + 2, 0x55FFFF, true);
         if (data.networks().isEmpty()) {
-            graphics.drawString(this.font, "Доступных сетей нет.", left, top + 28, 0xAAAAAA, false);
-            graphics.drawString(this.font, "Нужен активный роутер провайдера рядом.", left, top + 40,
+            graphics.drawString(this.font, "There are no available networks.", left, top + 28, 0xAAAAAA, false);
+            graphics.drawString(this.font, "You need an active provider router nearby.", left, top + 40,
                     0xAAAAAA, false);
         }
         if (!notice.isEmpty()) {
             graphics.drawString(this.font, this.font.plainSubstrByWidth(notice, panelWidth),
                     left, top + 160, noticeError ? 0xFF5555 : 0x55FF55, false);
         } else if (data.networks().size() > MAX_VISIBLE_NETWORKS) {
-            graphics.drawString(this.font, "Показаны первые " + MAX_VISIBLE_NETWORKS
-                    + " из " + data.networks().size() + " сетей.", left, top + 160, 0xAAAAAA, false);
+            graphics.drawString(this.font, "Shown first " + MAX_VISIBLE_NETWORKS
+                    + " from " + data.networks().size() + " networks.", left, top + 160, 0xAAAAAA, false);
         } else {
-            graphics.drawString(this.font, "Выберите сеть; пароль введите в поле выше.", left, top + 160,
+            graphics.drawString(this.font, "Select a network; enter the password in the field above.", left, top + 160,
                     0xAAAAAA, false);
         }
     }

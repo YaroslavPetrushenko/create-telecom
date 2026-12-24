@@ -49,7 +49,7 @@ public class DeviceScreen extends Screen {
             addRenderableWidget(widget);
         }
         int closeIndex = buttons.size();
-        addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
                 .bounds(left + (closeIndex % 2) * (buttonWidth + 4),
                         buttonTop + (closeIndex / 2) * 24, buttonWidth, 20)
                 .build());

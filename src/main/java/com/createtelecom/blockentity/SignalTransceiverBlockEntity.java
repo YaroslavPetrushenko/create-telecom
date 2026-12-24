@@ -88,12 +88,12 @@ public class SignalTransceiverBlockEntity extends KineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("Излучатель-приёмник").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Уровень: " + level + " | Поколение: " + generation + "G")
+        tooltip.add(Component.literal("Emitter-receiver").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Level: " + level + " | Generation: " + generation + "G")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Антенна: " + antennaLevel + " | Усилитель: " + amplifierLevel)
+        tooltip.add(Component.literal("Antenna: " + antennaLevel + " | Amplifier: " + amplifierLevel)
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Главная вышка: " + (mainTower ? "да" : "нет"))
+        tooltip.add(Component.literal("Main tower: " + (mainTower ? "Yes" : "No"))
                 .withStyle(ChatFormatting.GRAY));
         return true;
     }

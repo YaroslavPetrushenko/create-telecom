@@ -27,10 +27,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Create: Telecom — телефоны, симки, вышки и интернет-провайдеры на базе Create.
+ * Create: Telecom — phones, SIM cards, towers and internet providers powered by Create.
  *
- * <p>Мод загружается только вместе с Create: это закреплено в neoforge.mods.toml
- * как обязательная зависимость.</p>
+ * <p>The mod only loads with Create: neoforge.mods.toml lists it as a required
+ * dependency.</p>
  */
 @Mod(CreateTelecom.MODID)
 public class CreateTelecom {

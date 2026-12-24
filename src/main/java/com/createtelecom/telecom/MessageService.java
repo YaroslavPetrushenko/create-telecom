@@ -74,21 +74,21 @@ public final class MessageService {
     public static SendResult trySendFromPhone(ServerPlayer player, String number, String text) {
         ItemStack phone = PhoneInventory.findPhone(player);
         if (phone.isEmpty()) {
-            return new SendResult(false, "Телефон не найден в инвентаре.");
+            return new SendResult(false, "The phone was not found in inventory.");
         }
         PhoneData phoneData = PhoneInventory.phoneData(phone);
         SimData sim = PhoneInventory.simData(phone);
         if (sim == null) {
-            return new SendResult(false, "В телефоне нет SIM.");
+            return new SendResult(false, "The phone does not have a SIM.");
         }
         if (!number.matches("[0-9]{4,20}")) {
-            return new SendResult(false, "Номер должен состоять из 4–20 цифр.");
+            return new SendResult(false, "The number must consist of 4–20 digits.");
         }
         if (text.isEmpty()) {
-            return new SendResult(false, "Сообщение пустое.");
+            return new SendResult(false, "The message is empty.");
         }
         if (text.length() > MAX_TEXT_LENGTH) {
-            return new SendResult(false, "Сообщение длиннее " + MAX_TEXT_LENGTH + " символов.");
+            return new SendResult(false, "Message is longer " + MAX_TEXT_LENGTH + " characters.");
         }
 
         ServerLevel level = player.serverLevel();
@@ -106,13 +106,13 @@ public final class MessageService {
             mode = "Wi-Fi";
         } else if (mobileOk) {
             record = queue(level, sim, number, text, signal.strength(), signal.slow());
-            mode = "мобильная сеть " + signal.effectiveGeneration() + "G";
+            mode = "mobile network " + signal.effectiveGeneration() + "G";
         } else {
             return new SendResult(false,
-                    "Нет связи: нужен Wi-Fi или работающая мобильная сеть с активным тарифом.");
+                    "No connection: you need Wi-Fi or a working mobile network with an active tariff.");
         }
-        return new SendResult(true, "Сообщение принято сетью (" + mode + "), доставка через "
-                + (record.getDeliverAt() - level.getGameTime()) + " тиков.");
+        return new SendResult(true, "The message was accepted by the network (" + mode + "), delivery via "
+                + (record.getDeliverAt() - level.getGameTime()) + " ticks.");
     }
 
     /** Called at the end of every server tick. */

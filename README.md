@@ -236,7 +236,7 @@ Create: Telecom is in active development. Provider management, tariffs, phones,
 SIM, towers, fibre, Wi-Fi, kinetic power, the 3×3×32 server multiblock with
 whole-face rendering, wrench and goggle integration are in place.
 
-Next: Ponder scenes, final art for the remaining eight blocks and item icons,
+Next: Ponder scenes, final art for the remaining seven blocks and item icons,
 state indicators, more automated tests, and overall polish. Details are in
 [TODO.md](TODO.md).
 

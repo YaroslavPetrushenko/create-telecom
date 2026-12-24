@@ -25,7 +25,7 @@ public class TerminalScreen extends Screen {
     private int panelWidth;
 
     public TerminalScreen(TerminalScreenPayload data) {
-        super(Component.literal("Терминал провайдера"));
+        super(Component.literal("Provider terminal"));
         this.data = data;
     }
 
@@ -40,9 +40,9 @@ public class TerminalScreen extends Screen {
             int shown = Math.min(offers.size(), MAX_VISIBLE_OFFERS);
             for (int i = 0; i < shown; i++) {
                 OfferLine offer = offers.get(i);
-                String type = "HOME".equals(offer.type()) ? "[дом] " : "[моб] ";
+                String type = "HOME".equals(offer.type()) ? "[house] " : "[mob] ";
                 String label = type + offer.name() + " — " + offer.priceText()
-                        + " / " + offer.days() + " дн.";
+                        + " / " + offer.days() + " days";
                 int buyWidth = data.canManage() ? panelWidth - 24 : panelWidth;
                 addRenderableWidget(Button.builder(Component.literal(label), b -> sendAction("buy", offer.id()))
                         .bounds(left, top + 82 + i * 22, buyWidth, 20).build());
@@ -55,29 +55,29 @@ public class TerminalScreen extends Screen {
 
             if (data.canManage()) {
                 int createWidth = data.isOwner() ? (panelWidth - 4) / 2 : panelWidth;
-                addRenderableWidget(Button.builder(Component.literal("Создать тариф..."),
+                addRenderableWidget(Button.builder(Component.literal("Create tariff..."),
                                 b -> Minecraft.getInstance().setScreen(
                                         new TariffEditorScreen(data.pos(), data.providerName())))
                         .bounds(left, top + 170, createWidth, 20).build());
                 if (data.isOwner()) {
-                    addRenderableWidget(Button.builder(Component.literal("Сотрудники"),
+                    addRenderableWidget(Button.builder(Component.literal("Employees"),
                                     b -> sendAction("staff", ""))
                             .bounds(left + createWidth + 4, top + 170, createWidth, 20).build());
                 }
             }
 
             int bottomY = top + 192;
-            addRenderableWidget(Button.builder(Component.literal("Обновить"), b -> sendAction("refresh", ""))
+            addRenderableWidget(Button.builder(Component.literal("Update"), b -> sendAction("refresh", ""))
                     .bounds(left, bottomY, 100, 20).build());
-            addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
+            addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
                     .bounds(left + 106, bottomY, 100, 20).build());
             if (data.isOwner()) {
-                addRenderableWidget(Button.builder(Component.literal("Забрать кассу"),
+                addRenderableWidget(Button.builder(Component.literal("Pick up the cash register"),
                                 b -> sendAction("cash", ""))
                         .bounds(left + 212, bottomY, panelWidth - 212, 20).build());
             }
         } else {
-            addRenderableWidget(Button.builder(Component.literal("Закрыть"), b -> onClose())
+            addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
                     .bounds(left + panelWidth / 2 - 50, top + 80, 100, 20).build());
         }
     }
@@ -94,39 +94,39 @@ public class TerminalScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "ТЕРМИНАЛ ПРОВАЙДЕРА", left, top + 2, 0x55FFFF, true);
+        graphics.drawString(this.font, "PROVIDER TERMINAL", left, top + 2, 0x55FFFF, true);
         if (!data.hasProvider()) {
-            graphics.drawString(this.font, "Терминал не привязан к провайдеру.", left, top + 20,
+            graphics.drawString(this.font, "The terminal is not tied to a provider.", left, top + 20,
                     0xFF8888, false);
             return;
         }
 
-        graphics.drawString(this.font, "Провайдер: " + data.providerName(), left, top + 15,
+        graphics.drawString(this.font, "Provider: " + data.providerName(), left, top + 15,
                 0xFFFFFF, false);
         String network = Component.translatable(data.networkStatusKey()).getString();
-        graphics.drawString(this.font, "Сеть: " + network, left, top + 26,
+        graphics.drawString(this.font, "Net: " + network, left, top + 26,
                 data.networkStatusKey().endsWith("online") ? 0x88FF88 : 0xFFDD55, false);
-        graphics.drawString(this.font, "Нагрузка: "
+        graphics.drawString(this.font, "Load: "
                         + String.format(Locale.ROOT, "%.1f / %.1f", data.load(), data.capacity())
-                        + " | онлайн: " + data.activeUsers()
-                        + " | сообщ.: " + data.pendingMessages(),
+                        + " | online: " + data.activeUsers()
+                        + " | message: " + data.pendingMessages(),
                 left, top + 37, data.load() > data.capacity() ? 0xFFAA55 : 0xDDDDDD, false);
-        graphics.drawString(this.font, "Серверы: " + data.onlineServers() + " / "
-                        + data.registeredServers() + " | аварий: " + data.faultyServers()
-                        + " | трафик: " + String.format(Locale.ROOT, "%.1f", data.trafficLoad()),
+        graphics.drawString(this.font, "Servers: " + data.onlineServers() + " / "
+                        + data.registeredServers() + " | accidents: " + data.faultyServers()
+                        + " | traffic: " + String.format(Locale.ROOT, "%.1f", data.trafficLoad()),
                 left, top + 48, data.faultyServers() > 0 ? 0xFF8888 : 0xDDDDDD, false);
-        graphics.drawString(this.font, "Касса: предметов " + data.cashboxItems()
-                        + " | терминал: " + data.terminalRpm() + " RPM",
+        graphics.drawString(this.font, "Cash desk: items " + data.cashboxItems()
+                        + " | terminal: " + data.terminalRpm() + " RPM",
                 left, top + 59, 0xDDDDDD, false);
         if (!notice.isEmpty()) {
             graphics.drawString(this.font, this.font.plainSubstrByWidth(notice, panelWidth),
                     left, top + 70, noticeError ? 0xFF5555 : 0x55FF55, false);
         } else if (data.canManage()) {
-            graphics.drawString(this.font, "Вы управляете этим провайдером.", left, top + 70,
+            graphics.drawString(this.font, "You control this provider.", left, top + 70,
                     0x88FF88, false);
         }
         if (data.offers().isEmpty()) {
-            graphics.drawString(this.font, "У провайдера пока нет тарифов.", left, top + 84,
+            graphics.drawString(this.font, "The provider does not have tariffs yet.", left, top + 84,
                     0xAAAAAA, false);
         }
     }

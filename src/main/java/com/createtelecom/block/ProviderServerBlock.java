@@ -123,7 +123,7 @@ public class ProviderServerBlock extends KineticBlock
             stack.shrink(1);
         }
         player.displayClientMessage(Component.literal(
-                "Сервер улучшен до уровня " + newLevel + "."), true);
+                "The server has been improved to the level " + newLevel + "."), true);
         return ItemInteractionResult.CONSUME;
     }
 
@@ -159,7 +159,7 @@ public class ProviderServerBlock extends KineticBlock
             }
         }
         if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.displayClientMessage(Component.literal("Сервер перезапущен вручную."), true);
+            serverPlayer.displayClientMessage(Component.literal("The server was restarted manually."), true);
         }
         return InteractionResult.CONSUME;
     }

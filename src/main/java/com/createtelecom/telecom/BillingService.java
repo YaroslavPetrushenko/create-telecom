@@ -92,13 +92,13 @@ public final class BillingService {
      */
     public static Result charge(ServerPlayer buyer, ProviderData provider, ItemStack price) {
         if (price.isEmpty()) {
-            return Result.fail("Цена не задана.");
+            return Result.fail("No price specified.");
         }
         if (!canAfford(buyer, price)) {
-            return Result.fail("Не хватает предметов для оплаты.");
+            return Result.fail("There are not enough items to pay for.");
         }
         if (!canAccept(provider, price)) {
-            return Result.fail("Касса провайдера заполнена.");
+            return Result.fail("The provider's cash register is full.");
         }
         consume(buyer, price);
         addToCashbox(provider, price);
@@ -113,18 +113,18 @@ public final class BillingService {
      */
     public static Result buyMobile(ServerPlayer buyer, ProviderData provider, TariffOffer offer) {
         if (offer.getType() != TariffType.MOBILE) {
-            return Result.fail("Это не мобильный тариф.");
+            return Result.fail("This is not a mobile tariff.");
         }
         ItemStack price = offer.getPrice();
         if (price.isEmpty()) {
-            return Result.fail("У тарифа не задана цена.");
+            return Result.fail("The tariff does not have a specified price.");
         }
         ItemStack held = buyer.getMainHandItem();
         boolean heldPhone = held.getItem() instanceof PhoneItem;
         PhoneData phoneData = heldPhone ? PhoneInventory.phoneData(held) : PhoneData.EMPTY;
         SimData existingSim = heldPhone ? PhoneInventory.simData(held) : null;
         if (existingSim != null && !existingSim.providerId().equals(provider.getId())) {
-            return Result.fail("В телефоне SIM другого провайдера.");
+            return Result.fail("The phone has a SIM from another provider.");
         }
         Result payment = charge(buyer, provider, price);
         if (!payment.ok()) {
@@ -153,8 +153,8 @@ public final class BillingService {
             buyer.drop(simStack, false);
         }
         return Result.success(existingSim != null
-                ? "Тариф продлён. SIM " + number + ", до " + newSim.expiresAt() + "."
-                : "SIM " + number + " активирована. До " + newSim.expiresAt() + ".");
+                ? "The tariff has been extended. SIM " + number + ", up to " + newSim.expiresAt() + "."
+                : "SIM " + number + " activated. To " + newSim.expiresAt() + ".");
     }
 
     public static int withdrawCash(ServerPlayer owner, ProviderData provider) {

@@ -34,6 +34,14 @@ one `provider_server_panel.png` over the whole visible side and one
 `provider_server_casing.png` over top and bottom — not a 3×3 grid of small screens.
 No connected-texture sheets are used.
 
+## Signal transceiver
+
+- [`signal_transceiver/signal_transceiver.json`](signal_transceiver/signal_transceiver.json)
+  — author's Blockbench export for the transceiver.
+- `signal_transceiver/textures/signal_transceiver_side.png` — signal-bar panel
+  (sides and top).
+- `signal_transceiver/textures/signal_transceiver_bottom.png` — bottom gearbox.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied

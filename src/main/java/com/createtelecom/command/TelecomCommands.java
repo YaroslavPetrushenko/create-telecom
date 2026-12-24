@@ -50,11 +50,11 @@ import java.util.List;
  */
 public final class TelecomCommands {
     private static final SimpleCommandExceptionType NO_PROVIDER = new SimpleCommandExceptionType(
-            Component.literal("У вас нет провайдера. Поставьте терминал провайдера."));
+            Component.literal("You don't have a provider. Install the provider's terminal."));
     private static final SimpleCommandExceptionType NOT_MANAGER = new SimpleCommandExceptionType(
-            Component.literal("Вы не владелец и не менеджер этого провайдера."));
+            Component.literal("You are not the owner or manager of this provider."));
     private static final SimpleCommandExceptionType NO_TOWER = new SimpleCommandExceptionType(
-            Component.literal("Посмотрите на излучатель-приёмник (не дальше 10 блоков)."));
+            Component.literal("Look at the emitter-receiver (no further than 10 blocks)."));
 
     private TelecomCommands() {
     }
@@ -164,9 +164,9 @@ public final class TelecomCommands {
         ServerPlayer player = source.getPlayerOrException();
         ProviderData provider = requireProvider(source);
         NetworkSnapshot snapshot = ProviderNetwork.inspect(player.serverLevel(), provider);
-        source.sendSuccess(() -> Component.literal("Провайдер: " + provider.getName()
-                + " | тарифов: " + provider.getOffers().size()
-                + " | сеть: " + Component.translatable(snapshot.code().translationKey()).getString()), false);
+        source.sendSuccess(() -> Component.literal("Provider: " + provider.getName()
+                + " | tariffs: " + provider.getOffers().size()
+                + " | net: " + Component.translatable(snapshot.code().translationKey()).getString()), false);
         return snapshot.isOnline() ? 1 : 0;
     }
 
@@ -175,10 +175,10 @@ public final class TelecomCommands {
         ProviderData provider = requireProvider(source);
         NetworkSnapshot snapshot = ProviderNetwork.inspect(player.serverLevel(), provider);
         String status = Component.translatable(snapshot.code().translationKey()).getString();
-        source.sendSuccess(() -> Component.literal("Сеть: " + status
-                + " | серверов в сети: " + snapshot.servers().size()
-                + " | зарегистрировано: " + provider.getServers().size()
-                + " | нагрузка: " + String.format(java.util.Locale.ROOT, "%.1f/%.1f",
+        source.sendSuccess(() -> Component.literal("Net: " + status
+                + " | servers on the network: " + snapshot.servers().size()
+                + " | registered: " + provider.getServers().size()
+                + " | load: " + String.format(java.util.Locale.ROOT, "%.1f/%.1f",
                 snapshot.load(), snapshot.capacity())), false);
         return snapshot.isOnline() ? 1 : 0;
     }
@@ -207,7 +207,7 @@ public final class TelecomCommands {
         provider.setMainTransceiver(pos, player.level().dimension());
         tower.setMainTower(true);
         ProviderSavedData.get(player.serverLevel()).setDirty();
-        source.sendSuccess(() -> Component.literal("Главный излучатель назначен: "
+        source.sendSuccess(() -> Component.literal("The main emitter is assigned: "
                 + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()), true);
         return 1;
     }
@@ -220,7 +220,7 @@ public final class TelecomCommands {
         }
         provider.setName(name);
         ProviderSavedData.get(player.serverLevel()).setDirty();
-        source.sendSuccess(() -> Component.literal("Провайдер переименован: " + provider.getName()), true);
+        source.sendSuccess(() -> Component.literal("Provider renamed: " + provider.getName()), true);
         return 1;
     }
 
@@ -236,23 +236,23 @@ public final class TelecomCommands {
             type = TariffType.valueOf(typeName.toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Тип тарифа должен быть mobile или home.")).create();
+                    "The tariff type must be mobile or home.")).create();
         }
         ResourceLocation location = ResourceLocation.tryParse(itemId);
         Item item = location == null ? null : BuiltInRegistries.ITEM.getOptional(location).orElse(null);
         if (item == null) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Неизвестный предмет: " + itemId)).create();
+                    "Unknown item: " + itemId)).create();
         }
         ItemStack price = new ItemStack(item, Math.min(count, new ItemStack(item).getMaxStackSize()));
         if (price.isEmpty()) {
-            throw new SimpleCommandExceptionType(Component.literal("Цена не может быть пустой.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("The price cannot be empty.")).create();
         }
         TariffOffer offer = new TariffOffer(java.util.UUID.randomUUID(), name, type, price, days);
         provider.getOffers().add(offer);
         ProviderSavedData.get(player.serverLevel()).setDirty();
-        source.sendSuccess(() -> Component.literal("Тариф добавлен: " + offer.getName()
-                + " [" + offer.getType() + ", " + offer.getDurationDays() + " дн., "
+        source.sendSuccess(() -> Component.literal("Tariff added: " + offer.getName()
+                + " [" + offer.getType() + ", " + offer.getDurationDays() + " days, "
                 + price.getCount() + " × " + price.getHoverName().getString() + "] id=" + offer.getId()), true);
         return 1;
     }
@@ -260,12 +260,12 @@ public final class TelecomCommands {
     private static int listTariffs(CommandSourceStack source) throws CommandSyntaxException {
         ProviderData provider = requireProvider(source);
         if (provider.getOffers().isEmpty()) {
-            source.sendSuccess(() -> Component.literal("У провайдера нет тарифов."), false);
+            source.sendSuccess(() -> Component.literal("The provider has no tariffs."), false);
             return 0;
         }
         for (TariffOffer offer : provider.getOffers()) {
             source.sendSuccess(() -> Component.literal("- " + offer.getName()
-                    + " [" + offer.getType() + ", " + offer.getDurationDays() + " дн.] "
+                    + " [" + offer.getType() + ", " + offer.getDurationDays() + " days] "
                     + offer.getPrice().getCount() + " × "
                     + offer.getPrice().getHoverName().getString()
                     + " (" + offer.getId() + ")"), false);
@@ -277,7 +277,7 @@ public final class TelecomCommands {
         ItemStack stack = player.getMainHandItem();
         if (!(stack.getItem() instanceof PhoneItem)) {
             throw new SimpleCommandExceptionType(
-                    Component.literal("Возьмите телефон в основную руку.")).create();
+                    Component.literal("Hold the phone in your dominant hand.")).create();
         }
         return stack;
     }
@@ -295,8 +295,8 @@ public final class TelecomCommands {
         if (!player.addItem(stack)) {
             player.drop(stack, false);
         }
-        source.sendSuccess(() -> Component.literal("Выдана SIM-карта: " + sim.phoneNumber()
-                + " (провайдер " + provider.getName() + ")"), false);
+        source.sendSuccess(() -> Component.literal("SIM card issued: " + sim.phoneNumber()
+                + " (provider " + provider.getName() + ")"), false);
         return 1;
     }
 
@@ -307,17 +307,17 @@ public final class TelecomCommands {
         SimData sim = phoneData.sim().get(ModDataComponents.SIM_DATA.get());
         long gameTime = player.serverLevel().getGameTime();
         if (sim == null) {
-            source.sendSuccess(() -> Component.literal("Телефон: без SIM | поколение до "
+            source.sendSuccess(() -> Component.literal("Phone: without SIM | generation before "
                     + phoneData.maxGeneration() + "G"), false);
             return 0;
         }
         ProviderData provider = ProviderSavedData.get(player.serverLevel()).getProvider(sim.providerId());
         String providerName = provider == null ? "?" : provider.getName();
         long daysLeft = (sim.remainingTicks(gameTime) + 23999L) / 24000L;
-        source.sendSuccess(() -> Component.literal("Телефон " + sim.phoneNumber()
-                + " | провайдер: " + providerName
-                + " | поколение до " + phoneData.maxGeneration() + "G"
-                + " | тариф: " + (sim.hasActiveTariff(gameTime) ? sim.tariffName() + ", осталось ~" + daysLeft + " дн." : "не активен")), false);
+        source.sendSuccess(() -> Component.literal("Telephone " + sim.phoneNumber()
+                + " | provider: " + providerName
+                + " | generation before " + phoneData.maxGeneration() + "G"
+                + " | rate: " + (sim.hasActiveTariff(gameTime) ? sim.tariffName() + ", left ~" + daysLeft + " days" : "not active")), false);
         return 1;
     }
 
@@ -326,18 +326,18 @@ public final class TelecomCommands {
         ItemStack phone = requireHeldPhone(player);
         PhoneData phoneData = phone.getOrDefault(ModDataComponents.PHONE_DATA.get(), PhoneData.EMPTY);
         if (phoneData.hasSim()) {
-            throw new SimpleCommandExceptionType(Component.literal("В телефоне уже есть SIM.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("The phone already has a SIM.")).create();
         }
         ItemStack offhand = player.getOffhandItem();
         SimData sim = offhand.getItem() == ModItems.SIM_CARD.get()
                 ? offhand.get(ModDataComponents.SIM_DATA.get()) : null;
         if (sim == null) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Возьмите SIM-карту во вторую руку (offhand).")).create();
+                    "Take the SIM card in your second hand (offhand).")).create();
         }
         phone.set(ModDataComponents.PHONE_DATA.get(), phoneData.withSim(offhand.copyWithCount(1)));
         offhand.shrink(1);
-        source.sendSuccess(() -> Component.literal("SIM " + sim.phoneNumber() + " вставлена в телефон."), true);
+        source.sendSuccess(() -> Component.literal("SIM " + sim.phoneNumber() + " inserted into the phone."), true);
         return 1;
     }
 
@@ -346,14 +346,14 @@ public final class TelecomCommands {
         ItemStack phone = requireHeldPhone(player);
         PhoneData phoneData = phone.getOrDefault(ModDataComponents.PHONE_DATA.get(), PhoneData.EMPTY);
         if (!phoneData.hasSim()) {
-            throw new SimpleCommandExceptionType(Component.literal("В телефоне нет SIM.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("The phone does not have a SIM.")).create();
         }
         ItemStack simStack = phoneData.sim().copy();
         phone.set(ModDataComponents.PHONE_DATA.get(), phoneData.withSim(ItemStack.EMPTY));
         if (!player.addItem(simStack)) {
             player.drop(simStack, false);
         }
-        source.sendSuccess(() -> Component.literal("SIM извлечена."), true);
+        source.sendSuccess(() -> Component.literal("SIM removed."), true);
         return 1;
     }
 
@@ -377,7 +377,7 @@ public final class TelecomCommands {
         }
         if (chosen == null) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "В инвентаре нет подходящего модуля поколения для этого телефона.")).create();
+                    "There is no suitable generation module for this phone in the inventory.")).create();
         }
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack slot = player.getInventory().getItem(i);
@@ -388,7 +388,7 @@ public final class TelecomCommands {
         }
         phone.set(ModDataComponents.PHONE_DATA.get(), phoneData.withMaxGeneration(awardedGeneration));
         int finalGeneration = awardedGeneration;
-        source.sendSuccess(() -> Component.literal("Телефон улучшен до " + finalGeneration + "G."), true);
+        source.sendSuccess(() -> Component.literal("Phone upgraded to " + finalGeneration + "G."), true);
         return 1;
     }
 
@@ -397,14 +397,14 @@ public final class TelecomCommands {
         ItemStack phone = requireHeldPhone(player);
         PhoneData data = PhoneInventory.phoneData(phone);
         SignalService.SignalInfo signal = SignalService.signalFor(player.serverLevel(), player, data);
-        source.sendSuccess(() -> Component.literal("Сигнал: "
-                + (signal.connected() ? "есть" : "нет")
-                + " | сеть провайдера: " + (signal.networkOnline() ? "работает" : "лежит")
-                + " | покрытие: " + (signal.coverage() ? "да" : "нет")
-                + " | перегруз: " + (signal.slow() ? "да" : "нет")
-                + " | сила: " + String.format(java.util.Locale.ROOT, "%.2f", signal.strength())
-                + " | поколение: " + (signal.effectiveGeneration() == 0 ? "—" : signal.effectiveGeneration() + "G")
-                + " | радиус: " + String.format(java.util.Locale.ROOT, "%.1f", signal.range())), false);
+        source.sendSuccess(() -> Component.literal("Signal: "
+                + (signal.connected() ? "There is" : "No")
+                + " | provider network: " + (signal.networkOnline() ? "works" : "lies")
+                + " | coating: " + (signal.coverage() ? "Yes" : "No")
+                + " | overload: " + (signal.slow() ? "Yes" : "No")
+                + " | strength: " + String.format(java.util.Locale.ROOT, "%.2f", signal.strength())
+                + " | generation: " + (signal.effectiveGeneration() == 0 ? "—" : signal.effectiveGeneration() + "G")
+                + " | radius: " + String.format(java.util.Locale.ROOT, "%.1f", signal.range())), false);
         return signal.connected() ? 1 : 0;
     }
 
@@ -425,7 +425,7 @@ public final class TelecomCommands {
         ItemStack phone = requireHeldPhone(player);
         SimData sim = PhoneInventory.simData(phone);
         if (sim == null) {
-            throw new SimpleCommandExceptionType(Component.literal("В телефоне нет SIM.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("The phone does not have a SIM.")).create();
         }
         java.util.List<MessageRecord> messages = ProviderSavedData.get(player.serverLevel()).getMessages();
         int shown = 0;
@@ -435,13 +435,13 @@ public final class TelecomCommands {
                 continue;
             }
             String other = inbox ? message.getFromNumber() : message.getToNumber();
-            String status = message.isDelivered() ? "доставлено" : "ожидает";
+            String status = message.isDelivered() ? "delivered" : "awaits";
             source.sendSuccess(() -> Component.literal("[" + status + "] " + other + ": "
                     + message.getText() + " (#" + message.getId() + ")"), false);
             shown++;
         }
         if (shown == 0) {
-            source.sendSuccess(() -> Component.literal(inbox ? "Входящих сообщений нет." : "Исходящих сообщений нет."), false);
+            source.sendSuccess(() -> Component.literal(inbox ? "There are no incoming messages." : "There are no outgoing messages."), false);
         }
         return shown;
     }
@@ -451,22 +451,22 @@ public final class TelecomCommands {
         HitResult hit = player.pick(10.0D, 0.0F, false);
         if (!(hit instanceof BlockHitResult blockHit)) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Посмотрите на сервер провайдера (до 10 блоков).")).create();
+                    "Look at the provider's server (up to 10 blocks).")).create();
         }
         if (!(player.level().getBlockEntity(blockHit.getBlockPos())
                 instanceof ProviderServerBlockEntity serverEntity)) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Вы смотрите не на сервер провайдера.")).create();
+                    "You are not looking at the provider's server.")).create();
         }
         if (!serverEntity.isFaulted()) {
             source.sendSuccess(() -> Component.literal(
-                    "Сервер не в аварии; перезапуск не требуется."), false);
+                    "The server is not in trouble; no restart required."), false);
             return 0;
         }
         serverEntity.setFaulted(false);
         serverEntity.setOverloadTicks(0);
         source.sendSuccess(() -> Component.literal(
-                "Сервер перезапущен вручную. Если нагрузка всё ещё выше ёмкости, он снова уйдёт в аварию."), true);
+                "The server was restarted manually. If the load is still higher than the capacity, it will fail again."), true);
         return 1;
     }
 
@@ -478,14 +478,14 @@ public final class TelecomCommands {
                 count++;
                 source.sendSuccess(() -> Component.literal(provider.getName() + " | "
                         + offer.getName() + " | " + offer.getType()
-                        + " | " + offer.getDurationDays() + " дн. | "
+                        + " | " + offer.getDurationDays() + " days | "
                         + offer.getPrice().getCount() + " × "
                         + offer.getPrice().getHoverName().getString()
                         + " | id=" + offer.getId()), false);
             }
         }
         if (count == 0) {
-            source.sendSuccess(() -> Component.literal("Тарифов пока нет."), false);
+            source.sendSuccess(() -> Component.literal("There are no tariffs yet."), false);
         }
         return count;
     }
@@ -497,7 +497,7 @@ public final class TelecomCommands {
         try {
             offerId = java.util.UUID.fromString(offerIdText);
         } catch (IllegalArgumentException e) {
-            throw new SimpleCommandExceptionType(Component.literal("Некорректный id тарифа.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("Invalid tariff id.")).create();
         }
         for (ProviderData provider : ProviderSavedData.get(player.serverLevel()).getProviders()) {
             TariffOffer offer = provider.findOffer(offerId);
@@ -511,7 +511,7 @@ public final class TelecomCommands {
             source.sendSuccess(() -> Component.literal(result.message()), true);
             return 1;
         }
-        throw new SimpleCommandExceptionType(Component.literal("Тариф не найден.")).create();
+        throw new SimpleCommandExceptionType(Component.literal("Tariff not found.")).create();
     }
 
     private static int takeCash(CommandSourceStack source) throws CommandSyntaxException {
@@ -519,14 +519,14 @@ public final class TelecomCommands {
         ProviderData provider = requireProvider(source);
         if (!provider.isOwner(player.getUUID())) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Забрать кассу может только владелец провайдера.")).create();
+                    "Only the owner of the provider can pick up the cash register.")).create();
         }
         int count = BillingService.withdrawCash(player, provider);
         if (count == 0) {
-            source.sendSuccess(() -> Component.literal("Касса пуста."), false);
+            source.sendSuccess(() -> Component.literal("The cash register is empty."), false);
             return 0;
         }
-        source.sendSuccess(() -> Component.literal("Из кассы забрано предметов: " + count), true);
+        source.sendSuccess(() -> Component.literal("Items taken from the cash register: " + count), true);
         return 1;
     }
 
@@ -536,13 +536,13 @@ public final class TelecomCommands {
         if (!(hit instanceof BlockHitResult blockHit)
                 || !(player.level().getBlockEntity(blockHit.getBlockPos()) instanceof RouterBlockEntity router)) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Посмотрите на домашний роутер (не дальше 10 блоков).")).create();
+                    "Look at your home router (no further than 10 blocks away).")).create();
         }
         java.util.UUID offerId;
         try {
             offerId = java.util.UUID.fromString(offerIdText);
         } catch (IllegalArgumentException e) {
-            throw new SimpleCommandExceptionType(Component.literal("Некорректный id тарифа.")).create();
+            throw new SimpleCommandExceptionType(Component.literal("Invalid tariff id.")).create();
         }
         for (ProviderData provider : ProviderSavedData.get(player.serverLevel()).getProviders()) {
             TariffOffer offer = provider.findOffer(offerId);
@@ -556,7 +556,7 @@ public final class TelecomCommands {
             source.sendSuccess(() -> Component.literal(result.message()), true);
             return 1;
         }
-        throw new SimpleCommandExceptionType(Component.literal("Тариф не найден.")).create();
+        throw new SimpleCommandExceptionType(Component.literal("Tariff not found.")).create();
     }
 
     private static int download(CommandSourceStack source, String profileKey) throws CommandSyntaxException {
@@ -565,11 +565,11 @@ public final class TelecomCommands {
         if (!(hit instanceof BlockHitResult blockHit)
                 || !(player.level().getBlockEntity(blockHit.getBlockPos()) instanceof HomeComputerBlockEntity computer)) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Посмотрите на домашний компьютер (не дальше 10 блоков).")).create();
+                    "Look at your home computer (no further than 10 blocks away).")).create();
         }
         if (computer.getOwner() != null && !computer.getOwner().equals(player.getUUID())) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Это чужой компьютер.")).create();
+                    "This is someone else's computer.")).create();
         }
         BillingService.Result result = HomeInternetService.startDownload(
                 player.serverLevel(), computer, profileKey.toLowerCase(java.util.Locale.ROOT));
@@ -585,19 +585,19 @@ public final class TelecomCommands {
         ItemStack phone = PhoneInventory.findPhone(player);
         if (phone.isEmpty()) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Возьмите телефон в инвентарь.")).create();
+                    "Take the phone into inventory.")).create();
         }
         HomeInternetService.WifiInfo wifi = HomeInternetService.findConnectedWifi(
                 player.serverLevel(), player, PhoneInventory.phoneData(phone));
         if (!wifi.connected()) {
             source.sendSuccess(() -> Component.literal(
-                    "Wi-Fi не подключён. Откройте телефон → Wi-Fi сети."), false);
+                    "Wi-Fi is not connected. Open your phone → Wi-Fi networks."), false);
             return 0;
         }
         ProviderData provider = ProviderSavedData.get(player.serverLevel()).getProvider(wifi.providerId());
-        source.sendSuccess(() -> Component.literal("Wi-Fi «" + wifi.ssid() + "», провайдер: "
+        source.sendSuccess(() -> Component.literal("Wi-Fi «" + wifi.ssid() + "\", provider: "
                 + (provider == null ? "?" : provider.getName())
-                + ", роутер: " + wifi.routerPos().toShortString()), false);
+                + ", router: " + wifi.routerPos().toShortString()), false);
         return 1;
     }
 
@@ -607,7 +607,7 @@ public final class TelecomCommands {
         if (!(hit instanceof BlockHitResult blockHit)
                 || !(player.level().getBlockEntity(blockHit.getBlockPos()) instanceof RouterBlockEntity router)) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Посмотрите на домашний роутер (не дальше 10 блоков).")).create();
+                    "Look at your home router (no further than 10 blocks away).")).create();
         }
         return router;
     }
@@ -617,11 +617,11 @@ public final class TelecomCommands {
         RouterBlockEntity router = requireLookedAtRouter(player);
         if (!router.canManage(player.getUUID())) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Управлять роутером могут только владелец и со-владельцы.")).create();
+                    "Only the owner and co-owners can manage the router.")).create();
         }
         router.setNetworkName(name);
         source.sendSuccess(() -> Component.literal(
-                "Имя Wi-Fi сети: " + router.getNetworkName()), true);
+                "Wi-Fi network name: " + router.getNetworkName()), true);
         return 1;
     }
 
@@ -631,13 +631,13 @@ public final class TelecomCommands {
         RouterBlockEntity router = requireLookedAtRouter(player);
         if (!router.canManage(player.getUUID())) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Управлять роутером могут только владелец и со-владельцы.")).create();
+                    "Only the owner and co-owners can manage the router.")).create();
         }
         boolean clear = password.equalsIgnoreCase("none")
                 || password.equalsIgnoreCase("clear") || password.equals("-");
         router.setPassword(clear ? "" : password);
         source.sendSuccess(() -> Component.literal(clear
-                ? "Пароль Wi-Fi снят." : "Пароль Wi-Fi установлен."), true);
+                ? "Wi-Fi password has been removed." : "The Wi-Fi password has been set."), true);
         return 1;
     }
 
@@ -647,25 +647,25 @@ public final class TelecomCommands {
         RouterBlockEntity router = requireLookedAtRouter(player);
         if (!player.getUUID().equals(router.getOwner())) {
             throw new SimpleCommandExceptionType(Component.literal(
-                    "Добавлять и убирать со-владельцев может только владелец роутера.")).create();
+                    "Only the owner of the router can add and remove co-owners.")).create();
         }
         if (add) {
             if (target.getUUID().equals(router.getOwner())) {
                 throw new SimpleCommandExceptionType(Component.literal(
-                        "Этот игрок уже владелец роутера.")).create();
+                        "This player is already the owner of the router.")).create();
             }
             if (!router.addManager(target.getUUID())) {
                 throw new SimpleCommandExceptionType(Component.literal(
-                        "Игрок уже является со-владельцем.")).create();
+                        "The player is already a co-owner.")).create();
             }
-            source.sendSuccess(() -> Component.literal("Добавлен со-владелец: "
+            source.sendSuccess(() -> Component.literal("Co-owner added: "
                     + target.getName().getString()), true);
         } else {
             if (!router.removeManager(target.getUUID())) {
                 throw new SimpleCommandExceptionType(Component.literal(
-                        "Игрок не является со-владельцем.")).create();
+                        "The player is not a co-owner.")).create();
             }
-            source.sendSuccess(() -> Component.literal("Удалён со-владелец: "
+            source.sendSuccess(() -> Component.literal("Co-owner removed: "
                     + target.getName().getString()), true);
         }
         return 1;

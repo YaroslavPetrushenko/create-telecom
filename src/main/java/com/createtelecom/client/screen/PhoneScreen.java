@@ -27,7 +27,7 @@ public class PhoneScreen extends Screen {
     private int panelWidth;
 
     public PhoneScreen(PhoneScreenPayload data) {
-        super(Component.literal("Телефон"));
+        super(Component.literal("Telephone"));
         this.data = data;
     }
 
@@ -37,9 +37,9 @@ public class PhoneScreen extends Screen {
         left = (this.width - panelWidth) / 2;
         top = Math.max(2, (this.height - 210) / 2);
 
-        numberBox = new EditBox(this.font, left, top + 146, 120, 18, Component.literal("Кому"));
+        numberBox = new EditBox(this.font, left, top + 146, 120, 18, Component.literal("To whom"));
         numberBox.setMaxLength(20);
-        numberBox.setHint(Component.literal("Номер"));
+        numberBox.setHint(Component.literal("Number"));
         if (!lastRecipient.isEmpty()) {
             numberBox.setValue(lastRecipient);
         }
@@ -47,23 +47,23 @@ public class PhoneScreen extends Screen {
 
         int messageWidth = Math.max(80, panelWidth - 88);
         messageBox = new EditBox(this.font, left, top + 166, messageWidth, 18,
-                Component.literal("Сообщение"));
+                Component.literal("Message"));
         messageBox.setMaxLength(256);
-        messageBox.setHint(Component.literal("Текст сообщения"));
+        messageBox.setHint(Component.literal("Message text"));
         addRenderableWidget(messageBox);
 
-        addRenderableWidget(Button.builder(Component.literal("Отправить"), b -> sendMessage())
+        addRenderableWidget(Button.builder(Component.literal("Send"), b -> sendMessage())
                 .bounds(left + panelWidth - 82, top + 166, 82, 18).build());
 
         int bottomY = top + 190;
         addRenderableWidget(Button.builder(
-                        Component.literal(data.hasSim() ? "Извлечь SIM" : "Вставить SIM"),
+                        Component.literal(data.hasSim() ? "Remove SIM" : "Insert SIM"),
                         b -> sendAction(data.hasSim() ? "eject" : "insert"))
                 .bounds(left, bottomY, 96, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Улучшить"),
+        addRenderableWidget(Button.builder(Component.literal("Improve"),
                         b -> sendAction("upgrade"))
                 .bounds(left + 100, bottomY, 110, 20).build());
-        Button wifiButton = Button.builder(Component.literal("Wi-Fi сети"),
+        Button wifiButton = Button.builder(Component.literal("Wi-Fi networks"),
                         b -> sendAction("wifi_scan"))
                 .bounds(left + 214, bottomY, Math.max(64, panelWidth - 214), 20).build();
         wifiButton.active = data.hasSim();
@@ -88,7 +88,7 @@ public class PhoneScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "ТЕЛЕФОН", left, top + 2, 0x55FFFF, true);
+        graphics.drawString(this.font, "TELEPHONE", left, top + 2, 0x55FFFF, true);
 
         int y = top + 15;
         if (data.hasSim()) {
@@ -99,30 +99,30 @@ public class PhoneScreen extends Screen {
             long days = (data.remainingTicks() + 23999L) / 24000L;
             graphics.drawString(this.font,
                     data.tariffActive()
-                            ? "Тариф: " + data.tariffName() + " | ещё ~" + days + " дн."
-                            : "Тариф не активен",
+                            ? "Rate: " + data.tariffName() + " | more~" + days + " days"
+                            : "Tariff is not active",
                     left, y, data.tariffActive() ? 0xA0FFA0 : 0xFFAA55, false);
             y += 11;
             graphics.drawString(this.font,
                     data.mobileConnected()
-                            ? "Моб. сеть: " + data.mobileGeneration() + "G, "
+                            ? "Mobile net: " + data.mobileGeneration() + "G, "
                                     + Math.round(data.signalStrength() * 100.0F) + "%"
-                            : "Моб. сети нет",
+                            : "Mobile no network",
                     left, y, data.mobileConnected() ? 0xFFFFFF : 0xFF8888, false);
             y += 11;
             graphics.drawString(this.font,
                     data.wifiConnected()
                             ? "Wi-Fi: " + data.wifiProviderName()
-                            : "Wi-Fi нет",
+                            : "No Wi-Fi",
                     left, y, data.wifiConnected() ? 0xA0FFA0 : 0xAAAAAA, false);
             y += 11;
             graphics.drawString(this.font,
-                    "Макс. поколение телефона: " + data.maxGeneration() + "G",
+                    "Max. phone generation: " + data.maxGeneration() + "G",
                     left, y, 0xAAAAAA, false);
         } else {
-            graphics.drawString(this.font, "Нет SIM — телефон не работает.", left, y, 0xFF8888, false);
+            graphics.drawString(this.font, "No SIM - the phone does not work.", left, y, 0xFF8888, false);
             y += 11;
-            graphics.drawString(this.font, "Возьмите SIM-карту в инвентарь и нажмите «Вставить SIM».",
+            graphics.drawString(this.font, "Take the SIM card into inventory and click \"Insert SIM\".",
                     left, y, 0xAAAAAA, false);
         }
 
@@ -142,7 +142,7 @@ public class PhoneScreen extends Screen {
         int y = top + 82;
         if (messages.isEmpty()) {
             if (data.hasSim()) {
-                graphics.drawString(this.font, "Сообщений пока нет.", left, y, 0x888888, false);
+                graphics.drawString(this.font, "No messages yet.", left, y, 0x888888, false);
             }
             return;
         }
@@ -151,7 +151,7 @@ public class PhoneScreen extends Screen {
             String prefix = line.outgoing() ? "> " : "< ";
             String text = prefix + line.otherNumber() + ": " + line.text();
             if (line.outgoing() && !line.delivered()) {
-                text += "  [ждёт]";
+                text += "  [waiting]";
             }
             String shortened = this.font.plainSubstrByWidth(text, panelWidth);
             int color = line.outgoing()

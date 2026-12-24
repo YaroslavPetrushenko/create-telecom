@@ -56,16 +56,16 @@
 
 ## P1 — content and UI
 
-- [ ] Draw/model the next block: **signal_transceiver** — side, top emitter and
-  bottom gearbox PNGs (16×16 each), then custom Blockbench/JSON model.
-- [ ] Final models/textures for the remaining seven blocks after transceiver:
+- [x] Draw/model **signal_transceiver** — new signal-bar texture on sides/top and
+  bottom gearbox, custom model integrated.
+- [ ] Final models/textures for the remaining seven blocks:
   data cable, network switch, fibre cable, optical splitter, fibre pole, router,
   home computer.
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.
 - [ ] State indicators for terminal/server (working / overloaded / fault) and
   transmitter activity.
-- [ ] Continue the English pass: hard-coded Russian UI/status strings in Java
-  still need translating; `ru_ru.json` stays as an optional localisation.
+- [x] English pass: all hard-coded UI/status strings in Java are translated;
+  `ru_ru.json` remains as an optional localisation.
 - [ ] Tariff rename/price editing via GUI; router name/password/managers via GUI.
 - [ ] Pick main tower via GUI.
 

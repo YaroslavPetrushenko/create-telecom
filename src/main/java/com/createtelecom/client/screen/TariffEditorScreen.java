@@ -38,7 +38,7 @@ public class TariffEditorScreen extends Screen {
     private int gridY;
 
     public TariffEditorScreen(BlockPos terminalPos, String providerName) {
-        super(Component.literal("Новый тариф"));
+        super(Component.literal("New tariff"));
         this.terminalPos = terminalPos;
         this.providerName = providerName;
     }
@@ -52,37 +52,37 @@ public class TariffEditorScreen extends Screen {
         gridY = top + 74;
 
         nameBox = new EditBox(this.font, left, top + 18, panelWidth, 18,
-                Component.literal("Название тарифа"));
+                Component.literal("Tariff name"));
         nameBox.setMaxLength(40);
-        nameBox.setValue("Тариф");
+        nameBox.setValue("Rate");
         addRenderableWidget(nameBox);
 
-        daysBox = new EditBox(this.font, left, top + 40, 68, 18, Component.literal("Дней"));
+        daysBox = new EditBox(this.font, left, top + 40, 68, 18, Component.literal("Days"));
         daysBox.setMaxLength(4);
-        daysBox.setHint(Component.literal("Дней (30)"));
+        daysBox.setHint(Component.literal("Days (30)"));
         addRenderableWidget(daysBox);
 
-        qtyBox = new EditBox(this.font, left + 74, top + 40, 68, 18, Component.literal("Количество"));
+        qtyBox = new EditBox(this.font, left + 74, top + 40, 68, 18, Component.literal("Quantity"));
         qtyBox.setMaxLength(2);
-        qtyBox.setHint(Component.literal("Кол-во (1)"));
+        qtyBox.setHint(Component.literal("Qty (1)"));
         addRenderableWidget(qtyBox);
 
-        typeButton = Button.builder(Component.literal("Тип: мобильный"), b -> {
+        typeButton = Button.builder(Component.literal("Type: mobile"), b -> {
                 })
                 .bounds(left + 148, top + 40, panelWidth - 148, 18).build();
         typeButton.active = false;
         addRenderableWidget(typeButton);
 
         int buttonWidth = (panelWidth - 4) / 2;
-        addRenderableWidget(Button.builder(Component.literal("Создать тариф"), b -> save())
+        addRenderableWidget(Button.builder(Component.literal("Create a tariff"), b -> save())
                 .bounds(left, top + 164, buttonWidth, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Отмена"), b -> cancel())
+        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> cancel())
                 .bounds(left + buttonWidth + 4, top + 164, buttonWidth, 20).build());
     }
 
     private void save() {
         if (selectedSlot < 0) {
-            setNotice("Кликните по предмету-цене в инвентаре ниже.", true);
+            setNotice("Click on the price item in the inventory below.", true);
             return;
         }
         if (this.minecraft == null || this.minecraft.player == null) {
@@ -90,12 +90,12 @@ public class TariffEditorScreen extends Screen {
         }
         List<ItemStack> items = this.minecraft.player.getInventory().items;
         if (selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
-            setNotice("Выбранный предмет исчез из инвентаря.", true);
+            setNotice("The selected item has disappeared from inventory.", true);
             return;
         }
         String name = nameBox.getValue().trim();
         if (name.isEmpty()) {
-            setNotice("Введите название тарифа.", true);
+            setNotice("Enter the name of the tariff.", true);
             return;
         }
         int days;
@@ -104,15 +104,15 @@ public class TariffEditorScreen extends Screen {
             days = daysBox.getValue().isBlank() ? 30 : Integer.parseInt(daysBox.getValue().trim());
             count = qtyBox.getValue().isBlank() ? 1 : Integer.parseInt(qtyBox.getValue().trim());
         } catch (NumberFormatException e) {
-            setNotice("Срок и количество должны быть числами.", true);
+            setNotice("The due date and quantity must be numbers.", true);
             return;
         }
         if (days < 1 || days > 3650) {
-            setNotice("Срок: от 1 до 3650 дней.", true);
+            setNotice("Duration: from 1 to 3650 days.", true);
             return;
         }
         if (count < 1 || count > 64) {
-            setNotice("Количество: от 1 до 64.", true);
+            setNotice("Quantity: from 1 to 64.", true);
             return;
         }
         PacketDistributor.sendToServer(new TariffEditorSavePayload(terminalPos, selectedSlot,
@@ -139,7 +139,7 @@ public class TariffEditorScreen extends Screen {
                 List<ItemStack> items = this.minecraft.player.getInventory().items;
                 if (index < items.size() && !items.get(index).isEmpty()) {
                     selectedSlot = index;
-                    setNotice("Выбран предмет-цена: " + items.get(index).getHoverName().getString(), false);
+                    setNotice("Selected item-price: " + items.get(index).getHoverName().getString(), false);
                     return true;
                 }
             }
@@ -150,8 +150,8 @@ public class TariffEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "НОВЫЙ ТАРИФ | " + providerName, left, top + 2, 0x55FFFF, true);
-        graphics.drawString(this.font, "Кликните предмет-цену в инвентаре ниже:", left, top + 62,
+        graphics.drawString(this.font, "NEW TARIFF | " + providerName, left, top + 2, 0x55FFFF, true);
+        graphics.drawString(this.font, "Click the item-price in the inventory below:", left, top + 62,
                 0xDDDDDD, false);
 
         if (this.minecraft != null && this.minecraft.player != null) {
@@ -180,10 +180,10 @@ public class TariffEditorScreen extends Screen {
 
     private String selectedInfo(List<ItemStack> items) {
         if (selectedSlot < 0 || selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
-            return "Цена: предмет не выбран";
+            return "Price: item not selected";
         }
         String count = qtyBox == null || qtyBox.getValue().isBlank() ? "1" : qtyBox.getValue();
-        return "Цена: " + count + " × " + items.get(selectedSlot).getHoverName().getString();
+        return "Price: " + count + " × " + items.get(selectedSlot).getHoverName().getString();
     }
 
     @Override

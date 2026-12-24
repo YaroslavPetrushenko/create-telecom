@@ -42,10 +42,10 @@ public class ProviderTerminalBlockEntity extends KineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("Терминал провайдера").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal(providerId == null ? "Провайдер: не привязан" : "Провайдер: привязан")
+        tooltip.add(Component.literal("Provider terminal").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal(providerId == null ? "Provider: not linked" : "Provider: linked")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Нужны вращение снизу и сервер вплотную.").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("We need rotation from below and the server close.").withStyle(ChatFormatting.GRAY));
         return true;
     }
 

@@ -9,6 +9,8 @@ remaining work in [TODO.md](TODO.md).
 - **Registry:** 10 blocks, matching block items, `phone`, `sim_card`, antenna,
   amplifier and server upgrades, and 2G–6G modules for network and phone.
 - **Block entities (5):** terminal, server, transceiver, router, home computer.
+- **Custom block art:** author textures for the terminal, server and the new
+  `signal_transceiver` (signal-bar panel on sides/top, gearbox on bottom).
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
@@ -56,8 +58,8 @@ remaining work in [TODO.md](TODO.md).
 - **Chunk loading:** private `TicketType` keeps main transceiver, registered servers
   and transceivers loaded; refreshed every 40 ticks.
 - **Recipes:** 24 JSON recipes for 10 blocks, phone, 3 upgrades and 10 generation modules.
-- **Localisation:** `ru_ru` and `en_us` name/message files; many Java UI strings are
-  still hard-coded Russian and are queued for the English pass.
+- **Localisation:** `en_us`/`ru_ru` name and message files; all hard-coded Java
+  UI/status strings are now English, with `ru_ru` kept as an optional translation.
 - **Docs/media:** English README, English banner, current in-game 3×3×3 screenshot.
 
 ## Useful developer commands
