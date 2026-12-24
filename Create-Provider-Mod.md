@@ -18,8 +18,8 @@ Core pillars:
   antenna, amplifier and network generation 2G–6G. The main tower connects data
   cables from the provider's servers; other towers are joined by fibre or wireless
   backhaul. The transceiver sits directly on a Create shaft; no dedicated mast block.
-- **Cables and fibre:** data cables/switches for server backhaul; fibre, passive
-  splitters and poles for long-distance and home connections.
+- **Cables and fibre:** data cables/switches for server backhaul; fibre and poles
+  for long-distance and home connections.
 - **Home internet:** router ends a fibre line, broadcasts Wi-Fi, and home computers
   create traffic through downloads.
 - **No household tariffs:** home internet works through fibre/Wi-Fi after staff

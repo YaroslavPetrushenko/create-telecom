@@ -1,1 +1,57 @@
-{"variants":{"north=false,east=false,south=false,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=false,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=true,up=false,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=false,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=true,up=true,down=false":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=false,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=true,up=false,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=false,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=false,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=false,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=false,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=false,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=false,south=true,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=false,south=true,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=false,east=true,south=true,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"},"north=true,east=true,south=true,west=true,up=true,down=true":{"model":"createtelecom:block/fiber_cable"}}}
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_core"
+      }
+    },
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_north"
+      }
+    },
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_south"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_east"
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_west"
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_up"
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "createtelecom:block/fiber_cable_arm_down"
+      }
+    }
+  ]
+}

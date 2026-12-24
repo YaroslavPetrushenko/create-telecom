@@ -37,8 +37,6 @@ public final class ModItems {
             ITEMS.registerSimpleBlockItem("network_switch", ModBlocks.NETWORK_SWITCH);
     public static final DeferredItem<BlockItem> FIBER_CABLE =
             ITEMS.registerSimpleBlockItem("fiber_cable", ModBlocks.FIBER_CABLE);
-    public static final DeferredItem<BlockItem> OPTICAL_SPLITTER =
-            ITEMS.registerSimpleBlockItem("optical_splitter", ModBlocks.OPTICAL_SPLITTER);
     public static final DeferredItem<BlockItem> FIBER_POLE =
             ITEMS.registerSimpleBlockItem("fiber_pole", ModBlocks.FIBER_POLE);
     public static final DeferredItem<BlockItem> ROUTER =

@@ -5,13 +5,13 @@ a player economy, phones and home internet.
 
 ## Foundations — done
 
-- [x] Register 10 blocks and 5 block entities.
+- [x] Register 9 blocks and 5 block entities.
 - [x] Global provider records in SavedData; owner, staff, offers, cash desk.
 - [x] Kinetic terminal, server and transceiver; terminal supplies server rotation;
   transceiver stands directly on a shaft.
 - [x] Create connectivity handler for 3×3×32 server multiblocks.
 - [x] Wrench support for all mod blocks; goggle summaries for the main kinetic blocks.
-- [x] Data cable/switch topology and fibre/splitter/pole topology.
+- [x] Data cable/switch topology and fibre/pole topology.
 - [x] Router, Wi-Fi, PC downloads and provider traffic.
 - [x] Phone, SIM, mobile tariffs, message queue and chat lock.
 - [x] Config, chunk-loading tickets and JUnit coverage of pure balance/message math.
@@ -19,10 +19,10 @@ a player economy, phones and home internet.
 ## Current focus
 
 - [ ] Ponder scenes and tags for terminal, server and transceiver.
-- [ ] Finish English localisation of hard-coded Java UI/status strings.
-- [ ] Next block art: `signal_transceiver` (side, top emitter, bottom gearbox).
-- [ ] Remaining block models/textures: data cable, network switch, fibre cable,
-  optical splitter, fibre pole, router, home computer.
+- [x] English localisation of hard-coded Java UI/status strings.
+- [x] Custom art and models for terminal, server, transceiver, router, network
+  switch, data cable and fibre cable.
+- [ ] Remaining block models/textures: fibre pole, home computer (deferred).
 - [ ] Item icons: phone, SIM, upgrades and 2G–6G modules.
 - [ ] Server/transceiver state indicators and final sound/particle pass.
 

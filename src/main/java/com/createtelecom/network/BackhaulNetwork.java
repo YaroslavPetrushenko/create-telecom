@@ -2,7 +2,6 @@ package com.createtelecom.network;
 
 import com.createtelecom.block.FiberCableBlock;
 import com.createtelecom.block.FiberPoleBlock;
-import com.createtelecom.block.OpticalSplitterBlock;
 import com.createtelecom.block.RouterBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
@@ -69,7 +68,6 @@ public final class BackhaulNetwork {
                         }
                         BlockState state = level.getBlockState(next);
                         if (state.getBlock() instanceof FiberCableBlock
-                                || state.getBlock() instanceof OpticalSplitterBlock
                                 || state.getBlock() instanceof FiberPoleBlock) {
                             visitedPassive.add(next);
                             queue.add(next);

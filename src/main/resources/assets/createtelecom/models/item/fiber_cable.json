@@ -1,1 +1,6 @@
-{"parent":"createtelecom:block/fiber_cable"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "createtelecom:item/fiber_cable"
+  }
+}

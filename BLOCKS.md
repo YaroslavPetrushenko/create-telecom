@@ -12,7 +12,7 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
   generation shared with the tower.
 - Antenna, amplifier, generation modules and server upgrades are items, not blocks.
 
-## Blocks — 10 total
+## Blocks — 9 total
 
 | # | Block id | Name | Purpose | Block entity |
 |---|---|---|---|---|
@@ -22,10 +22,9 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 | 4 | `data_cable` | Data Cable | Data wire: server ↔ server, server ↔ main transceiver | no |
 | 5 | `network_switch` | Network Switch | Data-cable branching node | no |
 | 6 | `fiber_cable` | Fibre Cable | Optical link between transceivers, poles and routers | no |
-| 7 | `optical_splitter` | Optical Splitter | Splits one fibre line into several directions | no |
-| 8 | `fiber_pole` | Fibre Pole | Support and routing point for overhead fibre | no |
-| 9 | `router` | Home Router | Fibre endpoint, Wi-Fi access point for phones and computers | yes |
-| 10 | `home_computer` | Home Computer | Wi-Fi client with downloads and provider load | yes |
+| 7 | `fiber_pole` | Fibre Pole | Support and routing point for overhead fibre | no |
+| 8 | `router` | Home Router | Fibre endpoint, Wi-Fi access point for phones and computers | yes |
+| 9 | `home_computer` | Home Computer | Wi-Fi client with downloads and provider load | yes |
 
 ### Short descriptions
 
@@ -44,13 +43,12 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 4. **Data Cable** — connects on six faces to cables, switches, servers and the main
    transceiver. Topology is stored in `SavedData`, not block entities.
 5. **Network Switch** — deliberate junction for data wiring.
-6. **Fibre Cable** — connects to adjacent fibre, poles, splitters, transceivers and
+6. **Fibre Cable** — connects to adjacent fibre, poles, transceivers and
    routers.
-7. **Optical Splitter** — passive optical fan-out.
-8. **Fibre Pole** — vertical support and turn for aerial fibre lines.
-9. **Router** — owned by a player, linked to a provider by a manager using fibre,
+7. **Fibre Pole** — vertical support and turn for aerial fibre lines.
+8. **Router** — owned by a player, linked to a provider by a manager using fibre,
    with configurable SSID, password, radius and co-owners.
-10. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
+9. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
     provider traffic load.
 
 ## Block entities (5)
@@ -63,7 +61,7 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 | `RouterBlockEntity` | `router` | Owner, provider link, SSID, password, Wi-Fi settings |
 | `HomeComputerBlockEntity` | `home_computer` | Wi-Fi status, active downloads and traffic |
 
-`data_cable`, `network_switch`, `fiber_cable`, `optical_splitter` and `fiber_pole`
+`data_cable`, `network_switch`, `fiber_cable` and `fiber_pole`
 have no block entity; they are plain blocks with block states.
 
 ## Non-block items
@@ -78,8 +76,8 @@ have no block entity; they are plain blocks with block states.
 
 - Finished custom art: `provider_terminal`, `provider_server`, `signal_transceiver`,
   the low-profile `router`, the `network_switch` (Ethernet LEDs on its back) and
-  `data_cable` (multipart core/arms, copper tile, custom item icon).
-- Remaining blocks still use placeholder models: four blocks (fibre cable, fibre
-  pole, optical splitter, PC).
+  `data_cable` (multipart core/arms, copper tile, custom item icon) and
+  `fiber_cable` (thin multipart core/arms, green tile, curved-fiber item icon).
+- Remaining blocks still use placeholder models: two blocks (fibre pole, PC).
 - Model grid is the standard 16×16×16 block in Create style. The transceiver's
   shaft enters from the bottom; the terminal also accepts rotation from below.

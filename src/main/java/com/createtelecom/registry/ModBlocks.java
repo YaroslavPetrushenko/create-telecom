@@ -6,7 +6,6 @@ import com.createtelecom.block.FiberCableBlock;
 import com.createtelecom.block.FiberPoleBlock;
 import com.createtelecom.block.HomeComputerBlock;
 import com.createtelecom.block.NetworkSwitchBlock;
-import com.createtelecom.block.OpticalSplitterBlock;
 import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.block.ProviderTerminalBlock;
 import com.createtelecom.block.RouterBlock;
@@ -64,9 +63,6 @@ public final class ModBlocks {
     public static final DeferredBlock<FiberCableBlock> FIBER_CABLE =
             BLOCKS.register("fiber_cable",
                     () -> new FiberCableBlock(cable()));
-    public static final DeferredBlock<OpticalSplitterBlock> OPTICAL_SPLITTER =
-            BLOCKS.register("optical_splitter",
-                    () -> new OpticalSplitterBlock(device()));
     public static final DeferredBlock<FiberPoleBlock> FIBER_POLE =
             BLOCKS.register("fiber_pole",
                     () -> new FiberPoleBlock(device()));

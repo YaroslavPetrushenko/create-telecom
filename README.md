@@ -68,7 +68,7 @@ as one large screen texture with no per-block seams.*
 ### 🧵 Wired infrastructure
 
 - **Data cables** and **network switches** connect servers to the main transceiver.
-- **Fibre cable**, **optical splitters** and **fibre poles** connect towers and homes.
+- **Fibre cable** and **fibre poles** connect towers and homes directly.
 - Cables automatically connect on all six faces.
 - Network reachability uses the actual block topology.
 - Chunks containing active provider infrastructure stay loaded.
@@ -126,7 +126,7 @@ as one large screen texture with no per-block seams.*
 > Developer and verification commands are collected in
 > [PROGRESS.md](PROGRESS.md).
 
-## 🧱 Blocks (10)
+## 🧱 Blocks (9)
 
 | Block | What it does |
 |---|---|
@@ -135,8 +135,7 @@ as one large screen texture with no per-block seams.*
 | 📡 **Signal Transceiver** `signal_transceiver` | Tower head: level, generation, antenna, amplifier and coverage. Sits directly on a shaft, bottom input. |
 | 🔌 **Data Cable** `data_cable` | Data wire between servers, switches and the main transceiver. |
 | 🔀 **Network Switch** `network_switch` | Branching and routing node for data cables. |
-| 🟦 **Fibre Cable** `fiber_cable` | Connects transceivers, splitters, poles and routers. |
-| ✳️ **Optical Splitter** `optical_splitter` | Passively splits one fibre line into several directions. |
+| 🟦 **Fibre Cable** `fiber_cable` | Connects transceivers, poles and routers. |
 | 🪵 **Fibre Pole** `fiber_pole` | Support and routing point for overhead fibre. |
 | 📶 **Home Router** `router` | Fibre endpoint and Wi-Fi access point for phones and home computers. |
 | 💻 **Home Computer** `home_computer` | Wi-Fi client with network status, speed test and traffic-generating downloads. |
@@ -151,7 +150,7 @@ as one large screen texture with no per-block seams.*
 - `network_module_2g` … `network_module_6g` — generation module for the transceiver.
 - `phone_module_2g` … `phone_module_6g` — generation module for the phone.
 
-All 10 blocks and main items have recipes — **24 recipes** in total.
+All 9 blocks and main items have recipes — **23 recipes** in total.
 
 ## 🧬 Network generations
 
@@ -235,7 +234,7 @@ Create: Telecom is in active development. Provider management, tariffs, phones,
 SIM, towers, fibre, Wi-Fi, kinetic power, the 3×3×32 server multiblock with
 whole-face rendering, wrench and goggle integration are in place.
 
-Next: Ponder scenes, final art for the remaining four blocks and item icons,
+Next: Ponder scenes, final art for the remaining two blocks and item icons,
 state indicators, more automated tests, and overall polish. Details are in
 [TODO.md](TODO.md).
 

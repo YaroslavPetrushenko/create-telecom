@@ -6,12 +6,13 @@ remaining work in [TODO.md](TODO.md).
 
 ## Implemented
 
-- **Registry:** 10 blocks, matching block items, `phone`, `sim_card`, antenna,
+- **Registry:** 9 blocks, matching block items, `phone`, `sim_card`, antenna,
   amplifier and server upgrades, and 2G–6G modules for network and phone.
 - **Block entities (5):** terminal, server, transceiver, router, home computer.
 - **Custom block art:** author textures for the terminal, server and the new
   `signal_transceiver`, `router` and `network_switch` (with facing and shapes);
-  `data_cable` now uses the author's copper palette plus a curved-cable item icon.
+  `data_cable` and `fiber_cable` use the author's copper/green palettes plus curved
+  cable item icons; the redundant optical splitter was removed.
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
@@ -19,13 +20,16 @@ remaining work in [TODO.md](TODO.md).
   computers, transceivers, phone/message counters.
 - **Terminal:** first placed terminal creates or reuses a provider for its owner.
   Owner has a Staff screen and manages online players; tariffs are mobile-only.
-- **Cables and topology:** six-face data cables and fibre cables, switches,
-  splitters and poles. BFS checks reachability from the main transceiver;
+- **Cables and topology:** six-face data cables and fibre cables, switches and
+  poles. BFS checks reachability from the main transceiver;
   `BackhaulNetwork` adds fibre/wireless backhaul between towers.
 - **Data cable geometry and art:** `data_cable` uses a multipart blockstate — a
   4×4×4 core plus six separate 4×4 arms matching the collision shape. The author's
   16×16 curved copper cable drawing is the inventory icon; a seamless copper tile
   derived from the same palette textures the 3D cable.
+- **Fibre cable geometry and art:** `fiber_cable` uses the same multipart contract
+  with a thinner 3×3 core/arm profile; the author's green curved-fibre drawing is
+  the item icon, and a seamless green tile covers the arms.
 - **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
   and generation 2G–6G; range/strength; best common generation for phone/tower.
 - **Server load:** capacity from level × RPM × generation, load from phones,
@@ -62,7 +66,7 @@ remaining work in [TODO.md](TODO.md).
   amplifier bonuses, height, capacity, load weights, overload grace and Wi-Fi radius.
 - **Chunk loading:** private `TicketType` keeps main transceiver, registered servers
   and transceivers loaded; refreshed every 40 ticks.
-- **Recipes:** 24 JSON recipes for 10 blocks, phone, 3 upgrades and 10 generation modules.
+- **Recipes:** 23 JSON recipes for 9 blocks, phone, 3 upgrades and 10 generation modules.
 - **Localisation:** `en_us`/`ru_ru` name and message files; all hard-coded Java
   UI/status strings are now English, with `ru_ru` kept as an optional translation.
 - **Docs/media:** English README, English banner, current in-game 3×3×3 screenshot.

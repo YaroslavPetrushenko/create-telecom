@@ -61,6 +61,13 @@ screens. No connected-texture sheets are used.
 - `data_cable/textures/data_cable.png` — seamless copper block tile derived from
   the same four-colour palette for the 3D core/arm faces.
 
+## Fibre cable
+
+- [`fiber_cable/textures/fiber_cable_item.png`](fiber_cable/textures/fiber_cable_item.png)
+  — author's 16×16 curved green fibre cable, used directly as the item icon.
+- `fiber_cable/textures/fiber_cable.png` — seamless green block tile derived from
+  the same palette for the thinner 3×3 core/arm faces.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied

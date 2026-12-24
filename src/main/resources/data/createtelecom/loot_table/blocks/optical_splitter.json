@@ -1,1 +1,0 @@
-{"type":"minecraft:block","random_sequence":"createtelecom:blocks/optical_splitter","pools":[{"rolls":1.0,"conditions":[{"condition":"minecraft:survives_explosion"}],"bonus_rolls":0.0,"entries":[{"name":"createtelecom:optical_splitter","type":"minecraft:item"}]}]}
