@@ -21,6 +21,9 @@ remaining work in [TODO.md](TODO.md).
 - **Cables and topology:** six-face data cables and fibre cables, switches,
   splitters and poles. BFS checks reachability from the main transceiver;
   `BackhaulNetwork` adds fibre/wireless backhaul between towers.
+- **Data cable geometry:** `data_cable` now uses a multipart blockstate — a 4×4×4
+  core plus six separate 4×4 arms matching the collision shape. A temporary
+  `data_cable.png` is in place until the author's texture arrives.
 - **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
   and generation 2G–6G; range/strength; best common generation for phone/tower.
 - **Server load:** capacity from level × RPM × generation, load from phones,

@@ -63,6 +63,8 @@
   32×32 atlas, FACING, shape and cutout layer.
 - [ ] Final models/textures for the remaining five blocks: data cable, fibre
   cable, optical splitter, fibre pole, home computer (computer deferred).
+- [ ] Paint the final `data_cable.png` (16×16 seamless cable/connector tile);
+  multipart core/arm geometry is already implemented.
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.
 - [ ] State indicators for terminal/server (working / overloaded / fault) and
   transmitter activity.
