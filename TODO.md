@@ -59,8 +59,10 @@
   bottom gearbox, custom model integrated.
 - [x] Draw/model **router** — low half-block body, two antennas, 32×32 atlas,
   FACING, collision/outline shape; custom model and cutout render layer.
-- [ ] Final models/textures for the remaining six blocks: data cable, network
-  switch, fibre cable, optical splitter, fibre pole, home computer.
+- [x] Draw/model **network_switch** — low 14×4×10 box, Ethernet LEDs on the back,
+  32×32 atlas, FACING, shape and cutout layer.
+- [ ] Final models/textures for the remaining five blocks: data cable, fibre
+  cable, optical splitter, fibre pole, home computer (computer deferred).
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.
 - [ ] State indicators for terminal/server (working / overloaded / fault) and
   transmitter activity.

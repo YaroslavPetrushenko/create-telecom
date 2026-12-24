@@ -15,6 +15,7 @@ public final class ClientModelEvents {
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientModelEvents::onRegisterRenderers);
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROUTER.get(), RenderType.cutout());
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.NETWORK_SWITCH.get(), RenderType.cutout());
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

@@ -47,6 +47,13 @@ screens. No connected-texture sheets are used.
   (block norm in `E:\router.json` at the time of import).
 - `router/textures/router.png` — 32×32 atlas for the low body, antennas, Wi-Fi top.
 
+## Network switch
+
+- [`network_switch/network_switch.json`](network_switch/network_switch.json)
+  — flat 14×4×10 model. Its north face carries two green LEDs and one blue LED
+  (Ethernet ports); FACING points the opposite, clean face toward the player.
+- `network_switch/textures/network_switch.png` — 32×32 atlas.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied

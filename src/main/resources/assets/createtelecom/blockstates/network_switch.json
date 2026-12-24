@@ -1,1 +1,8 @@
-{"variants":{"":{"model":"createtelecom:block/network_switch"}}}
+{
+  "variants": {
+    "facing=south": {"model": "createtelecom:block/network_switch"},
+    "facing=west": {"model": "createtelecom:block/network_switch", "y": 90},
+    "facing=north": {"model": "createtelecom:block/network_switch", "y": 180},
+    "facing=east": {"model": "createtelecom:block/network_switch", "y": 270}
+  }
+}

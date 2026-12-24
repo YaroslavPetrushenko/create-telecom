@@ -10,7 +10,7 @@ remaining work in [TODO.md](TODO.md).
   amplifier and server upgrades, and 2G–6G modules for network and phone.
 - **Block entities (5):** terminal, server, transceiver, router, home computer.
 - **Custom block art:** author textures for the terminal, server and the new
-  `signal_transceiver` (signal-bar panel on sides/top, gearbox on bottom).
+  `signal_transceiver`, `router` and `network_switch` (with facing and shapes).
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
