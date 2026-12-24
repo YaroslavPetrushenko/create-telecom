@@ -26,7 +26,7 @@
 | Файл | Назначение |
 |---|---|
 | `provider_server_casing.png` | корпус: `north`, `east`, `south`, `up`, `down` |
-| `provider_server_panel.png` | панель на `west`; показывается только у одиночного сервера |
+| `provider_server_panel.png` | панель на `west`; показывается только у одиночного сервера. Обновлена 24.12.2026 из `brass_casing_server.png` (новый график на экране) |
 
 ## Connected-текстура сервера
 
@@ -40,6 +40,15 @@ python art-source/tools/generate_server_connected_sheet.py
 ```
 
 Лист можно заменить нарисованной версией, сохранив размер и раскладку 4×4.
+
+## Крупный эскиз `provider_server_casing_connected.json`
+
+Этот Blockbench-экспорт прислан 24.12.2026: куб `from: [0,0,0]` —
+`to: [32,32,32]` с текстурой `texture_size: [64,64]`, но UV-гранями
+`[0,0,16,16]`. Это **не** CT-лист 4×4 и не Minecraft block model; в игре он бы
+просто растянул один сервер на два блока по каждой оси. Файл оставлен как
+авторский эскиз. Новая боковая панель из него (`brass_casing_server.png`)
+перенесена в `provider_server_panel.png` и используется у одиночного сервера.
 
 ## Старый экспорт
 
