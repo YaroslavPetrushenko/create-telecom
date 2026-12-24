@@ -4,6 +4,7 @@ import com.createtelecom.blockentity.RouterBlockEntity;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.telecom.DeviceUiService;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 
 /** Home router: optical fibre endpoint, Wi-Fi access point and home tariff client. */
-public class RouterBlock extends Block implements IBE<RouterBlockEntity> {
+public class RouterBlock extends Block implements IBE<RouterBlockEntity>, IWrenchable {
     public RouterBlock(Properties properties) {
         super(properties);
     }

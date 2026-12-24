@@ -6,6 +6,7 @@ import com.createtelecom.provider.ProviderData;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.telecom.TelecomUiService;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.ChatFormatting;
@@ -33,7 +34,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public class ProviderTerminalBlock extends KineticBlock implements IBE<ProviderTerminalBlockEntity> {
+public class ProviderTerminalBlock extends KineticBlock
+        implements IBE<ProviderTerminalBlockEntity>, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public ProviderTerminalBlock(Properties properties) {

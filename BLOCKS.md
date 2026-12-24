@@ -1,140 +1,86 @@
-# Create: Telecom — блоки, block entity и сущности
+# Create: Telecom — blocks, block entities and items
 
-Это актуальный список для моделей и кода. Он заменяет прежний список из пяти
-блоков. Стек прежний: Minecraft 1.21.1, NeoForge 21.1.268, Create 6.0.10.
+Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
+21.1.268, Create 6.0.10.
 
-## Сначала о уровнях и поколениях
+## Levels and generations
 
-- **Уровень вышки** и **уровень сервера** — числовые, не ограничены тремя.
-  Растут предметами-улучшениями, формула и возможный потолок — в конфиге.
-  Уровень хранится в block entity, отдельного блока или отдельной модели на
-  каждый уровень не нужно.
-- **Поколение сети** — отдельная шкала: 2G, 3G, 4G, 5G, 6G и далее. Список
-  поколений расширяемый: следующее поколение добавляется данными, без
-  переписывания логики. Поколение устанавливается модулем в излучатель и
-  модулем в телефон.
-- Вышка поддерживает все поколения не выше установленного. Телефон работает на
-  лучшем общем поколении: 6G-вышка + 5G-телефон = 5G; 6G-телефон на 3G-вышке =
-  3G. Старшие поколения дают выше скорость и ёмкость, ниже задержку; радиус
-  можно уменьшать коэффициентом в конфиге.
-- Антенна, усилитель, модули поколений и улучшения сервера — **предметы**, не
-  блоки.
+- **Tower level** and **server level** are numeric and have no hard-coded cap of
+  three. They increase with upgrade items.
+- **Network generation** is a separate scale: 2G, 3G, 4G, 5G, 6G. A transceiver
+  serves every generation up to its installed module; a phone uses the best
+  generation shared with the tower.
+- Antenna, amplifier, generation modules and server upgrades are items, not blocks.
 
-## Блоки — всего 10
+## Blocks — 10 total
 
-| № | Block id | Название | Назначение | Block entity |
+| # | Block id | Name | Purpose | Block entity |
 |---|---|---|---|---|
-| 1 | `provider_terminal` | Терминал провайдера | Создание провайдера, название, владелец и менеджеры, тарифы, касса, продажа SIM, каталог провайдеров | да |
-| 2 | `provider_server` | Сервер провайдера | Кинетический сервер: вал снизу, stress, ёмкость, нагрузка, перегруз и ручной перезапуск | да, кинетический |
-| 3 | `signal_transceiver` | Излучатель-приёмник (вышка связи) | Верх вышки: вал снизу, уровень, поколение, антенна и усилитель, главная вышка, покрытие, оптоволокно | да, кинетический |
-| 4 | `data_cable` | Сетевой кабель | Провод данных: сервер ↔ сервер, сервер ↔ главный излучатель | нет |
-| 5 | `network_switch` | Сетевой коммутатор | Узел ветвления и коммутации кабелей данных | нет |
-| 6 | `fiber_cable` | Оптоволоконный кабель | Оптика: излучатель ↔ излучатель, излучатель ↔ роутер | нет |
-| 7 | `optical_splitter` | Оптический разветвитель | Делит волокно на несколько направлений | нет |
-| 8 | `fiber_pole` | Столб для оптоволокна | Опора и поворот трассы оптоволокна, поднимает линию над землёй | нет |
-| 9 | `router` | Домашний роутер | Конец оптоволокна, Wi-Fi, привязка к домашнему тарифу | да |
-| 10 | `home_computer` | Домашний ПК | Клиент Wi-Fi: статус сети, тест скорости, загрузки и трафик | да |
+| 1 | `provider_terminal` | Provider Terminal | Create a provider, manage owner/staff, tariffs, cash desk, SIM sales and statistics | yes, kinetic |
+| 2 | `provider_server` | Provider Server | 3×3×32 multiblock server: capacity, load, overload, failure and manual restart | yes, kinetic |
+| 3 | `signal_transceiver` | Signal Transceiver | Tower head with bottom shaft: level, generation, antenna/amplifier and coverage | yes, kinetic |
+| 4 | `data_cable` | Data Cable | Data wire: server ↔ server, server ↔ main transceiver | no |
+| 5 | `network_switch` | Network Switch | Data-cable branching node | no |
+| 6 | `fiber_cable` | Fibre Cable | Optical link between transceivers, poles and routers | no |
+| 7 | `optical_splitter` | Optical Splitter | Splits one fibre line into several directions | no |
+| 8 | `fiber_pole` | Fibre Pole | Support and routing point for overhead fibre | no |
+| 9 | `router` | Home Router | Fibre endpoint, Wi-Fi access point for phones and computers | yes |
+| 10 | `home_computer` | Home Computer | Wi-Fi client with downloads and provider load | yes |
 
-### Коротко по каждому блоку
+### Short descriptions
 
-1. **`provider_terminal`** — административная точка провайдера и касса. Вкладки
-   владельца/менеджера и покупателя. Терминал не является частью кабельной
-   топологии: он читает данные провайдера из мирового `SavedData`. Это
-   кинетический блок с латунным корпусом и редуктором снизу: для работы нужно
-   вращение на нижний вал и сервер провайдера, приставленный вплотную сбоку.
-   Терминал — единственная точка входа вращения для сервера.
-2. **`provider_server`** — сервер как мультиблок Create (по схеме Fluid Tank):
-   правильный квадратный параллелепипед шириной до 3 и высотой до 32 блоков,
-   с контроллером, общими уровнем/состоянием и единым внешним корпусом без швов.
-   Вращение подаётся не напрямую, а через приставленный терминал; ёмкость растёт
-   с числом блоков и RPM. Есть состояния работы, перегруза и аварии; после аварии
-   нужен ручной перезапуск ПКМ пустой рукой (GUI у сервера нет).
-3. **`signal_transceiver`** — главный блок вышки. Ставится непосредственно на
-   вал Create (вход снизу); отдельной мачты нет, игроки могут строить опору
-   любым способом. Внутри: уровень, поколение, слоты
-   антенны и усилителя. Может быть только один главный на провайдера, его
-   назначают в терминале. К нему подключаются кабель данных (от серверов) и
-   оптоволокно.
-4. **`data_cable`** — блок-провод, сам соединяется с соседними кабелями,
-   коммутатором, сервером и главным излучателем. Соединения по шести сторонам.
-   Топология хранится в `SavedData`, не в block entity.
-5. **`network_switch`** — удобная точка ветвления проводов данных; служит
-   проходным узлом между кабелями. Без него кабели тоже могут стыковаться, но
-   коммутатор делает разводку предсказуемой и даёт место для индикации.
-6. **`fiber_cable`** — блок-световод. Соединяется с соседним оптоволокном,
-   излучателем, роутером, разветвителем и столбом. Прокладывается по блокам.
-7. **`optical_splitter`** — пассивный разветвитель оптоволокна: один вход —
-   несколько выходов. Нужен для подключения нескольких вышек/домов.
-8. **`fiber_pole`** — столб для трассы оптоволокна: поддержка, подъём и
-   повороты линии. Ставится вертикально.
-9. **`router`** — домашний клиентский роутер. Принимает оптоволокно от вышки,
-    раздаёт Wi-Fi, привязан к владельцу и домашнему тарифу.
-10. **`home_computer`** — домашний ПК. Не имеет кабельного порта: выходит в
-    интернет только через Wi-Fi домашнего роутера. В GUI — статус, скорость,
-    запуск загрузок с разным весом трафика.
+1. **Provider Terminal** — administrative and cash-desk block. Kinetic input is
+   the bottom shaft, consuming 4 SU impact. A server must touch its side; the
+   terminal's horizontal face becomes the virtual rotation output for that server.
+   It rotates with a Create wrench.
+2. **Provider Server** — a square Create-style multiblock (max 3 wide and 32 tall).
+   `ConnectivityHandler` and `IMultiBlockEntityContainer` form the group; the formed
+   cuboid is drawn as one object with a single stretched screen texture per visible
+   side. No GUI: an empty-hand click restarts a faulted group. Capacity and stress
+   scale with block count and RPM.
+3. **Signal Transceiver** — sits directly on a Create shaft or player-built support.
+   It accepts antenna, amplifier and 2G–6G modules by right-click, opens its status
+   screen, and is the only block type registered as a tower. There is no tower mast.
+4. **Data Cable** — connects on six faces to cables, switches, servers and the main
+   transceiver. Topology is stored in `SavedData`, not block entities.
+5. **Network Switch** — deliberate junction for data wiring.
+6. **Fibre Cable** — connects to adjacent fibre, poles, splitters, transceivers and
+   routers.
+7. **Optical Splitter** — passive optical fan-out.
+8. **Fibre Pole** — vertical support and turn for aerial fibre lines.
+9. **Router** — owned by a player, linked to a provider by a manager using fibre,
+   with configurable SSID, password, radius and co-owners.
+10. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
+    provider traffic load.
 
-## Block entity
+## Block entities (5)
 
-Пять block entity:
-
-| Block entity | Блок | Что хранит и делает |
+| Block entity | Block | Stores / does |
 |---|---|---|
-| `ProviderTerminalBlockEntity` | `provider_terminal` | id провайдера, касса, текущее меню, синхронизация вкладок |
-| `ProviderServerBlockEntity` | `provider_server` | RPM, уровень, нагрузка, ёмкость, таймер перегруза, авария; GUI нет |
-| `SignalTransceiverBlockEntity` | `signal_transceiver` | RPM, уровень, поколение, модули, признак главной вышки, рассчитанный сигнал, GUI |
-| `RouterBlockEntity` | `router` | владелец, привязка к тарифу, Wi-Fi, статус оптоволокна |
-| `HomeComputerBlockEntity` | `home_computer` | статус Wi-Fi, запущенные загрузки, создаваемый трафик |
+| `ProviderTerminalBlockEntity` | `provider_terminal` | Provider UUID, kinetic link and goggle info |
+| `ProviderServerBlockEntity` | `provider_server` | RPM, level, overload, fault, controller/width/height of multiblock |
+| `SignalTransceiverBlockEntity` | `signal_transceiver` | RPM, level, generation, modules, main flag, computed signal |
+| `RouterBlockEntity` | `router` | Owner, provider link, SSID, password, Wi-Fi settings |
+| `HomeComputerBlockEntity` | `home_computer` | Wi-Fi status, active downloads and traffic |
 
-У `data_cable`, `network_switch`, `fiber_cable`, `optical_splitter` и
-`fiber_pole` block entity нет: это обычные блоки с blockstate-соединениями;
-протяжённость сети и связи хранятся в `SavedData`.
+`data_cable`, `network_switch`, `fiber_cable`, `optical_splitter` and `fiber_pole`
+have no block entity; they are plain blocks with block states.
 
-## Самостоятельные entity
+## Non-block items
 
-Мобов, дронов, снарядов и других игровых entity в моде не планирую: сообщения,
-звонки, нагрузка, тарифы и связи — это данные, а не сущности. Если позже
-захочется красивых летящих импульсов сигнала, добавим чисто визуальные
-клиентские частицы/сущности, но на геймплей и список блоков они не влияют.
+- `phone` — right-click opens the phone UI with SIM and module slots.
+- `sim_card` — provider, number, tariff and expiry.
+- `network_module_2g` … `network_module_6g` — transceiver generation modules.
+- `phone_module_2g` … `phone_module_6g` — phone generation modules.
+- `antenna_upgrade`, `amplifier_upgrade`, `server_upgrade` — stackable upgrade items.
 
-## Предметы, не блоки
+## Art status
 
-Их не нужно делать block-моделями; пригодятся item-модели:
-
-- `phone` — телефон; ПКМ открывает GUI, внутри слот SIM и слот модуля связи.
-- `sim_card` — SIM с провайдером, номером, сроком тарифа.
-- Модули поколений для телефона: 2G, 3G, 4G, 5G, 6G и далее.
-- Модули поколений для излучателя: 2G, 3G, 4G, 5G, 6G и далее.
-- Антенна, усилитель и другие улучшения вышки.
-- Улучшения сервера.
-- Устройство для смены/съёма модулей не нужно: всё в GUI.
-
-## Что нужно смоделировать в Blockbench
-
-**Обязательный минимум — 10 block-моделей:**
-
-```
-provider_terminal
-provider_server
-signal_transceiver
-data_cable
-network_switch
-fiber_cable
-optical_splitter
-fiber_pole
-router
-home_computer
-```
-
-- Модели уровней прокачки не нужны: уровень — число в block entity.
-- Для `signal_transceiver` по желанию можно сделать 5 вариантов внешности под
-  поколения 2G–6G. Если делать не хочешь — базовую модель использую для всех,
-  поколение покажу индикатором/цветом/текстом.
-- Для кабелей достаточно одного прямого отрезка: повороты, тройники и
-  соединения по шести сторонам соберу из частей и blockstate. Если хочешь
-  сделать отдельные центральный узел и наконечник — можно.
-- У терминала и излучателя вход вала — **нижняя грань**. Сервер получает
-  вращение от приставленного терминала, собственного вала у него нет.
-- Сетка блока 16×16×16, PNG-текстуры, стиль Create. Анимации не обязательны:
-  вращение и состояния индикаторов добавлю кодом.
-- Для сервера полезны текстуры индикаторов «работает / перегружен / авария», но
-  можно обойтись одним корпусом и цветными огнями кодом.
+- Finished custom art: `provider_terminal` and `provider_server` (including their
+  panel and casing textures).
+- Next custom block: `signal_transceiver` — side, top emitter/antenna and bottom
+  gearbox textures.
+- Remaining blocks still use placeholder models: eight blocks (data cable, fibre
+  cable, fibre pole, network switch, optical splitter, transceiver, router, PC).
+- Model grid is the standard 16×16×16 block in Create style. The transceiver's
+  shaft enters from the bottom; the terminal also accepts rotation from below.

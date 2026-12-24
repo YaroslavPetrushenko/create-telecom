@@ -1,53 +1,48 @@
-# Исходники графики
+# Art source files
 
-Здесь лежат авторские исходники для терминала и сервера провайдера.
+Author-created source art for the provider terminal and provider server.
 
-## Актуальные Blockbench-проекты
+## Blockbench projects
 
 - [`provider_terminal/provider_terminal.bbmodel`](provider_terminal/provider_terminal.bbmodel)
-  — проект терминала с встроенными PNG.
+  — terminal project with embedded PNG textures.
 - [`provider_server/provider_server.bbmodel`](provider_server/provider_server.bbmodel)
-  — проект сервера с встроенными PNG.
+  — server project with embedded PNG textures.
 
-Файлы восстановлены из Blockbench-бэкапов в распакованном виде: оригинальный
-бэкап сжат lzutf8 и начинается с `<lz>`. Извлекать текстуры заново не нужно:
-они уже лежат рядом в папках `textures`.
+These files were recovered from Blockbench compressed backups (`<lz>` + lzutf8)
+and expanded. The textures are also extracted next to them.
 
-### Терминал
+### Terminal
 
-| Файл | Назначение |
+| File | Face / use |
 |---|---|
-| `provider_terminal_casing.png` | латунный корпус: `north`, `east`, `west`, `up` |
-| `provider_terminal_screen.png` | экран на `south` в `.bbmodel`; в игровой модели перенесён на `north` под `FACING` |
-| `provider_terminal_gearbox.png` | нижняя грань `down` |
+| `provider_terminal_casing.png` | brass casing: north, east, west, up |
+| `provider_terminal_screen.png` | screen on `south` in the `.bbmodel`; mapped to `north` in game to follow `FACING` |
+| `provider_terminal_gearbox.png` | bottom `down` face |
 
-### Сервер
+### Server
 
-| Файл | Назначение |
+| File | Face / use |
 |---|---|
-| `provider_server_casing.png` | корпус: `north`, `east`, `south`, `up`, `down` |
-| `provider_server_panel.png` | экран-панель на боковых гранях; у мультиблока растягивается на всю видимую сторону. Обновлена 24.12.2026 из `brass_casing_server.png` (новый график на экране) |
+| `provider_server_casing.png` | top and bottom casing; stretched over whole top/bottom of a formed cuboid |
+| `provider_server_panel.png` | screen panel on side faces; stretched over every visible side of a formed cuboid. Updated 24.12.2026 from `brass_casing_server.png` |
 
-## Большая текстура сервера
+## Large server texture
 
-Для собранного мультиблока используется не сетка из повторяющихся панелей, а
-одна текстура на всю видимую сторону: `ProviderServerRenderer` растягивает
-`provider_server_panel.png` на весь бок кубоида, а `provider_server_casing.png`
-— на верх и низ. Поэтому 3×3×3 показывает один большой экран, а не девять
-одинаковых. Отдельные connected-листы для этого не нужны.
+The formed 3×3×N cuboid is one rendered object. `ProviderServerRenderer` stretches
+one `provider_server_panel.png` over the whole visible side and one
+`provider_server_casing.png` over top and bottom — not a 3×3 grid of small screens.
+No connected-texture sheets are used.
 
-## Крупный эскиз `provider_server_casing_connected.json`
+## Large Blockbench sketch
 
-Этот Blockbench-экспорт прислан 24.12.2026: куб `from: [0,0,0]` —
-`to: [32,32,32]` с текстурой `texture_size: [64,64]`, но UV-гранями
-`[0,0,16,16]`. Это **не** CT-лист 4×4 и не Minecraft block model; в игре он бы
-просто растянул один сервер на два блока по каждой оси. Файл оставлен как
-авторский эскиз. Новая боковая панель из него (`brass_casing_server.png`)
-перенесена в `provider_server_panel.png`; большая версия теперь получается
-растягиванием этой текстуры на весь кубоид в `ProviderServerRenderer`.
+`provider_server/provider_server_casing_connected.json` is an author-supplied
+Blockbench export dated 24.12.2026: a cube from `[0,0,0]` to `[32,32,32]` with
+`texture_size: [64,64]` but UVs `[0,0,16,16]`. It is kept as an art sketch, not a
+runtime model. The updated side panel from it (`brass_casing_server.png`) became
+`provider_server_panel.png`.
 
-## Старый экспорт
+## Older export
 
-`provider_terminal/provider_terminal.json` и `provider_terminal.png` — более
-ранний вариант терминала с отдельным экранным PNG. Он сохранён только для
-истории и не является актуальным источником.
+`provider_terminal/provider_terminal.json` and `provider_terminal.png` are an
+older terminal iteration kept for history.

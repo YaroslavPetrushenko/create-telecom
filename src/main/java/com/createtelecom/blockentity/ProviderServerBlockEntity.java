@@ -7,11 +7,13 @@ import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -89,6 +91,23 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        ProviderServerBlockEntity controller = getControllerBE();
+        int groupWidth = Math.max(1, controller.getWidth());
+        int groupHeight = Math.max(1, controller.getHeight());
+        tooltip.add(Component.literal("Сервер провайдера").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Мультиблок: " + groupWidth + "×" + groupWidth + "×" + groupHeight)
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Уровень: " + getUpgradeLevel()).withStyle(ChatFormatting.GRAY));
+        String state = isFaulted() ? "авария — ПКМ пустой рукой"
+                : isOverStressed() ? "перегружен вал"
+                : "работает";
+        tooltip.add(Component.literal("Состояние: " + state).withStyle(ChatFormatting.GRAY));
+        return true;
     }
 
     /** Called by the block after placement; connectivity is resolved on the next tick. */

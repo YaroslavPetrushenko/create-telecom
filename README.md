@@ -1,182 +1,170 @@
 <div align="center">
-  <img src="docs/banner.png" alt="Create: Telecom — построй собственную сеть связи в Minecraft" width="100%">
-  <p><em>Иллюстрация из Blockbench-набросков проекта</em></p>
+  <img src="docs/banner.png" alt="Create: Telecom — build your own communication network in Minecraft" width="100%">
+  <p><em>Illustration from the project's Blockbench concepts</em></p>
   <p>
     <img src="https://img.shields.io/badge/Minecraft-1.21.1-5a9c52?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft 1.21.1">
     <img src="https://img.shields.io/badge/NeoForge-21.1.268-e08a32?style=for-the-badge" alt="NeoForge 21.1.268">
     <img src="https://img.shields.io/badge/Create-6.0.10-e6b35c?style=for-the-badge" alt="Create 6.0.10">
     <img src="https://img.shields.io/badge/Java-21-4f86c6?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21">
-    <img src="https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-3caea3?style=for-the-badge" alt="MIT License">
+    <img src="https://img.shields.io/badge/License-MIT-3caea3?style=for-the-badge" alt="MIT License">
   </p>
 </div>
 
-## 📡 Что такое Create: Telecom?
+## 📡 What is Create: Telecom?
 
-**Create: Telecom** — это мод для Minecraft 1.21.1 на NeoForge, который превращает
-механику **Create** в основу целой телекоммуникационной компании. Постройте
-провайдера, запустите серверы на вращении, продайте игрокам SIM-карты, поднимите
-вышки с настоящим покрытием и протяните оптоволокно до их домов.
+**Create: Telecom** is a mod for Minecraft 1.21.1 on NeoForge that turns **Create**
+kinetics into a complete telecommunications company. Build a provider, spin up
+servers, sell SIM cards, raise radio towers and run fibre to your neighbors.
 
-Здесь нет абстрактного «интернета из ниоткуда»: инфраструктура, электричество,
-нагрузка, покрытие и деньги образуют одну живую систему. Сервер может
-перегреться, вышка — остаться без вращения, кабель — оборваться, а абонент —
-остаться без сети.
+There is no abstract "internet from nowhere": infrastructure, rotation, stress,
+coverage, capacity, failures and money form one living system.
 
 > [!WARNING]
-> **Идёт разработка: версия 0.1.0.** Основной игровой цикл уже работает, но часть
-> моделей и иконок пока является заглушками, а интеграция с Create продолжает
-> наполняться. Актуальный список работ — в [TODO.md](TODO.md).
+> **Early build: version 0.1.0.** The core loop works, but some blocks and item
+> placeholder models are still unfinished. See [TODO.md](TODO.md) for the
+> current priority list.
 
-## 🖼️ Сервер как один большой блок
+## 🖼️ Server as one large block
 
-![Терминал и сервер 3×3×3](docs/screenshots/provider_server_multiblock.png)
+![Provider terminal and 3×3×3 server](docs/screenshots/provider_server_multiblock.png)
 
-*Терминал подаёт вращение на сервер 3×3×3. Каждая видимая сторона — одна
-большая экранная текстура без повторений, верх и низ — один общий корпус.*
+*A terminal supplies rotation to a 3×3×3 server. Each visible side is drawn
+as one large screen texture with no per-block seams, while top and bottom use
+one shared casing texture.*
 
-## ✨ Что уже умеет мод
+<details>
+<summary><strong>▶ Animated preview (GIF from the in-game screenshot)</strong></summary>
 
-### 🏢 Свой провайдер
+![Provider server animated showcase](docs/screenshots/provider_server_showcase.gif)
 
-- Терминал при установке создаёт провайдера и автоматически привязывается к нему.
-- У провайдера есть владелец, менеджеры, сотрудники, тарифы, касса и статистика.
-- Владелец создаёт и удаляет мобильные тарифы прямо в терминале: выбирает
-  предмет-цену, название, срок действия и количество.
-- Покупка списывает предметы из инвентаря покупателя в кассу провайдера;
-  владелец забирает выручку из терминала.
-- В терминале видны абоненты, очередь сообщений, нагрузка, трафик ПК и состояние
-  серверов.
+</details>
 
-### 📱 Телефон и SIM-карты
+## ✨ What works now
 
-- Телефон — отдельный предмет, который открывает собственный интерфейс по ПКМ.
-- SIM-карта хранит провайдера, номер, тариф и срок действия; SIM можно
-  установить и извлечь, а срок тарифа ограничивает мобильную связь.
-- В телефоне есть статус сети, входящие и исходящие сообщения, отправка SMS и
-  список Wi-Fi-сетей.
-- Сообщения доставляются с учётом качества сигнала и текущей нагрузки сети.
-- Обычный чат и личные сообщения отключены — общение идёт через телефоны.
-- Установка модуля повышает поддерживаемое поколение связи: **2G → 3G → 4G → 5G → 6G**.
+### 🏢 Your own provider
 
-### 📡 Вышки и покрытие
+- Placing a terminal creates a provider and binds the terminal to it.
+- Every provider has an owner, managers, staff, mobile tariffs, a cash desk and statistics.
+- Owners create and remove mobile tariffs in the terminal: choose an item price,
+  name, duration and amount.
+- Purchases move items from the buyer's inventory into the provider's cash desk.
+- Provider stats show active users, queued messages, load, traffic and server state.
 
-- **Излучатель-приёмник** задаёт уровень вышки, поколение и радиус покрытия.
-- Дальность зависит от RPM, высоты над окружающим рельефом, антенны, усилителя
-  и поколения сети.
-- Главная вышка выбирается в терминале; остальные получают сеть по оптоволокну
-  или по беспроводному каналу от уже подключённой вышки.
-- Если вращение пропало, сеть вышки перестаёт работать.
+### 📱 Phones and SIM cards
 
-### 🧵 Проводная инфраструктура
+- The phone is an item with its own screen: status, messages, SIM, generation module and Wi-Fi.
+- A SIM stores provider, number, tariff and expiry date.
+- Messages are delivered with signal- and load-dependent delay.
+- Vanilla chat and private messages are blocked; use the phone instead.
+- Modules upgrade the supported generation: **2G → 3G → 4G → 5G → 6G**.
 
-- **Сетевые кабели** и **коммутаторы** соединяют серверы с главным излучателем.
-- **Оптоволокно**, **оптический разветвитель** и **столб для оптоволокна**
-  связывают вышки и дома, в том числе по воздуху.
-- Кабели автоматически стыкуются с соседними блоками по шести направлениям.
-- Связность и доступность сети рассчитываются по реальной топологии блоков.
-- Чанки с активной инфраструктурой удерживаются загруженными, пока провайдер
-  работает.
+### 📡 Towers and coverage
 
-### ⚙️ Механики Create
+- **Signal Transceiver** sets tower level, network generation and coverage.
+- Range depends on RPM, height above surrounding terrain, antenna, amplifier and generation.
+- The main tower is assigned in the terminal; other towers join by fibre or wireless backhaul.
+- A tower directly sits on a Create shaft or any player-built support — there is no separate mast block.
+- If rotation stops, the tower stops serving its coverage area.
 
-- **Терминал провайдера, сервер и излучатель — кинетические блоки**: сеть
-  зависит от фактического RPM и stress Create. Отдельной мачты нет — излучатель
-  ставят прямо на вал Create или на постройку игрока.
-- **Терминал — единственная точка входа вращения.** Вал подводится к нему снизу;
-  приставленный вплотную сервер получает вращение через боковую грань терминала.
-  У самого сервера больше нет собственного вала.
-- У сервера есть ёмкость, нагрузка, перегрев, авария и ручной перезапуск.
-- Серверы объединяются в **настоящий мультиблок как Fluid Tank у Create**:
-  полный квадратный параллелепипед шириной до 3 блоков (и высотой до 32).
-  Собранный кубоид рисуется одним объектом: одна большая текстура экрана
-  растягивается на каждую видимую сторону, без повторения на каждом блоке.
-- Сервер **не просто складывает цифры**: форма проверяется по сетке, у группы
-  появляется контроллер, а лишний блок рядом остаётся отдельным сервером.
-  Слой сверху увеличивает высоту, а ёмкость и stress растут с числом блоков.
-- Иконка сервера в инвентаре показывает тот же экран, что и блок.
-- Уровень и состояние сервера общие для всей группы. У сервера нет GUI:
-  аварийный сервер перезапускается ПКМ пустой рукой, а статистика видна в
-  терминале.
-- Баланс — RPM, дальность, ёмкость, веса нагрузки, таймер перегрузки и
-  Wi-Fi-радиус — вынесен в конфиг.
+### 🧵 Wired infrastructure
 
-### 🏠 Домашний интернет и Wi-Fi
+- **Data cables** and **network switches** connect servers to the main transceiver.
+- **Fibre cable**, **optical splitters** and **fibre poles** connect towers and homes.
+- Cables automatically connect on all six faces.
+- Network reachability uses the actual block topology.
+- Chunks containing active provider infrastructure stay loaded.
 
-- **Роутер** подключается к сети провайдера по оптоволокну (кнопка доступна
-  сотруднику провайдера рядом с роутером).
-- У роутера есть имя сети, пароль, со-владельцы и радиус Wi-Fi.
-- Телефон подключается к Wi-Fi по паролю и может переписываться через него
-  даже без мобильного тарифа.
-- **Домашний компьютер** работает только через Wi-Fi и запускает загрузки
-  `small`, `medium` и `heavy`, создавая нагрузку на серверы провайдера.
+### ⚙️ Create mechanics
 
-### 🖥️ Интерфейсы
+- **Terminal, server and transceiver are kinetic blocks** driven by real Create RPM and stress.
+- **The terminal is the only rotation input for the server:** a shaft enters the
+  terminal from below, and an adjacent server receives rotation from the terminal's side.
+- **The server is a true Fluid Tank-style multiblock:** a complete square cuboid up to
+  3×3 in footprint and up to 32 blocks tall. Extra blocks remain separate servers.
+- **One texture per face:** the formed cuboid is rendered as one object, with a single
+  screen texture stretched over each visible side and casing across the caps.
+- **No server GUI:** right-clicking a faulted server with an empty hand restarts its
+  group; all status information is shown in the provider terminal.
+- **Create wrench support:** all mod blocks support Create's wrench; the terminal
+  rotates with it, and sneak-wrench picks up blocks.
+- **Create goggles:** terminal, server and transceiver report provider/kinetic state
+  through the goggle overlay.
+- Per-hit power, capacity, load, overload, failure and manual restart are tracked
+  for the whole server group.
+- Balance — RPM, range, capacity, load weights, overload timer and Wi-Fi radius —
+  is configurable.
 
-- Экран телефона: статус, сообщения, SIM, модуль связи, Wi-Fi.
-- Экран терминала: обзор сети, тарифы, статистика, сотрудники и касса.
-- Экраны устройств: излучатель, роутер, домашний ПК. У сервера GUI нет.
-- Отдельные экраны Wi-Fi, редактора тарифов и управления сотрудниками.
+### 🏠 Home internet and Wi-Fi
 
-## 🚀 Как начать
+- **Router** connects to a provider network over fibre and broadcasts Wi-Fi.
+- SSID, password, co-owners and Wi-Fi radius are configurable.
+- Phones connect to Wi-Fi with a password and can exchange messages even without a mobile tariff.
+- **Home Computer** is a Wi-Fi client with `small`, `medium` and `heavy` downloads that add provider load.
 
-1. **Поставьте терминал провайдера.** При установке появится ваш провайдер.
-   Терминалу нужно вращение Create на нижний вал и сервер, приставленный вплотную.
-2. **Постройте сервер.** Один блок — базовая мощность; полный квадрат 3×3
-   (и слои сверху) собирается в один цельный мультиблок с увеличенной ёмкостью.
-3. **Подключите сервер к главному излучателю.** Проложите сетевые кабели через
-   коммутатор и выберите главную вышку в терминале.
-4. **Поставьте излучатель прямо на вал Create.** Он создаёт покрытие; антенна,
-   усилитель и модуль поколения увеличивают его возможности.
-5. **Настройте тарифы.** В терминале откройте «Создать тариф…», выберите
-   предмет-цену, название, срок и количество.
-6. **Продайте SIM-карты и подключайте дома.** Абоненты общаются через телефон,
-   а до дома интернет доходит по оптоволокну через роутер.
+### 🖥️ Screens
+
+- Phone: status, messages, SIM, generation module, Wi-Fi.
+- Terminal: network overview, tariffs, statistics, staff and cash desk.
+- Device screens: transceiver, router and home computer.
+- Dedicated Wi-Fi, tariff editor and staff screens.
+
+## 🚀 Getting started
+
+1. **Place a provider terminal.** It creates your provider on placement. It needs
+   rotation into its bottom shaft and a server touching its side.
+2. **Build a server.** One block gives base capacity; a full square footprint of
+   3×3 with layers above grows the same multiblock up to 32 blocks tall.
+3. **Connect the server to the main transceiver** with data cables and switches,
+   then assign the main tower in the terminal.
+4. **Place a signal transceiver directly on a Create shaft.** It creates coverage;
+   antenna, amplifier and generation modules improve it.
+5. **Create tariffs** in the terminal with «Create tariff…»; pick an item price,
+   name, duration and amount.
+6. **Sell SIM cards and connect homes.** Players use phones to talk, while fibre
+   brings internet to routers and home computers.
 
 > [!TIP]
-> Все команды разработчика и проверки собраны в
-> [PROGRESS.md](PROGRESS.md#полезные-команды-для-проверки).
+> Developer and verification commands are collected in
+> [PROGRESS.md](PROGRESS.md).
 
-## 🧱 Блоки
+## 🧱 Blocks (10)
 
-| Блок | Что делает |
+| Block | What it does |
 |---|---|
-| 🖥️ **Терминал провайдера** `provider_terminal` | Центр управления: провайдер, тарифы, сотрудники, касса, продажа SIM и статистика сети. Кинетический блок. |
-| 🗄️ **Сервер провайдера** `provider_server` | Вычислительная мощность и ёмкость сети. Перегревается, уходит в аварию, перезапускается вручную. Объединяется в мультиблок. |
-| 📡 **Излучатель-приёмник** `signal_transceiver` | Главная вышка: уровень, поколение, антенна, усилитель и покрытие. Принимает вращение снизу. |
-| 🔌 **Сетевой кабель** `data_cable` | Провод данных между серверами, коммутаторами и главным излучателем. |
-| 🔀 **Сетевой коммутатор** `network_switch` | Узел ветвления и коммутации кабелей данных. |
-| 🟦 **Оптоволоконный кабель** `fiber_cable` | Соединяет вышки, разветвители, столбы и роутеры по оптоволокну. |
-| ✳️ **Оптический разветвитель** `optical_splitter` | Пассивно делит оптоволокно на несколько направлений. |
-| 🪵 **Столб для оптоволокна** `fiber_pole` | Опора и поворот трассы, поднимает линию над землёй. |
-| 📶 **Домашний роутер** `router` | Конечная точка оптоволокна, раздаёт Wi-Fi телефону и домашнему ПК. |
-| 💻 **Домашний компьютер** `home_computer` | Wi-Fi-клиент: статус сети, тест скорости и загрузки, создающие трафик. |
+| 🖥️ **Provider Terminal** `provider_terminal` | Provider control: tariffs, staff, cash desk, SIM sales and network statistics. Kinetic, wrench-rotatable. |
+| 🗄️ **Provider Server** `provider_server` | Capacity, load, overload, failure and manual restart. Formed as a 3×3 (max) × 32 multiblock with one stretched screen per side and no GUI. |
+| 📡 **Signal Transceiver** `signal_transceiver` | Tower head: level, generation, antenna, amplifier and coverage. Sits directly on a shaft, bottom input. |
+| 🔌 **Data Cable** `data_cable` | Data wire between servers, switches and the main transceiver. |
+| 🔀 **Network Switch** `network_switch` | Branching and routing node for data cables. |
+| 🟦 **Fibre Cable** `fiber_cable` | Connects transceivers, splitters, poles and routers. |
+| ✳️ **Optical Splitter** `optical_splitter` | Passively splits one fibre line into several directions. |
+| 🪵 **Fibre Pole** `fiber_pole` | Support and routing point for overhead fibre. |
+| 📶 **Home Router** `router` | Fibre endpoint and Wi-Fi access point for phones and home computers. |
+| 💻 **Home Computer** `home_computer` | Wi-Fi client with network status, speed test and traffic-generating downloads. |
 
-## 🎒 Предметы и крафты
+## 🎒 Items and recipes
 
-| Предмет | Назначение |
-|---|---|
-| 📱 `phone` | Открывает интерфейс телефона; внутри SIM и модуль связи. |
-| 💳 `sim_card` | Провайдер, номер, тариф и срок действия. |
-| 📶 `antenna_upgrade` | Увеличивает дальность сигнала вышки. |
-| 📶 `amplifier_upgrade` | Усиливает сигнал вышки. |
-| 🗄️ `server_upgrade` | Повышает уровень сервера и его ёмкость. |
-| 📡 `network_module_2g` … `network_module_6g` | Модуль поколения для излучателя. |
-| 📱 `phone_module_2g` … `phone_module_6g` | Модуль поколения для телефона. |
+- `phone` — opens the phone UI; holds SIM and communication module.
+- `sim_card` — provider, number, tariff and expiry.
+- `antenna_upgrade` — increases transmitter range.
+- `amplifier_upgrade` — strengthens signal.
+- `server_upgrade` — raises server level and capacity.
+- `network_module_2g` … `network_module_6g` — generation module for the transceiver.
+- `phone_module_2g` … `phone_module_6g` — generation module for the phone.
 
-Все 10 блоков и основные предметы уже имеют рецепты — всего **24 рецепта**.
+All 10 blocks and main items have recipes — **24 recipes** in total.
 
-## 🧬 Поколения связи
+## 🧬 Network generations
 
-Мод поддерживает лестницу поколений **2G → 3G → 4G → 5G → 6G**. Вышка работает
-со всеми поколениями не выше установленного модуля, а телефон — с лучшим общим
-поколением вышки и телефона. Старшие поколения дают большую скорость и ёмкость
-и меньшую задержку; радиус при этом может уменьшаться.
+The mod supports **2G → 3G → 4G → 5G → 6G**. A tower serves every generation up to
+its installed module, while a phone uses the best generation shared with the tower.
+Higher generations give more speed and capacity and lower latency; their range may
+be reduced by config multipliers.
 
-## 🛠️ Сборка и запуск
+## 🛠️ Build and run
 
-Нужны **JDK 21** и **Git**. Gradle Wrapper уже лежит в репозитории, а Create
-6.0.10 и его зависимости — в `libs/`, поэтому сборка не зависит от внешнего
-Maven-репозитория.
+Requirements: **JDK 21** and **Git**. Gradle Wrapper is included; Create 6.0.10
+and its compile-time dependencies are vendored in `libs/`.
 
 ```powershell
 git clone https://github.com/YaroslavPetrushenko/create-telecom.git
@@ -187,22 +175,22 @@ cd create-telecom
 .\gradlew.bat runClient
 ```
 
-Готовый jar появится в `build/libs/`. Для запуска клиента сразу на локальный
-сервер:
+The built jar appears in `build/libs/`. To launch a client directly into a local
+server:
 
 ```powershell
 .\gradlew.bat runClient '-PquickPlay=127.0.0.1:25567'
 ```
 
-Сервер слушает `127.0.0.1:25567`, игровые каталоги — `run/` и `run-server/`.
-На Linux и macOS используются те же команды с `./gradlew`.
+The dev server listens on `127.0.0.1:25567`; game directories are `run/` and
+`run-server/`. On Linux and macOS use `./gradlew` with the same tasks.
 
-> Первый запуск Gradle может скачать Minecraft/NeoForge-артефакты и зависимости
-> ModDevGradle. Дальше доступен офлайн-режим `--offline`.
+> The first Gradle run may download Minecraft/NeoForge artifacts and ModDevGradle
+> dependencies. After that, `--offline` works as well.
 
-## 🧰 Технологии
+## 🧰 Tech stack
 
-| Компонент | Версия |
+| Component | Version |
 |---|---|
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.268 |
@@ -213,52 +201,50 @@ cd create-telecom
 | Parchment | 2024.11.17 |
 | JUnit | 5.11.3 |
 
-## 🗺️ Структура проекта
+## 🗺️ Project layout
 
 ```text
 src/main/java/com/createtelecom/
-├─ block/          блоки, состояния и взаимодействия
-├─ blockentity/    кинетические и сетевые block entity
-├─ client/         экраны и клиентские обработчики
-├─ network/        топология, нагрузка и пакеты
-├─ provider/       провайдеры, тарифы и сохранение данных
-├─ telecom/        сигнал, сообщения, биллинг и UI-сервисы
-├─ registry/       регистрация блоков, предметов и компонентов
-└─ config/         серверная конфигурация
+├─ block/          block states, interactions and wrench support
+├─ blockentity/    kinetic and network block entities
+├─ client/         screens, renderers and client payload handlers
+├─ network/        topology, load, multiblock grouping and packets
+├─ provider/       providers, tariffs and SavedData persistence
+├─ telecom/        signal, messages, billing and UI services
+├─ registry/       blocks, items, block entities and data components
+└─ config/         server configuration
 
 src/main/resources/assets/createtelecom/
-├─ blockstates/    состояния для кабелей и поворотов
-├─ models/         block- и item-модели
-├─ textures/       текстуры
-└─ lang/           русская и английская локализация
+├─ blockstates/    cable connections and server model states
+├─ models/         block and item models
+├─ textures/       block textures
+└─ lang/           English and Russian localization
 ```
 
-## 📚 Документация
+## 📚 Documentation
 
-- [BLOCKS.md](BLOCKS.md) — каталог блоков, block entity и их назначение.
-- [ROADMAP.md](ROADMAP.md) — большой план развития.
-- [PROGRESS.md](PROGRESS.md) — что реализовано и как это проверить.
-- [TODO.md](TODO.md) — приоритетные задачи следующей итерации.
-- [Create-Provider-Mod.md](Create-Provider-Mod.md) — исходная концепция мода.
-- [art-source](art-source/README.md) — исходники Blockbench-моделей и текстуры.
+- [BLOCKS.md](BLOCKS.md) — block catalog, block entities and their purpose.
+- [ROADMAP.md](ROADMAP.md) — long-term development plan.
+- [PROGRESS.md](PROGRESS.md) — implemented features and verification notes.
+- [TODO.md](TODO.md) — prioritized tasks for the next iteration.
+- [Create-Provider-Mod.md](Create-Provider-Mod.md) — original concept document.
+- [art-source](art-source/README.md) — Blockbench projects and source textures.
 
-## 🧭 Статус и планы
+## 🧭 Status and plans
 
-Проект находится в активной разработке. Уже готовы регистрация всех блоков,
-провайдеры и тарифы, SIM-карты и телефония, покрытие вышек, кабельная топология,
-Wi-Fi, кинетика и серверная логика нагрузки. Готовы авторские текстуры
-терминала и сервера, настоящий мультиблок с общим внешним видом и передача
-вращения только через терминал.
+Create: Telecom is in active development. Provider management, tariffs, phones,
+SIM, towers, fibre, Wi-Fi, kinetic power, the 3×3×32 server multiblock with
+whole-face rendering, wrench and goggle integration are in place.
 
-Впереди — полная интеграция с Create: гаечный ключ, Ponder, инженерные очки,
-оставшиеся модели и иконки, а также больше автоматических тестов. Подробности —
-в [TODO.md](TODO.md).
+Next: Ponder scenes, final art for the remaining eight blocks and item icons,
+state indicators, more automated tests, and overall polish. Details are in
+[TODO.md](TODO.md).
 
-## 📄 Лицензия
+## 📄 License
 
-Проект распространяется по лицензии [MIT](LICENSE). Create остаётся проектом его
-авторов; jar Create в `libs/` нужен только для локальной сборки мода.
+Licensed under the [MIT License](LICENSE). Create remains the work of its authors;
+the vendored Create jar in `libs/` is only used for local builds.
 
 <div align="center">
-  <sub>Сделано на Create и для Create · Minecraft 1.21.1 · NeoForge · Java 21</sub>
+  <sub>Built on Create and for Create · Minecraft 1.21.1 · NeoForge · Java 21</sub>
 </div>

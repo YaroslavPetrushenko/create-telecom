@@ -4,6 +4,7 @@ import com.createtelecom.blockentity.HomeComputerBlockEntity;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.telecom.DeviceUiService;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import javax.annotation.Nullable;
 
 /** Home PC: Wi-Fi client, speed test terminal and traffic generator. */
-public class HomeComputerBlock extends Block implements IBE<HomeComputerBlockEntity> {
+public class HomeComputerBlock extends Block implements IBE<HomeComputerBlockEntity>, IWrenchable {
     public HomeComputerBlock(Properties properties) {
         super(properties);
     }

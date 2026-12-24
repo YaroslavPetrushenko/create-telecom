@@ -3,9 +3,11 @@ package com.createtelecom.blockentity;
 import com.createtelecom.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -81,6 +83,19 @@ public class SignalTransceiverBlockEntity extends KineticBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        tooltip.add(Component.literal("Излучатель-приёмник").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Уровень: " + level + " | Поколение: " + generation + "G")
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Антенна: " + antennaLevel + " | Усилитель: " + amplifierLevel)
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Главная вышка: " + (mainTower ? "да" : "нет"))
+                .withStyle(ChatFormatting.GRAY));
+        return true;
     }
 
     @Override

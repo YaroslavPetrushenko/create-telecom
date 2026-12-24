@@ -1,185 +1,100 @@
-# Create: Telecom — статус реализации
+# Create: Telecom — implementation status
 
-Сборка проходит, dev-сервер с Create 6.0.10 и NeoForge 21.1.268 стартует без
-ошибок. Это промежуточная точка: серверная логика уже есть, интерфейсы (меню,
-экраны) ещё впереди.
+The development server starts with Create 6.0.10 and NeoForge 21.1.268, and the
+project builds with 5 green JUnit tests. The core loop is playable; see the
+remaining work in [TODO.md](TODO.md).
 
-## Сделано
+## Implemented
 
-- **Регистрация:** 10 блоков, block items, `phone`, `sim_card`, антенна,
-  усилитель, улучшение сервера, модули 2G–6G для вышки и телефона.
-- **Block entity:** все 5 — terminal, server, transceiver, router, PC.
-- **Предметы-механики:** данные SIM и телефона через data components
-  (`sim_data`, `phone_data`).
-- **Провайдер:** `ProviderData`, `ProviderSavedData` (UUID, владелец, менеджеры,
-  тарифы, касса, серверы, главный излучатель, сообщения, номера).
-- **Терминал:** при установке создаёт провайдера и привязывается к нему; при
-  установке второго терминала владелец получает существующего провайдера.
-- **Кабели:** `DataCableBlock` и `FiberCableBlock` с 6 направлениями и
-  blockstate-соединениями; switch, splitter, fiber pole зарегистрированы.
-- **Топология данных:** BFS от главного излучателя по кабелям и коммутаторам
-  данных; серверы регистрируются у провайдера. Если сервер отключён, без
-  ротации, перегружен stress или отрезан — сеть DOWN.
-- **Create:** терминал, сервер и излучатель — кинетические block entity; вал
-  снизу подводится к терминалу и излучателю. Терминал передаёт вращение
-  приставленному серверу; отдельной мачты больше нет.
-- **Сигнал:** уровень вышки, RPM, высота относительно среднего рельефа,
-  антенна, усилитель, поколения 2G–6G; дальность и сила сигнала; выбор лучшего
-  общего поколения телефона и вышки. Покрытие считается от главной вышки и
-  вышек, дошедших до неё по оптоволокну (BFS по кабелю, разветвителям и столбам).
-- **Нагрузка серверов:** ёмкость сервера от уровня и RPM, общая нагрузка от
-  активных телефонов и сообщений в очереди, трафик ПК; состояние OVERLOADED
-  при превышении ёмкости, таймер перегруза (200 тиков) и авария с ручным
-  перезапуском `/createtelecom server restart`.
-- **Телефон и SIM:** выдача SIM, установка/извлечение, проверка статуса,
-  генерация номера, активный тариф по сроку, модули поколения телефона.
-- **Сообщения:** серверная очередь, задержка от силы сигнала, доставка только
-  при работающей сети получателя, покрытии, активном тарифе; уведомление,
-  входящие/исходящие; лимит длины 256.
-- **Оплата:** `BillingService` — списание ванильных предметов в кассу
-  провайдера, покупка/продление мобильного тарифа, выдача SIM; касса 27 слотов.
-- **Домашний интернет:** роутер (владелец/со-владельцы, пароль, имя сети),
-  подключение только сотрудником провайдера по оптоволокну; Wi-Fi-радиус 24
-  блока; ПК и профили загрузок
-  small/medium/heavy, которые дают нагрузку на серверы; телефон дома может
-  отправлять и получать сообщения через Wi-Fi без мобильного тарифа.
-- **Чат:** обычный чат и команды `/msg`, `/tell`, `/w`, `/me`, `/say`,
-  `/teammsg`, `/tellraw` от игроков заблокированы (включая вложенные через
-  `/execute`). Экран чата оставлен только как ввод команд; обычные сообщения
-  сервер отклоняет.
-- **Команды:** `/createtelecom status|settower|rename|tariff ...|network|sim issue|phone ...`.
-- Добавлены команды `/createtelecom offers`, `buy <offerId>`, `cash take`,
-  `server restart`, `home download <profile>`, `home wifi`. `home buy` оставлена
-  как заглушка с сообщением, что домашних тарифов больше нет.
-- **Интерфейсы:** ПКМ по телефону открывает экран телефона (статус, последние
-  16 сообщений, отправка, вставка/извлечение SIM, улучшение поколения,
-  обновление). ПКМ по терминалу открывает терминал (сеть, нагрузка, серверы,
-  касса, тарифы, кнопки «Купить», «Забрать кассу»). Сделаны payload-ы
-  `phone_screen`, `phone_action`, `terminal_screen`, `terminal_action`,
-  `ui_notice`.
-- **Экраны устройств:** ПКМ по вышке, роутеру и ПК открывает `DeviceScreen`:
-  состояние, скорость/уровень, загрузки ПК `small/medium/heavy` и «Остановить».
-  У сервера GUI нет; ПКМ пустой рукой по аварийному серверу перезапускает его.
-  Payload-ы `device_screen` и `device_action`.
-- **Улучшения предметами:** ПКМ антенной, усилителем или модулем поколения по
-  вышке; ПКМ улучшением сервера по серверу; ПКМ пустой рукой по аварийному
-  серверу перезапускает его.
-- **Рецепты:** 24 JSON-рецепта — все 10 блоков, телефон, три улучшения,
-  модули 2G–6G для вышки и телефона. Сервер загружает 2840 рецептов (было 2816).
-- **Беспроводной backhaul:** вышки из глобального реестра попадают в сеть, если
-  находятся в радиусе покрытия уже подключённой вышки; от них снова работает
-  оптоволокно. Один общий BFS для вышек/роутеров — `BackhaulNetwork`.
-- **Конфиг:** `config/createtelecom-server.toml` — RPM, дальность, бонусы
-  антенны/усилителя, высота, ёмкость сервера, веса нагрузки, таймер перегруза,
-  радиус Wi-Fi. Значения из `TelecomConfig` подхватываются при старте.
-- **Управление тарифами в терминале:** менеджер создаёт и удаляет мобильные
-  тарифы через GUI; домашние тарифы убраны.
-- **Загрузка чанков:** `ChunkLoadingService` держит чанки главной вышки,
-  зарегистрированных серверов и трансиверов через собственный TicketType
-  (не трогая `/forceload`). Тикеты снимаются при остановке сервера и
-  пересчитываются каждые 40 тиков.
-- **JUnit-тесты:** 5 тестов — лестница поколений 2G–6G, рост ёмкости/скорости
-  и сокращение радиуса, границы задержки сообщений и дополнительная задержка
-  при перегрузе. Запускаются через `gradlew test --offline`.
-- **Терминал у сервера:** терминал открывается и выполняет действия только если
-  `provider_server` стоит вплотную к нему сбоку; иначе показывает уведомление.
-- **Редактор тарифов:** в терминале менеджера кнопка «Создать тариф...» открывает
-  экран с выбором предмета-цены кликом по слоту инвентаря, полями названия,
-  срока и количества; тип — мобильный.
-- **Подсказки блоков:** у предметов терминала и сервера в тултипе есть
-  короткое описание (ru/en) через `DescribedBlockItem`.
-- **Пользовательские текстуры:** в ресурсы перенесены настоящие PNG из
-  Blockbench-проектов: у терминала отдельные экран, корпус и редуктор, у
-  сервера — корпус и панель. Экран терминала стоит на грани `north` игровой
-  модели и корректно поворачивается через `FACING`.
-- **Клиентский рендер сервера:** `ProviderServerRenderer` рисует собранный
-  кубоид одним объектом. У блока в группе пустая baked-модель, а контроллер
-  растягивает одну текстуру панели на каждую видимую боковую сторону и один
-  корпус на верх/низ — без сетки из девяти экранов. Границы рендера расширены
-  на весь мультиблок (`getRenderBoundingBox`), чтобы он не пропадал при
-  отвороте камеры от блока-контроллера. На загрузке состояния `standalone`
-  нормализуются для всех участников.
-- **Роутер:** имя Wi-Fi сети, пароль (пустой = открытая), со-владельцы
-  (`addmanager`/`removemanager`), дальность из конфига; управление командами
-  `/createtelecom router name|password|addmanager|removemanager`.
-- **Wi-Fi в телефоне:** кнопка «Wi-Fi сети» показывает доступные роутеры в
-  радиусе с процентом сигнала, замком и пометкой подключённой сети; подключение
-  по паролю сохраняется в `PhoneData.wifiRouter`. Через выбранный Wi-Fi можно
-  отправлять и получать сообщения.
-- **Терминал — главный ПК провайдера:** теперь кинетический блок с валом снизу
-  (вход `DOWN`), потребляет 4 SU impact; без вращения или при перегрузе вала
-  терминал не открывается. Терминал должен стоять вплотную к серверу: его
-  боковая грань становится виртуальным выходом вращения для Create, а у сервера
-  больше нет собственного вала.
-- **Статистика терминала:** в экране показываются нагрузка/ёмкость, активные
-  абоненты, сообщения в очереди, серверы онлайн/зарегистрировано, аварийные
-  серверы, трафик ПК и текущие RPM терминала.
-- **Удаление тарифов:** у владельца/менеджера у каждой строки тарифа есть
-  кнопка `X`; удаление подтверждается уведомлением. Создание — через
-  «Создать тариф...» (выбор предмета кликом по инвентарю).
-- **Сотрудники провайдера:** владелец в терминале открывает экран «Сотрудники»
-  и назначает/убирает нескольких игроков (онлайн). Они получают права
-  `ProviderData.managers` и могут управлять роутерами/подключать их.
-- **Роутер без домашних тарифов:** роутер больше не продаёт и не проверяет
-  домашние тарифы. Он подключается только по оптоволокну к сети провайдера;
-  кнопка «Подключить к ...» появляется только у назначенного сотрудника и
-  только если оптоволокно реально доходит до роутера. Пароль, имя сети,
-  дальность и со-владельцы сохранены; Wi-Fi в телефоне работает без тарифа.
-- **Сервер как настоящий мультиблок (как Fluid Tank):** `ProviderServerBlockEntity`
-  реализует `IMultiBlockEntityContainer`, а группы формирует и разбивает
-  `ConnectivityHandler` Create. Допустим только полный квадратный параллелепипед
-  шириной до 3 и высотой до 32 блоков; лишний блок остаётся отдельным сервером.
-  Объём умножает ёмкость и stress, скорость группы — максимальный RPM участника.
-  При изменении размера stress пересчитывается; 3×3×2 проверено вживую: 16 RPM,
-  144 SU impact. Уровень, авария, перегрев и ручной перезапуск относятся ко всей
-  группе. Размер мультиблока показывается в терминале; каждая видимая сторона
-  рисуется одной большой текстурой экрана без повторов.
+- **Registry:** 10 blocks, matching block items, `phone`, `sim_card`, antenna,
+  amplifier and server upgrades, and 2G–6G modules for network and phone.
+- **Block entities (5):** terminal, server, transceiver, router, home computer.
+- **Data components:** SIM data (provider, number, tariff, expiry) and phone data
+  (generation, inserted SIM, saved Wi-Fi router).
+- **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
+  owner, managers, offers, cash desk, servers, main transceiver, messages, routers,
+  computers, transceivers, phone/message counters.
+- **Terminal:** first placed terminal creates or reuses a provider for its owner.
+  Owner has a Staff screen and manages online players; tariffs are mobile-only.
+- **Cables and topology:** six-face data cables and fibre cables, switches,
+  splitters and poles. BFS checks reachability from the main transceiver;
+  `BackhaulNetwork` adds fibre/wireless backhaul between towers.
+- **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
+  and generation 2G–6G; range/strength; best common generation for phone/tower.
+- **Server load:** capacity from level × RPM × generation, load from phones,
+  queued messages and PC downloads; overload timer and fault state.
+- **Phones and messages:** SIM insert/eject, generation upgrades, status, inbox/
+  outbox, message queue with signal/load-dependent delay, Wi-Fi delivery.
+- **Chat lock:** server blocks vanilla player chat and `/msg`, `/tell`, `/w`,
+  `/me`, `/say`, `/teammsg`, `/tm`, `/tellraw` (including nested `/execute`).
+- **Economy:** `BillingService` charges vanilla items into the terminal cash desk;
+  buys mobile tariffs/SIM access and withdraws cash.
+- **Home internet:** router links to a provider over fibre only; password, SSID,
+  radius and co-owners; phone Wi-Fi without mobile tariff; PC `small`, `medium`
+  and `heavy` downloads add server traffic.
+- **Create kinetics:** terminal, server and transceiver are kinetic blocks; terminal
+  input is its bottom shaft; a server touching the terminal receives rotation
+  through the terminal's virtual shaft output. Server has no own shaft.
+- **Server multiblock:** `IMultiBlockEntityContainer` + `ConnectivityHandler` —
+  complete square cuboid, width 1–3, height 1–32. Extra/partial blocks stay standalone.
+  Capacity and stress scale with group size; work live-verified:
+  terminal at 16 RPM → server 16 RPM, 3×3×1 = 72 SU → 3×3×2 = 144 SU.
+- **Whole-face server rendering:** `ProviderServerRenderer` draws the whole cuboid
+  once. One `provider_server_panel.png` texture is stretched over each visible
+  side; `provider_server_casing.png` covers top and bottom. No per-block seams and
+  no repeated 3×3 screens. Render bounds cover the whole group.
+- **Stale state repair:** on load/reformation `standalone` is normalised for every
+  group member, fixing overlapping old single-block models after updates.
+- **No server GUI:** `DeviceUiService` has no server page; empty-hand click restarts
+  a faulted multiblock. Stats remain in the terminal; transceiver, router and PC
+  still have device screens.
+- **Wrench and goggles:** every block implements `IWrenchable`; wrench rotates the
+  terminal and sneak-wrench picks up blocks. Terminal/server/transceiver add
+  kinetic/provider lines to goggle tooltips.
+- **Config:** `config/createtelecom-server.toml` controls RPM, range, antenna/
+  amplifier bonuses, height, capacity, load weights, overload grace and Wi-Fi radius.
+- **Chunk loading:** private `TicketType` keeps main transceiver, registered servers
+  and transceivers loaded; refreshed every 40 ticks.
+- **Recipes:** 24 JSON recipes for 10 blocks, phone, 3 upgrades and 10 generation modules.
+- **Localisation:** `ru_ru` and `en_us` name/message files; many Java UI strings are
+  still hard-coded Russian and are queued for the English pass.
+- **Docs/media:** English README, English banner, current in-game 3×3×3 screenshot.
 
-## Ещё не сделано
-
-Актуальный приоритетный список задач — в [TODO.md](TODO.md).
-
-- **Интеграция с Create:** гаечный ключ, Ponder, инженерные очки и остальные
-  стандартные взаимодействия — см. [TODO.md](TODO.md).
-- **Автотесты мультиблока:** добавить JUnit/GameTest-проверки на 3×3, слом,
-  перезагрузку и подключение терминала; сейчас проверено вручную в dev-мире.
-- **Серверный стресс-контроллер:** сейчас уровень/авария/перегрев по-прежнему
-  хранятся на каждом участнике и синхронизируются группой; при желании вынести
-  их в контроллер так же строго, как у Fluid Tank.
-- Переименование существующих тарифов/смена их цены через GUI; настройка
-  пароля/имени/менеджеров роутера пока командами.
-- Выбор главной вышки через GUI (команда `/createtelecom settower` есть).
-- Поколения сейчас фиксированный список 2G–6G в `NetworkGenerations`; вынести
-  в данные/конфиг и сделать коэффициенты настраиваемыми.
-- Advancement; финальные модели и текстуры остальных девяти блоков (сейчас
-  заглушки), иконки предметов и состояния терминала/сервера (работает,
-  перегружен, авария).
-- Визуальная проверка экранов не выполнялась (клиент запускался и подключался
-  к серверу, но окно не проверялось вручную); нужны более глубокие GameTest-ы.
-
-## Полезные команды для проверки
+## Useful developer commands
 
 ```text
 /createtelecom status
-/createtelecom settower          # смотреть на излучатель, до 10 блоков
-/createtelecom rename <имя>
-/createtelecom tariff add mobile 30 minecraft:diamond 5 Мой тариф
+/createtelecom settower
+/createtelecom rename <name>
+/createtelecom tariff add mobile 30 minecraft:diamond 5 Starter
 /createtelecom tariff list
-/createtelecom sim issue         # SIM в инвентарь менеджера
-/createtelecom phone insert       # SIM во второй руке, телефон в основной
+/createtelecom sim issue
+/createtelecom phone insert
 /createtelecom phone status
 /createtelecom phone signal
-/createtelecom phone upgrade      # модуль нужного поколения в инвентаре
-/createtelecom phone send <номер> <текст>
+/createtelecom phone upgrade
+/createtelecom phone send <number> <text>
 /createtelecom phone inbox
 /createtelecom phone outbox
+/createtelecom offers
+/createtelecom buy <offerId>
+/createtelecom cash take
+/createtelecom server restart
+/createtelecom home download <profile>
+/createtelecom home wifi
 ```
 
-## Как запускать
+## Build and run
 
 ```powershell
 .\gradlew.bat build --offline
-.\gradlew.bat runServer --offline   # run-server, порт 25567
+.\gradlew.bat runServer --offline
+.\gradlew.bat runClient '-PquickPlay=127.0.0.1:25567' --offline
 ```
 
-`run-server/` — временные локальные файлы, каталог уже исключён в `.gitignore`.
+`run-server/` is local test data and ignored by git.
+
+## Not done
+
+See [TODO.md](TODO.md) for the prioritized list: Ponder scenes, remaining block
+and item art, the rest of the English pass, GUI polish and broader automated tests.

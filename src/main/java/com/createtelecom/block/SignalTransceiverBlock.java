@@ -5,6 +5,7 @@ import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.registry.ModItems;
 import com.createtelecom.telecom.DeviceUiService;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
@@ -32,7 +33,7 @@ import javax.annotation.Nullable;
  * Put it on a tower mast or directly on a Create shaft.
  */
 public class SignalTransceiverBlock extends KineticBlock
-        implements IBE<SignalTransceiverBlockEntity> {
+        implements IBE<SignalTransceiverBlockEntity>, IWrenchable {
     public SignalTransceiverBlock(Properties properties) {
         super(properties);
     }

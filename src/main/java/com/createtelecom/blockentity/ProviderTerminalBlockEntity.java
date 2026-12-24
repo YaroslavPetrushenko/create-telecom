@@ -5,7 +5,9 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -35,6 +37,16 @@ public class ProviderTerminalBlockEntity extends KineticBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        tooltip.add(Component.literal("Терминал провайдера").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal(providerId == null ? "Провайдер: не привязан" : "Провайдер: привязан")
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Нужны вращение снизу и сервер вплотную.").withStyle(ChatFormatting.GRAY));
+        return true;
     }
 
     @Override

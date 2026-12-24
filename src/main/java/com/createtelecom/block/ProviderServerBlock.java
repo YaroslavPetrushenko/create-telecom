@@ -6,6 +6,7 @@ import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.registry.ModItems;
 import com.createtelecom.network.ServerMultiblock;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
@@ -33,7 +34,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * forms a square prism up to 3 blocks wide and 32 blocks tall.
  */
 public class ProviderServerBlock extends KineticBlock
-        implements IBE<ProviderServerBlockEntity> {
+        implements IBE<ProviderServerBlockEntity>, IWrenchable {
     /** True only while the server is alone, so the standalone model can show its front panel. */
     public static final BooleanProperty STANDALONE = BooleanProperty.create("standalone");
 

@@ -1,5 +1,6 @@
 package com.createtelecom.block;
 
+import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -20,7 +21,7 @@ import java.util.Map;
  * A cable block which connects to adjacent compatible blocks on all six sides.
  * Connection booleans live in the block state, so no block entity is required.
  */
-public abstract class CableBlock extends Block {
+public abstract class CableBlock extends Block implements IWrenchable {
     public static final BooleanProperty NORTH = BooleanProperty.create("north");
     public static final BooleanProperty EAST = BooleanProperty.create("east");
     public static final BooleanProperty SOUTH = BooleanProperty.create("south");
