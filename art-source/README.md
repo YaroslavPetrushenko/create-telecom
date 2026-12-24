@@ -18,7 +18,7 @@
 | Файл | Назначение |
 |---|---|
 | `provider_terminal_casing.png` | латунный корпус: `north`, `east`, `west`, `up` |
-| `provider_terminal_screen.png` | экран на `south` |
+| `provider_terminal_screen.png` | экран на `south` в `.bbmodel`; в игровой модели перенесён на `north` под `FACING` |
 | `provider_terminal_gearbox.png` | нижняя грань `down` |
 
 ### Сервер
@@ -26,7 +26,20 @@
 | Файл | Назначение |
 |---|---|
 | `provider_server_casing.png` | корпус: `north`, `east`, `south`, `up`, `down` |
-| `provider_server_panel.png` | панель на `west` |
+| `provider_server_panel.png` | панель на `west`; показывается только у одиночного сервера |
+
+## Connected-текстура сервера
+
+Файл `src/main/resources/assets/createtelecom/textures/block/provider_server_casing_connected.png`
+— временный процедурный CT-лист 64×64 для `CTModel` Create: 4×4 ячеек по
+16×16, индексы выбирает `AllCTTypes.RECTANGLE`. Сгенерировать его заново можно
+командой из корня репозитория:
+
+```powershell
+python art-source/tools/generate_server_connected_sheet.py
+```
+
+Лист можно заменить нарисованной версией, сохранив размер и раскладку 4×4.
 
 ## Старый экспорт
 

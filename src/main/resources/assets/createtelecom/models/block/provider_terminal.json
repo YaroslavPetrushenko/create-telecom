@@ -1,1 +1,23 @@
-{"parent":"minecraft:block/block","textures":{"0":"createtelecom:block/brass_casing","1":"createtelecom:block/brass_gearbox","particle":"createtelecom:block/brass_casing"},"elements":[{"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"uv":[0,0,16,16],"texture":"#0"},"south":{"uv":[0,0,16,16],"texture":"#0"},"east":{"uv":[0,0,16,16],"texture":"#0"},"west":{"uv":[0,0,16,16],"texture":"#0"},"up":{"uv":[0,0,16,16],"texture":"#0"},"down":{"uv":[0,0,16,16],"texture":"#1"}}}]}
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "casing": "createtelecom:block/provider_terminal_casing",
+    "gearbox": "createtelecom:block/provider_terminal_gearbox",
+    "screen": "createtelecom:block/provider_terminal_screen",
+    "particle": "createtelecom:block/provider_terminal_casing"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#screen"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#casing"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#gearbox"}
+      }
+    }
+  ]
+}

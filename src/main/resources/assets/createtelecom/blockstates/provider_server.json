@@ -1,1 +1,6 @@
-{"variants":{"":{"model":"createtelecom:block/provider_server"}}}
+{
+  "variants": {
+    "standalone=true": {"model": "createtelecom:block/provider_server"},
+    "standalone=false": {"model": "createtelecom:block/provider_server_multiblock"}
+  }
+}

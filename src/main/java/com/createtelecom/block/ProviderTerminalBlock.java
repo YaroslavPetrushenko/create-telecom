@@ -1,6 +1,7 @@
 package com.createtelecom.block;
 
 import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
+import com.createtelecom.blockentity.ProviderServerBlockEntity;
 import com.createtelecom.provider.ProviderData;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
@@ -79,7 +80,15 @@ public class ProviderTerminalBlock extends KineticBlock implements IBE<ProviderT
     @Override
     public boolean hasShaftTowards(net.minecraft.world.level.LevelReader level, BlockPos pos,
                                    BlockState state, Direction face) {
-        return face == Direction.DOWN;
+        if (face == Direction.DOWN) {
+            return true;
+        }
+        if (!face.getAxis().isHorizontal()) {
+            return false;
+        }
+        // The terminal is the only kinetic input of the server: touching a
+        // server block makes this face a virtual shaft output for Create.
+        return level.getBlockEntity(pos.relative(face)) instanceof ProviderServerBlockEntity;
     }
 
     @Override

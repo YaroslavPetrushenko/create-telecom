@@ -1,10 +1,12 @@
 package com.createtelecom.block;
 
 import com.createtelecom.blockentity.ProviderServerBlockEntity;
+import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.registry.ModItems;
 import com.createtelecom.telecom.DeviceUiService;
 import com.createtelecom.network.ServerMultiblock;
+import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
@@ -19,18 +21,31 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Kinetic provider server. Its shaft enters from the bottom face, the same
- * way as the transmitter.
+ * Provider server. Rotation is supplied through an adjacent provider terminal;
+ * the server itself has no exposed shaft face. Like a Create fluid tank it
+ * forms a square prism up to 3 blocks wide and 32 blocks tall.
  */
 public class ProviderServerBlock extends KineticBlock
         implements IBE<ProviderServerBlockEntity> {
+    /** True only while the server is alone, so the standalone model can show its front panel. */
+    public static final BooleanProperty STANDALONE = BooleanProperty.create("standalone");
+
     public ProviderServerBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(STANDALONE, true));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(STANDALONE);
     }
 
     @Override
@@ -40,7 +55,31 @@ public class ProviderServerBlock extends KineticBlock
 
     @Override
     public boolean hasShaftTowards(LevelReader level, BlockPos pos, BlockState state, Direction face) {
-        return face == Direction.DOWN;
+        if (!face.getAxis().isHorizontal()) {
+            return false;
+        }
+        return level.getBlockEntity(pos.relative(face)) instanceof ProviderTerminalBlockEntity;
+    }
+
+    @Override
+    public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moved) {
+        super.onPlace(state, level, pos, oldState, moved);
+        if (!moved && oldState.getBlock() != state.getBlock()
+                && level.getBlockEntity(pos) instanceof ProviderServerBlockEntity server) {
+            server.requestConnectivityUpdate();
+        }
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (state.hasBlockEntity()
+                && (state.getBlock() != newState.getBlock() || !newState.hasBlockEntity())
+                && level.getBlockEntity(pos) instanceof ProviderServerBlockEntity server) {
+            super.onRemove(state, level, pos, newState, moved);
+            ConnectivityHandler.splitMulti(server);
+            return;
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

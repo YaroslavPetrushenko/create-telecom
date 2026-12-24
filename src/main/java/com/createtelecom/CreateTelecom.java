@@ -3,6 +3,7 @@ package com.createtelecom;
 import com.createtelecom.command.TelecomCommands;
 import com.createtelecom.config.TelecomConfig;
 import com.createtelecom.client.ClientChatEvents;
+import com.createtelecom.client.ClientModelEvents;
 import com.createtelecom.network.LoadService;
 import com.createtelecom.network.ModPayloads;
 import com.createtelecom.network.ChunkLoadingService;
@@ -55,6 +56,7 @@ public class CreateTelecom {
         NeoForge.EVENT_BUS.addListener(ChatLock::onCommand);
         if (FMLEnvironment.dist.isClient()) {
             ClientChatEvents.register();
+            ClientModelEvents.register(modBus);
         }
         LOGGER.info("Create: Telecom {} loaded", container.getModInfo().getVersion());
     }

@@ -28,6 +28,7 @@ import com.createtelecom.provider.TariffType;
 import com.createtelecom.registry.ModDataComponents;
 import com.createtelecom.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -45,7 +46,6 @@ import java.util.UUID;
  * actions after re-validating every value.
  */
 public final class TelecomUiService {
-    private static final double TERMINAL_SERVER_RANGE = 8.0D;
     private TelecomUiService() {
     }
 
@@ -308,12 +308,12 @@ public final class TelecomUiService {
             sendNotice(player, "Терминал не найден.", true);
             return;
         }
-        if (!hasNearbyProviderServer(player.serverLevel(), pos)) {
-            sendNotice(player, "Терминал не работает: рядом нет сервера провайдера (радиус 8 блоков).", true);
+        if (!hasAttachedProviderServer(player.serverLevel(), pos)) {
+            sendNotice(player, "Терминал не работает: придвиньте его вплотную к серверу провайдера.", true);
             return;
         }
         if (!isTerminalSpinning(terminal)) {
-            sendNotice(player, "Терминал не работает: подайте вращение Create на его нижний вал.", true);
+            sendNotice(player, "Терминал не работает: подайте вращение Create на нижний вал терминала.", true);
             return;
         }
         PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, pos, terminal));
@@ -323,13 +323,9 @@ public final class TelecomUiService {
         return Math.abs(terminal.getSpeed()) > 1.0e-4F && !terminal.isOverStressed();
     }
 
-    public static boolean hasNearbyProviderServer(ServerLevel level, BlockPos terminalPos) {
-        int range = (int) Math.ceil(TERMINAL_SERVER_RANGE);
-        for (BlockPos pos : BlockPos.betweenClosed(
-                terminalPos.offset(-range, -range, -range),
-                terminalPos.offset(range, range, range))) {
-            if (level.getBlockEntity(pos) instanceof ProviderServerBlockEntity
-                    && pos.distSqr(terminalPos) <= TERMINAL_SERVER_RANGE * TERMINAL_SERVER_RANGE) {
+    public static boolean hasAttachedProviderServer(ServerLevel level, BlockPos terminalPos) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            if (level.getBlockEntity(terminalPos.relative(direction)) instanceof ProviderServerBlockEntity) {
                 return true;
             }
         }
@@ -404,8 +400,11 @@ public final class TelecomUiService {
                     ignored -> new java.util.HashSet<>()).add(ref.pos());
         }
         int registeredServerGroups = 0;
-        for (var positions : positionsByDimension.values()) {
-            registeredServerGroups += ServerMultiblock.groupAll(positions).size();
+        for (var positionsByDim : positionsByDimension.entrySet()) {
+            ServerLevel refLevel = player.server.getLevel(positionsByDim.getKey());
+            if (refLevel != null) {
+                registeredServerGroups += ServerMultiblock.groupAll(refLevel, positionsByDim.getValue()).size();
+            }
         }
         return new TerminalScreenPayload(pos, true, provider.getName(),
                 provider.canManage(player.getUUID()), provider.isOwner(player.getUUID()),
@@ -426,7 +425,7 @@ public final class TelecomUiService {
             sendNotice(player, "Терминал не найден.", true);
             return;
         }
-        if (!hasNearbyProviderServer(level, payload.pos())) {
+        if (!hasAttachedProviderServer(level, payload.pos())) {
             sendNotice(player, "Терминал не работает: рядом нет сервера провайдера.", true);
             return;
         }
@@ -572,7 +571,7 @@ public final class TelecomUiService {
             sendNotice(player, "Терминал не найден.", true);
             return;
         }
-        if (!hasNearbyProviderServer(level, payload.terminalPos())
+        if (!hasAttachedProviderServer(level, payload.terminalPos())
                 || !isTerminalSpinning(terminal)) {
             sendNotice(player, "Терминал не работает: нужен сервер рядом и вращение вала.", true);
             return;
@@ -642,7 +641,7 @@ public final class TelecomUiService {
             sendNotice(player, "Терминал не найден.", true);
             return;
         }
-        if (!hasNearbyProviderServer(level, payload.terminalPos())) {
+        if (!hasAttachedProviderServer(level, payload.terminalPos())) {
             sendNotice(player, "Терминал не работает: рядом нет сервера провайдера.", true);
             return;
         }

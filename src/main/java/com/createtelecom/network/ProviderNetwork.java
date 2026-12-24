@@ -116,7 +116,7 @@ public final class ProviderNetwork {
 
         List<GlobalPos> onlineServers = new ArrayList<>();
         double totalCapacity = 0.0D;
-        for (Set<BlockPos> group : ServerMultiblock.groupAll(reachableServers)) {
+        for (Set<BlockPos> group : ServerMultiblock.groupAll(level, reachableServers)) {
             boolean anyFaulted = false;
             boolean anyOverstressed = false;
             float maxRpm = 0.0F;
