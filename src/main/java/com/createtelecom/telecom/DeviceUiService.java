@@ -1,7 +1,6 @@
 package com.createtelecom.telecom;
 
 import com.createtelecom.blockentity.HomeComputerBlockEntity;
-import com.createtelecom.blockentity.ProviderServerBlockEntity;
 import com.createtelecom.blockentity.RouterBlockEntity;
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
 import com.createtelecom.network.TelecomPayloads.DeviceActionPayload;
@@ -9,7 +8,6 @@ import com.createtelecom.network.TelecomPayloads.DeviceButtonLine;
 import com.createtelecom.network.TelecomPayloads.DeviceScreenPayload;
 import com.createtelecom.network.TelecomPayloads.UiNoticePayload;
 import com.createtelecom.network.BackhaulNetwork;
-import com.createtelecom.network.ServerMultiblock;
 import com.createtelecom.provider.ProviderData;
 import com.createtelecom.provider.ProviderSavedData;
 import net.minecraft.core.BlockPos;
@@ -25,7 +23,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 /**
- * Small screens for the four equipment blocks. The server builds the lines
+ * Small screens for the transceiver, router and home computer. The server builds the lines
  * and buttons; the client only displays them and sends an action id back.
  */
 public final class DeviceUiService {
@@ -44,9 +42,6 @@ public final class DeviceUiService {
     private static DeviceScreenPayload build(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.serverLevel();
         BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ProviderServerBlockEntity server) {
-            return buildServer(level, pos, server);
-        }
         if (be instanceof SignalTransceiverBlockEntity tower) {
             return buildTower(level, pos, tower);
         }
@@ -57,43 +52,6 @@ public final class DeviceUiService {
             return buildComputer(level, pos, computer);
         }
         return null;
-    }
-
-    private static DeviceScreenPayload buildServer(ServerLevel level, BlockPos pos,
-                                                    ProviderServerBlockEntity server) {
-        java.util.Set<BlockPos> group = ServerMultiblock.groupPositions(level, pos);
-        int blockCount = Math.max(1, group.size());
-        boolean faulted = server.isFaulted();
-        boolean overstressed = server.isOverStressed();
-        float maxRpm = Math.abs(server.getSpeed());
-        int maxLevel = server.getUpgradeLevel();
-        int maxOverload = server.getOverloadTicks();
-        for (BlockPos memberPos : group) {
-            if (level.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
-                faulted |= member.isFaulted();
-                overstressed |= member.isOverStressed();
-                maxRpm = Math.max(maxRpm, Math.abs(member.getSpeed()));
-                maxLevel = Math.max(maxLevel, member.getUpgradeLevel());
-                maxOverload = Math.max(maxOverload, member.getOverloadTicks());
-            }
-        }
-        String state = faulted
-                ? "АВАРИЯ — нужен ручной перезапуск"
-                : maxOverload > 0
-                        ? "перегруз " + maxOverload + " / "
-                                + TelecomBalance.OVERLOAD_GRACE_TICKS + " тик."
-                        : "работает";
-        List<String> lines = new ArrayList<>();
-        lines.add("Мультиблок: " + blockCount + " блок(ов) — один сервер");
-        lines.add("Уровень: " + maxLevel);
-        lines.add("Скорость: " + Math.round(maxRpm) + " RPM"
-                + (overstressed ? " (вал перегружен)" : ""));
-        lines.add("Состояние: " + state);
-        lines.add("Улучшение: ПКМ улучшением сервера (на весь мультиблок).");
-        List<DeviceButtonLine> buttons = new ArrayList<>();
-        buttons.add(new DeviceButtonLine("restart", "Перезапустить", faulted));
-        buttons.add(new DeviceButtonLine("refresh", "Обновить", true));
-        return new DeviceScreenPayload(pos, "Сервер провайдера", List.copyOf(lines), List.copyOf(buttons));
     }
 
     private static DeviceScreenPayload buildTower(ServerLevel level, BlockPos pos,
@@ -244,27 +202,6 @@ public final class DeviceUiService {
             } else {
                 router.setProviderId(providerId);
                 notice = "Роутер подключён к сети «" + provider.getName() + "» по оптоволокну.";
-            }
-        } else if (be instanceof ProviderServerBlockEntity server && "restart".equals(action)) {
-            boolean anyFaulted = server.isFaulted();
-            for (BlockPos memberPos : ServerMultiblock.groupPositions(level, pos)) {
-                if (level.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member
-                        && member.isFaulted()) {
-                    anyFaulted = true;
-                    break;
-                }
-            }
-            if (anyFaulted) {
-                for (BlockPos memberPos : ServerMultiblock.groupPositions(level, pos)) {
-                    if (level.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
-                        member.setFaulted(false);
-                        member.setOverloadTicks(0);
-                    }
-                }
-                notice = "Сервер перезапущен вручную.";
-            } else {
-                notice = "Сервер не в аварии.";
-                error = true;
             }
         } else if (be instanceof HomeComputerBlockEntity computer
                 && action.startsWith("download_")) {

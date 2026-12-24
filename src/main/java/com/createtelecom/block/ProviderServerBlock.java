@@ -4,7 +4,6 @@ import com.createtelecom.blockentity.ProviderServerBlockEntity;
 import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
 import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.registry.ModItems;
-import com.createtelecom.telecom.DeviceUiService;
 import com.createtelecom.network.ServerMultiblock;
 import com.simibubi.create.api.connectivity.ConnectivityHandler;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
@@ -136,8 +135,30 @@ public class ProviderServerBlock extends KineticBlock
         if (!(level.getBlockEntity(pos) instanceof ProviderServerBlockEntity server)) {
             return InteractionResult.PASS;
         }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.PASS;
+        }
+        // Servers deliberately have no GUI. An empty-hand click only restarts
+        // a faulted cuboid; all other information lives in the provider terminal.
+        boolean anyFaulted = false;
+        for (BlockPos memberPos : ServerMultiblock.groupPositions(serverLevel, pos)) {
+            if (serverLevel.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member
+                    && member.isFaulted()) {
+                anyFaulted = true;
+                break;
+            }
+        }
+        if (!anyFaulted) {
+            return InteractionResult.PASS;
+        }
+        for (BlockPos memberPos : ServerMultiblock.groupPositions(serverLevel, pos)) {
+            if (serverLevel.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
+                member.setFaulted(false);
+                member.setOverloadTicks(0);
+            }
+        }
         if (player instanceof ServerPlayer serverPlayer) {
-            DeviceUiService.open(serverPlayer, pos);
+            serverPlayer.displayClientMessage(Component.literal("Сервер перезапущен вручную."), true);
         }
         return InteractionResult.CONSUME;
     }

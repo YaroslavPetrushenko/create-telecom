@@ -113,7 +113,7 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
             updateConnectivity = false;
             if (isController()) {
                 ConnectivityHandler.formMulti(this);
-                refreshKineticStress();
+                refreshGroupPresentation();
             }
         }
     }
@@ -123,15 +123,26 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
      * changes the contribution of a rotating member without changing its RPM,
      * so refresh the cached value explicitly after a successful reformation.
      */
-    private void refreshKineticStress() {
+    private void refreshGroupPresentation() {
         net.minecraft.world.level.Level world = getLevel();
         if (!(world instanceof ServerLevel serverLevel)) {
             return;
         }
-        for (BlockPos memberPos : ServerMultiblock.groupPositions(serverLevel, worldPosition)) {
+        java.util.Set<BlockPos> group = ServerMultiblock.groupPositions(serverLevel, worldPosition);
+        BlockPos panelPos = null;
+        if (group.size() > 1) {
+            // Keep one small display on the west face, centred as well as the
+            // square grid allows. Everything around it uses the CT casing.
+            BlockPos origin = ServerMultiblock.representative(group);
+            panelPos = origin.offset(0, getHeight() / 2, getWidth() / 2);
+        }
+        for (BlockPos memberPos : group) {
             if (world.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member
                     && member.hasNetwork()) {
                 member.getOrCreateNetwork().updateStressFor(member, member.calculateStressApplied());
+            }
+            if (world.getBlockEntity(memberPos) instanceof ProviderServerBlockEntity member) {
+                member.setPanelVisible(panelPos == null || memberPos.equals(panelPos));
             }
         }
     }
@@ -220,6 +231,20 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
         // Rebuild the CT model data even when only the group dimensions changed
         // (for example 2x2 -> 3x3, where the block state itself stays the same).
         getLevel().sendBlockUpdated(worldPosition, updated, updated, 2);
+    }
+
+    private void setPanelVisible(boolean visible) {
+        if (getLevel() == null) {
+            return;
+        }
+        BlockState state = getBlockState();
+        if (!state.hasProperty(ProviderServerBlock.STANDALONE)) {
+            return;
+        }
+        BlockState updated = state.setValue(ProviderServerBlock.STANDALONE, visible);
+        if (updated != state) {
+            getLevel().setBlock(worldPosition, updated, 6);
+        }
     }
 
     @Override
