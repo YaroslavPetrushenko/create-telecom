@@ -2,6 +2,7 @@
   "parent": "minecraft:block/block",
   "textures": {
     "panel": "createtelecom:block/provider_server_panel",
+    "casing": "createtelecom:block/provider_server_casing",
     "particle": "createtelecom:block/provider_server_panel"
   },
   "elements": [
@@ -60,7 +61,7 @@
             16,
             16
           ],
-          "texture": "#panel"
+          "texture": "#casing"
         },
         "down": {
           "uv": [
@@ -69,7 +70,7 @@
             16,
             16
           ],
-          "texture": "#panel"
+          "texture": "#casing"
         }
       }
     }

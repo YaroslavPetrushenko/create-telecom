@@ -25,7 +25,8 @@
   A complete square layer grows height. Incomplete shapes stay separate.
 - **Whole-cuboid rendering:** `ProviderServerRenderer` draws the formed group as
   one object. `ProviderServerCTModel` / connected sheets were removed.
-  `provider_server_panel.png` is stretched over every visible face.
+  `provider_server_panel.png` is stretched over each visible side;
+  `provider_server_casing.png` covers top and bottom.
 - **Culling:** renderer `getRenderBoundingBox` covers the whole cuboid, so the wall
   no longer vanishes when the controller block leaves the frustum.
 - **State normalisation:** after load/reformation all group members get the right
@@ -65,6 +66,7 @@
   item icon from the author's 16×16 drawing.
 - [x] `fiber_cable`: thinner multipart core/arm geometry, green tile and curved
   fibre item icon; optical splitter removed as redundant (direct fibre-to-router).
+- [x] Cables are thread-thin 2×2 px and fragile (hardness 0.05, one hit).
 - [ ] Final models/textures for the remaining two blocks: fibre pole, home
   computer (computer deferred).
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.

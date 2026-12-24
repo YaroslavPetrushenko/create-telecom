@@ -16,29 +16,32 @@ and expanded. The textures are also extracted next to them.
 
 | File | Face / use |
 |---|---|
-| `provider_terminal_screen.png` | screen panel; current terminal export uses it on every face except the bottom |
+| `provider_terminal_screen.png` | screen on the face directed by `FACING` (model north after rotation; south in the `.bbmodel`) |
 | `provider_terminal_gearbox.png` | bottom `down` face |
-| `provider_terminal_casing.png` | earlier brass casing iteration, kept as source |
+| `provider_terminal_casing.png` | brass casing on the other three sides and top |
 
 ### Server
 
 | File | Face / use |
 |---|---|
-| `provider_server_panel.png` | screen panel; current export stretches it over every face of a formed cuboid |
-| `provider_server_casing.png` | earlier casing iteration, kept as source |
+| `provider_server_panel.png` | screen panel; stretched over each visible side of a formed cuboid |
+| `provider_server_casing.png` | casing on top and bottom of a formed cuboid |
 
 ## Large server texture
 
 The formed 3×3×N cuboid is one rendered object. `ProviderServerRenderer` stretches
-one `provider_server_panel.png` over each visible face — not a 3×3 grid of small
+one `provider_server_panel.png` over each visible side and one
+`provider_server_casing.png` over top and bottom — not a 3×3 grid of small
 screens. No connected-texture sheets are used.
 
 ## Signal transceiver
 
 - [`signal_transceiver/signal_transceiver.json`](signal_transceiver/signal_transceiver.json)
   — author's Blockbench export for the transceiver.
-- `signal_transceiver/textures/signal_transceiver_side.png` — signal-bar panel
-  (sides and top).
+- `signal_transceiver/textures/signal_transceiver_side.png` — new signal-bar
+  panel on the four sides.
+- `signal_transceiver/textures/signal_transceiver_top.png` — older signal-bar
+  panel used on the top face in the Blockbench project.
 - `signal_transceiver/textures/signal_transceiver_bottom.png` — bottom gearbox.
 
 ## Router
@@ -66,7 +69,7 @@ screens. No connected-texture sheets are used.
 - [`fiber_cable/textures/fiber_cable_item.png`](fiber_cable/textures/fiber_cable_item.png)
   — author's 16×16 curved green fibre cable, used directly as the item icon.
 - `fiber_cable/textures/fiber_cable.png` — seamless green block tile derived from
-  the same palette for the thinner 3×3 core/arm faces.
+  the same palette for the 2×2 core/arm faces.
 
 ## Large Blockbench sketch
 

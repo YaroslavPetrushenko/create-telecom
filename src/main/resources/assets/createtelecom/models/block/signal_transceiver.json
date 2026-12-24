@@ -2,20 +2,77 @@
   "parent": "minecraft:block/block",
   "textures": {
     "side": "createtelecom:block/signal_transceiver_side",
+    "top": "createtelecom:block/signal_transceiver_top",
     "bottom": "createtelecom:block/signal_transceiver_bottom",
     "particle": "createtelecom:block/signal_transceiver_side"
   },
   "elements": [
     {
-      "from": [0, 0, 0],
-      "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#side"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#bottom"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#side"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#top"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#bottom"
+        }
       }
     }
   ]

@@ -8,7 +8,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class DataCableBlock extends CableBlock {
     public DataCableBlock(Properties properties) {
-        super(properties, 2.0F / 16.0F);
+        super(properties, 1.0F / 16.0F);
     }
 
     @Override

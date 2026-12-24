@@ -1,9 +1,10 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "gearbox": "createtelecom:block/provider_terminal_gearbox",
+    "casing": "createtelecom:block/provider_terminal_casing",
     "screen": "createtelecom:block/provider_terminal_screen",
-    "particle": "createtelecom:block/provider_terminal_screen"
+    "gearbox": "createtelecom:block/provider_terminal_gearbox",
+    "particle": "createtelecom:block/provider_terminal_casing"
   },
   "elements": [
     {
@@ -34,7 +35,7 @@
             16,
             16
           ],
-          "texture": "#screen"
+          "texture": "#casing"
         },
         "south": {
           "uv": [
@@ -43,7 +44,7 @@
             16,
             16
           ],
-          "texture": "#screen"
+          "texture": "#casing"
         },
         "west": {
           "uv": [
@@ -52,7 +53,7 @@
             16,
             16
           ],
-          "texture": "#screen"
+          "texture": "#casing"
         },
         "up": {
           "uv": [
@@ -61,7 +62,7 @@
             16,
             16
           ],
-          "texture": "#screen"
+          "texture": "#casing"
         },
         "down": {
           "uv": [

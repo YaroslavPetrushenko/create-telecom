@@ -35,7 +35,8 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 2. **Provider Server** — a square Create-style multiblock (max 3 wide and 32 tall).
    `ConnectivityHandler` and `IMultiBlockEntityContainer` form the group; the formed
    cuboid is drawn as one object with a single stretched screen texture per visible
-   side. No GUI: an empty-hand click restarts a faulted group. Capacity and stress
+   side and casing on top/bottom. No GUI: an empty-hand click restarts a faulted
+   group. Capacity and stress
    scale with block count and RPM.
 3. **Signal Transceiver** — sits directly on a Create shaft or player-built support.
    It accepts antenna, amplifier and 2G–6G modules by right-click, opens its status

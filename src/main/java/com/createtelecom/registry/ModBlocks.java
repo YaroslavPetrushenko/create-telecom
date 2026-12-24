@@ -39,7 +39,7 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties cable() {
         return BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_GRAY)
-                .strength(0.4F)
+                .strength(0.05F)
                 .sound(SoundType.METAL)
                 .noOcclusion()
                 .dynamicShape();

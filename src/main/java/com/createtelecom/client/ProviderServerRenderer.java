@@ -15,14 +15,17 @@ import net.minecraft.world.phys.AABB;
  * Draws a formed provider server cuboid as one object.
  *
  * <p>The empty block-state model suppresses per-block cubes while a group is
- * formed. The controller then draws the outer shell once, stretching one
- * panel texture over each whole face, instead of repeating a 16x16 frame on
- * every block.</p>
+ * formed. The controller then draws the outer shell once: one panel texture
+ * over each whole side and one casing texture over the top and bottom,
+ * instead of repeating a 16x16 frame on every block.</p>
  */
 public class ProviderServerRenderer implements BlockEntityRenderer<ProviderServerBlockEntity> {
     private static final ResourceLocation SIDE_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             CreateTelecom.MODID, "textures/block/provider_server_panel.png");
+    private static final ResourceLocation CAP_TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            CreateTelecom.MODID, "textures/block/provider_server_casing.png");
     private static final RenderType SIDE_TYPE = RenderType.entityCutoutNoCull(SIDE_TEXTURE);
+    private static final RenderType CAP_TYPE = RenderType.entityCutoutNoCull(CAP_TEXTURE);
 
     public ProviderServerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -49,8 +52,10 @@ public class ProviderServerRenderer implements BlockEntityRenderer<ProviderServe
 
         VertexConsumer side = bufferSource.getBuffer(SIDE_TYPE);
         drawSide(poseStack, side, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
-        drawTop(poseStack, side, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
-        drawBottom(poseStack, side, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
+
+        VertexConsumer cap = bufferSource.getBuffer(CAP_TYPE);
+        drawTop(poseStack, cap, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
+        drawBottom(poseStack, cap, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
     }
 
     private static void drawSide(PoseStack poseStack, VertexConsumer consumer,

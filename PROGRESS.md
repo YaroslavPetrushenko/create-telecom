@@ -24,12 +24,15 @@ remaining work in [TODO.md](TODO.md).
   poles. BFS checks reachability from the main transceiver;
   `BackhaulNetwork` adds fibre/wireless backhaul between towers.
 - **Data cable geometry and art:** `data_cable` uses a multipart blockstate — a
-  4×4×4 core plus six separate 4×4 arms matching the collision shape. The author's
+  thread-thin 2×2×2 core plus six separate 2×2 arms matching the collision shape.
+  The author's
   16×16 curved copper cable drawing is the inventory icon; a seamless copper tile
   derived from the same palette textures the 3D cable.
 - **Fibre cable geometry and art:** `fiber_cable` uses the same multipart contract
-  with a thinner 3×3 core/arm profile; the author's green curved-fibre drawing is
+  with a 2×2 core/arm profile; the author's green curved-fibre drawing is
   the item icon, and a seamless green tile covers the arms.
+- **Fragile cables:** cable hardness is 0.05 (one bare-hand hit); the thin shapes
+  match their collision and selection boxes.
 - **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
   and generation 2G–6G; range/strength; best common generation for phone/tower.
 - **Server load:** capacity from level × RPM × generation, load from phones,
@@ -52,8 +55,8 @@ remaining work in [TODO.md](TODO.md).
   terminal at 16 RPM → server 16 RPM, 3×3×1 = 72 SU → 3×3×2 = 144 SU.
 - **Whole-face server rendering:** `ProviderServerRenderer` draws the whole cuboid
   once. One `provider_server_panel.png` texture is stretched over each visible
-  face (including caps). No per-block seams and no repeated 3×3 screens. Render
-  bounds cover the whole group.
+  side; `provider_server_casing.png` covers the top and bottom. No per-block seams
+  and no repeated 3×3 screens. Render bounds cover the whole group.
 - **Stale state repair:** on load/reformation `standalone` is normalised for every
   group member, fixing overlapping old single-block models after updates.
 - **No server GUI:** `DeviceUiService` has no server page; empty-hand click restarts
