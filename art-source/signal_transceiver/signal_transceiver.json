@@ -2,9 +2,9 @@
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "brass_casing",
+		"0": "signal_transceiver",
 		"2": "brass_gearbox",
-		"particle": "brass_casing"
+		"particle": "signal_transceiver"
 	},
 	"elements": [
 		{

@@ -76,9 +76,9 @@ have no block entity; they are plain blocks with block states.
 
 ## Art status
 
-- Finished custom art: `provider_terminal`, `provider_server` and `signal_transceiver`
-  (side/emitter panel on five faces, gearbox on the bottom).
-- Remaining blocks still use placeholder models: seven blocks (data cable, fibre
-  cable, fibre pole, network switch, optical splitter, router, PC).
+- Finished custom art: `provider_terminal`, `provider_server`, `signal_transceiver`
+  and the low-profile `router` (two antennas, FACING, custom collision shape).
+- Remaining blocks still use placeholder models: six blocks (data cable, fibre
+  cable, fibre pole, network switch, optical splitter, PC).
 - Model grid is the standard 16×16×16 block in Create style. The transceiver's
   shaft enters from the bottom; the terminal also accepts rotation from below.

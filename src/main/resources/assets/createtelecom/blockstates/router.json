@@ -1,1 +1,8 @@
-{"variants":{"":{"model":"createtelecom:block/router"}}}
+{
+  "variants": {
+    "facing=south": {"model": "createtelecom:block/router"},
+    "facing=west": {"model": "createtelecom:block/router", "y": 90},
+    "facing=north": {"model": "createtelecom:block/router", "y": 180},
+    "facing=east": {"model": "createtelecom:block/router", "y": 270}
+  }
+}

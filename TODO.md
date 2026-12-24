@@ -25,8 +25,7 @@
   A complete square layer grows height. Incomplete shapes stay separate.
 - **Whole-cuboid rendering:** `ProviderServerRenderer` draws the formed group as
   one object. `ProviderServerCTModel` / connected sheets were removed.
-  `provider_server_panel.png` is stretched over each visible side;
-  `provider_server_casing.png` is stretched over top and bottom.
+  `provider_server_panel.png` is stretched over every visible face.
 - **Culling:** renderer `getRenderBoundingBox` covers the whole cuboid, so the wall
   no longer vanishes when the controller block leaves the frustum.
 - **State normalisation:** after load/reformation all group members get the right
@@ -58,9 +57,10 @@
 
 - [x] Draw/model **signal_transceiver** — new signal-bar texture on sides/top and
   bottom gearbox, custom model integrated.
-- [ ] Final models/textures for the remaining seven blocks:
-  data cable, network switch, fibre cable, optical splitter, fibre pole, router,
-  home computer.
+- [x] Draw/model **router** — low half-block body, two antennas, 32×32 atlas,
+  FACING, collision/outline shape; custom model and cutout render layer.
+- [ ] Final models/textures for the remaining six blocks: data cable, network
+  switch, fibre cable, optical splitter, fibre pole, home computer.
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.
 - [ ] State indicators for terminal/server (working / overloaded / fault) and
   transmitter activity.

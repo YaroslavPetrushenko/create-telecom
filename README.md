@@ -28,9 +28,8 @@ coverage, capacity, failures and money form one living system.
 
 ![Provider terminal and 3×3×3 server](docs/screenshots/provider_server_multiblock.png)
 
-*A terminal supplies rotation to a 3×3×3 server. Each visible side is drawn
-as one large screen texture with no per-block seams, while top and bottom use
-one shared casing texture.*
+*A terminal supplies rotation to a 3×3×3 server. Each visible face is drawn
+as one large screen texture with no per-block seams.*
 
 <details>
 <summary><strong>▶ Animated preview (GIF from the in-game screenshot)</strong></summary>
@@ -82,7 +81,7 @@ one shared casing texture.*
 - **The server is a true Fluid Tank-style multiblock:** a complete square cuboid up to
   3×3 in footprint and up to 32 blocks tall. Extra blocks remain separate servers.
 - **One texture per face:** the formed cuboid is rendered as one object, with a single
-  screen texture stretched over each visible side and casing across the caps.
+  screen texture stretched over each visible face.
 - **No server GUI:** right-clicking a faulted server with an empty hand restarts its
   group; all status information is shown in the provider terminal.
 - **Create wrench support:** all mod blocks support Create's wrench; the terminal
@@ -236,7 +235,7 @@ Create: Telecom is in active development. Provider management, tariffs, phones,
 SIM, towers, fibre, Wi-Fi, kinetic power, the 3×3×32 server multiblock with
 whole-face rendering, wrench and goggle integration are in place.
 
-Next: Ponder scenes, final art for the remaining seven blocks and item icons,
+Next: Ponder scenes, final art for the remaining six blocks and item icons,
 state indicators, more automated tests, and overall polish. Details are in
 [TODO.md](TODO.md).
 

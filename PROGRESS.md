@@ -43,8 +43,8 @@ remaining work in [TODO.md](TODO.md).
   terminal at 16 RPM → server 16 RPM, 3×3×1 = 72 SU → 3×3×2 = 144 SU.
 - **Whole-face server rendering:** `ProviderServerRenderer` draws the whole cuboid
   once. One `provider_server_panel.png` texture is stretched over each visible
-  side; `provider_server_casing.png` covers top and bottom. No per-block seams and
-  no repeated 3×3 screens. Render bounds cover the whole group.
+  face (including caps). No per-block seams and no repeated 3×3 screens. Render
+  bounds cover the whole group.
 - **Stale state repair:** on load/reformation `standalone` is normalised for every
   group member, fixing overlapping old single-block models after updates.
 - **No server GUI:** `DeviceUiService` has no server page; empty-hand click restarts

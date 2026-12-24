@@ -16,23 +16,22 @@ and expanded. The textures are also extracted next to them.
 
 | File | Face / use |
 |---|---|
-| `provider_terminal_casing.png` | brass casing: north, east, west, up |
-| `provider_terminal_screen.png` | screen on `south` in the `.bbmodel`; mapped to `north` in game to follow `FACING` |
+| `provider_terminal_screen.png` | screen panel; current terminal export uses it on every face except the bottom |
 | `provider_terminal_gearbox.png` | bottom `down` face |
+| `provider_terminal_casing.png` | earlier brass casing iteration, kept as source |
 
 ### Server
 
 | File | Face / use |
 |---|---|
-| `provider_server_casing.png` | top and bottom casing; stretched over whole top/bottom of a formed cuboid |
-| `provider_server_panel.png` | screen panel on side faces; stretched over every visible side of a formed cuboid. Updated 24.12.2026 from `brass_casing_server.png` |
+| `provider_server_panel.png` | screen panel; current export stretches it over every face of a formed cuboid |
+| `provider_server_casing.png` | earlier casing iteration, kept as source |
 
 ## Large server texture
 
 The formed 3×3×N cuboid is one rendered object. `ProviderServerRenderer` stretches
-one `provider_server_panel.png` over the whole visible side and one
-`provider_server_casing.png` over top and bottom — not a 3×3 grid of small screens.
-No connected-texture sheets are used.
+one `provider_server_panel.png` over each visible face — not a 3×3 grid of small
+screens. No connected-texture sheets are used.
 
 ## Signal transceiver
 
@@ -41,6 +40,12 @@ No connected-texture sheets are used.
 - `signal_transceiver/textures/signal_transceiver_side.png` — signal-bar panel
   (sides and top).
 - `signal_transceiver/textures/signal_transceiver_bottom.png` — bottom gearbox.
+
+## Router
+
+- [`router/router.json`](router/router.json) — author's Blockbench router export
+  (block norm in `E:\router.json` at the time of import).
+- `router/textures/router.png` — 32×32 atlas for the low body, antennas, Wi-Fi top.
 
 ## Large Blockbench sketch
 

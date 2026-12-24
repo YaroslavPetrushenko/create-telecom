@@ -1,6 +1,9 @@
 package com.createtelecom.client;
 
+import com.createtelecom.registry.ModBlocks;
 import com.createtelecom.registry.ModBlockEntities;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
@@ -11,6 +14,7 @@ public final class ClientModelEvents {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientModelEvents::onRegisterRenderers);
+        ItemBlockRenderTypes.setRenderLayer(ModBlocks.ROUTER.get(), RenderType.cutout());
     }
 
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {

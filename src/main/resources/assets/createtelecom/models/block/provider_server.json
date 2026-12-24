@@ -1,21 +1,76 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "casing": "createtelecom:block/provider_server_casing",
     "panel": "createtelecom:block/provider_server_panel",
-    "particle": "createtelecom:block/provider_server_casing"
+    "particle": "createtelecom:block/provider_server_panel"
   },
   "elements": [
     {
-      "from": [0, 0, 0],
-      "to": [16, 16, 16],
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
       "faces": {
-        "north": {"uv": [0, 0, 16, 16], "texture": "#panel"},
-        "east": {"uv": [0, 0, 16, 16], "texture": "#panel"},
-        "south": {"uv": [0, 0, 16, 16], "texture": "#panel"},
-        "west": {"uv": [0, 0, 16, 16], "texture": "#panel"},
-        "up": {"uv": [0, 0, 16, 16], "texture": "#casing"},
-        "down": {"uv": [0, 0, 16, 16], "texture": "#casing"}
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#panel"
+        }
       }
     }
   ]
