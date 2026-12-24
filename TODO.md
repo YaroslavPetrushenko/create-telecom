@@ -3,6 +3,17 @@
 > Working memory for the project. Updated 24.12.2026 after the kinetic and
 > rendering pass. Order = priority.
 
+## User requests — queued, wait for explicit go-ahead
+
+- [ ] **Cables as stretched spans:** right-click a block, walk away `X` blocks,
+  right-click again — draw one continuous cable between the two points with
+  natural sag (like a zip-line / hanging wire), not only adjacent block pieces.
+  Depends on `X`, must sag, and should be easy to break.
+- [ ] **Internet / phone radio is currently not working:** the phone shows no
+  mobile signal and cannot find any nearby Wi-Fi networks. Verify the provider
+  network, SIM/tariff signal path, transceiver coverage and router/Wi-Fi scan
+  end-to-end, then fix.
+
 ## User requests — do not lose
 
 - [x] Use the author's own Blockbench textures for terminal and server.
