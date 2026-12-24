@@ -31,8 +31,6 @@ public final class ModItems {
                     "tooltip.createtelecom.provider_server"));
     public static final DeferredItem<BlockItem> SIGNAL_TRANSCEIVER =
             ITEMS.registerSimpleBlockItem("signal_transceiver", ModBlocks.SIGNAL_TRANSCEIVER);
-    public static final DeferredItem<BlockItem> TOWER_MAST =
-            ITEMS.registerSimpleBlockItem("tower_mast", ModBlocks.TOWER_MAST);
     public static final DeferredItem<BlockItem> DATA_CABLE =
             ITEMS.registerSimpleBlockItem("data_cable", ModBlocks.DATA_CABLE);
     public static final DeferredItem<BlockItem> NETWORK_SWITCH =

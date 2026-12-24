@@ -11,7 +11,6 @@ import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.block.ProviderTerminalBlock;
 import com.createtelecom.block.RouterBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
-import com.createtelecom.block.TowerMastBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -56,9 +55,6 @@ public final class ModBlocks {
     public static final DeferredBlock<SignalTransceiverBlock> SIGNAL_TRANSCEIVER =
             BLOCKS.register("signal_transceiver",
                     () -> new SignalTransceiverBlock(device()));
-    public static final DeferredBlock<TowerMastBlock> TOWER_MAST =
-            BLOCKS.register("tower_mast",
-                    () -> new TowerMastBlock(device()));
     public static final DeferredBlock<DataCableBlock> DATA_CABLE =
             BLOCKS.register("data_cable",
                     () -> new DataCableBlock(cable()));

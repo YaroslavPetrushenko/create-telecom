@@ -6,7 +6,6 @@ import com.createtelecom.blockentity.ProviderServerBlockEntity;
 import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
 import com.createtelecom.blockentity.RouterBlockEntity;
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
-import com.createtelecom.blockentity.TowerMastBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -29,10 +28,6 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("signal_transceiver",
                     () -> BlockEntityType.Builder.of(SignalTransceiverBlockEntity::new,
                             ModBlocks.SIGNAL_TRANSCEIVER.get()).build(null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TowerMastBlockEntity>> TOWER_MAST =
-            BLOCK_ENTITIES.register("tower_mast",
-                    () -> BlockEntityType.Builder.of(TowerMastBlockEntity::new,
-                            ModBlocks.TOWER_MAST.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RouterBlockEntity>> ROUTER =
             BLOCK_ENTITIES.register("router",
                     () -> BlockEntityType.Builder.of(RouterBlockEntity::new,
