@@ -1,6 +1,6 @@
 package com.createtelecom.network;
 
-import com.createtelecom.block.DataCableBlock;
+import com.createtelecom.block.FiberPoleBlock;
 import com.createtelecom.block.NetworkSwitchBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.blockentity.ProviderServerBlockEntity;
@@ -305,9 +305,8 @@ public final class ProviderNetwork {
             for (Direction direction : Direction.values()) {
                 addDataNeighbour(level, current.relative(direction), visited, queue, servers);
             }
-            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current,
-                    CableSpanEntity.Kind.DATA)) {
-                BlockPos other = span.otherBlock(current, CableSpanEntity.Kind.DATA);
+            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current)) {
+                BlockPos other = span.otherBlock(current);
                 if (other != null) {
                     addDataNeighbour(level, other, visited, queue, servers);
                 }
@@ -323,8 +322,8 @@ public final class ProviderNetwork {
         }
         visited.add(next);
         BlockState state = level.getBlockState(next);
-        if (state.getBlock() instanceof DataCableBlock
-                || state.getBlock() instanceof NetworkSwitchBlock) {
+        if (state.getBlock() instanceof NetworkSwitchBlock
+                || state.getBlock() instanceof FiberPoleBlock) {
             queue.add(next);
         } else if (state.getBlock() instanceof SignalTransceiverBlock) {
             // Another transceiver terminates the wire; it is not a cable relay.

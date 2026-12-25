@@ -9,7 +9,8 @@
   right-click again — draw one continuous cable between the two points with
   natural sag (like a zip-line / hanging wire), not only adjacent block pieces.
   Max 32 blocks; `CableSpanEntity` + tube renderer; left-click / empty-hand
-  right-click cuts; block placement remains on Shift+right-click.
+  right-click cuts. Cables attach only to telecom network blocks; poles relay and
+  extend spans. Block-grid cable blocks and Shift-place were removed.
 - [x] **Internet / phone radio is currently not working:** the phone shows no
   mobile signal and cannot find any nearby Wi-Fi networks. Verify the provider
   network, SIM/tariff signal path, transceiver coverage and router/Wi-Fi scan
@@ -79,11 +80,11 @@
   FACING, collision/outline shape; custom model and cutout render layer.
 - [x] Draw/model **network_switch** — low 14×4×10 box, Ethernet LEDs on the back,
   32×32 atlas, FACING, shape and cutout layer.
-- [x] `data_cable`: multipart core/arm geometry, copper block tile and curved-cable
-  item icon from the author's 16×16 drawing.
-- [x] `fiber_cable`: thinner multipart core/arm geometry, green tile and curved
-  fibre item icon; optical splitter removed as redundant (direct fibre-to-router).
-- [x] Cables are thread-thin 2×2 px and fragile (hardness 0.05, one hit).
+- [x] `data_cable` and `fiber_cable`: standalone cable items with author icons,
+  seamless copper/green span textures, 32-block sagging spans, pole relays,
+  one-hit cut, and anchors limited to telecom network blocks.
+- [x] Removed old block-grid cable blocks and Shift+right-click placement; optical
+  splitter was removed earlier as redundant.
 - [ ] Final models/textures for the remaining two blocks: fibre pole, home
   computer (computer deferred).
 - [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.

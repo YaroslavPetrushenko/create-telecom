@@ -69,14 +69,17 @@ one shared casing texture.*
 
 ### 🧵 Wired infrastructure
 
-- **Data cables** and **network switches** connect servers to the main transceiver.
-- **Fibre cable** and **fibre poles** connect towers and homes directly.
-- **Stretch cables:** right-click a block with a Data Cable or Fibre Cable, walk up
-  to 32 blocks, then right-click another block. A thin cable is stretched between
-  the two points and sags naturally. Left-click it (or right-click it with an empty
-  hand) to cut it; it drops one cable item.
-- Holding Shift places a regular block-cable piece instead; block cables connect on
-  all six faces and are 2×2 px thin, breaking in one bare-hand hit.
+- **Stretch cables:** right-click a telecom network block with a Data Cable or
+  Fibre Cable, walk up to 32 blocks, then right-click a second telecom block.
+  A thin cable is stretched between the points and sags naturally. Left-click it
+  (or right-click it with an empty hand) to cut it; it drops one cable item.
+- Cables attach only to telecom blocks: **provider server, signal transceiver,
+  router, network switch or fibre pole**. They can be stretched between any pair
+  of these devices.
+- **Extending through a pole:** the fibre pole is a relay, not a replacement.
+  Stretch a span to the pole, then right-click the pole again to start another
+  span; the first span stays in place. Chain poles to route cable over a distance.
+- There are no block-grid cable blocks: all wiring is point-to-point spans.
 - Network reachability uses the actual block topology.
 - Chunks containing active provider infrastructure stay loaded.
 
@@ -120,7 +123,8 @@ one shared casing texture.*
    rotation into its bottom shaft and a server touching its side.
 2. **Build a server.** One block gives base capacity; a full square footprint of
    3×3 with layers above grows the same multiblock up to 32 blocks tall.
-3. **Connect the server to the main transceiver** with Data Cables and switches.
+3. **Connect the server to the main transceiver** with stretched Data Cable spans
+   and switches.
    No command is needed: the terminal automatically adopts a wired transceiver
    that reaches one of its provider servers as the main tower.
 4. **Place a signal transceiver directly on a Create shaft.** It creates coverage;
@@ -136,16 +140,14 @@ one shared casing texture.*
 > Developer and verification commands are collected in
 > [PROGRESS.md](PROGRESS.md).
 
-## 🧱 Blocks (9)
+## 🧱 Blocks (7)
 
 | Block | What it does |
 |---|---|
 | 🖥️ **Provider Terminal** `provider_terminal` | Provider control: tariffs, staff, cash desk, SIM sales and network statistics. Kinetic, wrench-rotatable. |
 | 🗄️ **Provider Server** `provider_server` | Capacity, load, overload, failure and manual restart. Formed as a 3×3 (max) × 32 multiblock with one stretched screen per side and no GUI. |
 | 📡 **Signal Transceiver** `signal_transceiver` | Tower head: level, generation, antenna, amplifier and coverage. Sits directly on a shaft, bottom input. |
-| 🔌 **Data Cable** `data_cable` | Data wire between servers, switches and the main transceiver. |
-| 🔀 **Network Switch** `network_switch` | Branching and routing node for data cables. |
-| 🟦 **Fibre Cable** `fiber_cable` | Connects transceivers, poles and routers. |
+| 🔀 **Network Switch** `network_switch` | Branching and routing node for stretched data cables. |
 | 🪵 **Fibre Pole** `fiber_pole` | Support and routing point for overhead fibre. |
 | 📶 **Home Router** `router` | Fibre endpoint and Wi-Fi access point for phones and home computers. |
 | 💻 **Home Computer** `home_computer` | Wi-Fi client with network status, speed test and traffic-generating downloads. |
@@ -154,13 +156,15 @@ one shared casing texture.*
 
 - `phone` — opens the phone UI; holds SIM and communication module.
 - `sim_card` — provider, number, tariff and expiry.
+- `data_cable` — copper cable item; stretches sagging data spans between telecom blocks.
+- `fiber_cable` — green fibre cable item; stretches sagging fibre spans between telecom blocks and poles.
 - `antenna_upgrade` — increases transmitter range.
 - `amplifier_upgrade` — strengthens signal.
 - `server_upgrade` — raises server level and capacity.
 - `network_module_2g` … `network_module_6g` — generation module for the transceiver.
 - `phone_module_2g` … `phone_module_6g` — generation module for the phone.
 
-All 9 blocks and main items have recipes — **23 recipes** in total.
+All 7 blocks and main items have recipes — **23 recipes** in total.
 
 ## 🧬 Network generations
 

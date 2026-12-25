@@ -12,19 +12,17 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
   generation shared with the tower.
 - Antenna, amplifier, generation modules and server upgrades are items, not blocks.
 
-## Blocks — 9 total
+## Blocks — 7 total
 
 | # | Block id | Name | Purpose | Block entity |
 |---|---|---|---|---|
 | 1 | `provider_terminal` | Provider Terminal | Create a provider, manage owner/staff, tariffs, cash desk, SIM sales and statistics | yes, kinetic |
 | 2 | `provider_server` | Provider Server | 3×3×32 multiblock server: capacity, load, overload, failure and manual restart | yes, kinetic |
 | 3 | `signal_transceiver` | Signal Transceiver | Tower head with bottom shaft: level, generation, antenna/amplifier and coverage | yes, kinetic |
-| 4 | `data_cable` | Data Cable | Data wire: server ↔ server, server ↔ main transceiver | no |
-| 5 | `network_switch` | Network Switch | Data-cable branching node | no |
-| 6 | `fiber_cable` | Fibre Cable | Optical link between transceivers, poles and routers | no |
-| 7 | `fiber_pole` | Fibre Pole | Support and routing point for overhead fibre | no |
-| 8 | `router` | Home Router | Fibre endpoint, Wi-Fi access point for phones and computers | yes |
-| 9 | `home_computer` | Home Computer | Wi-Fi client with downloads and provider load | yes |
+| 4 | `network_switch` | Network Switch | Branching and routing node for stretched data cables | no |
+| 5 | `fiber_pole` | Fibre Pole | Relay/support node for stretched fibre lines | no |
+| 6 | `router` | Home Router | Fibre endpoint, Wi-Fi access point for phones and computers | yes |
+| 7 | `home_computer` | Home Computer | Wi-Fi client with downloads and provider load | yes |
 
 ### Short descriptions
 
@@ -41,19 +39,15 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 3. **Signal Transceiver** — sits directly on a Create shaft or player-built support.
    It accepts antenna, amplifier and 2G–6G modules by right-click, opens its status
    screen, and is the only block type registered as a tower. There is no tower mast.
-4. **Data Cable** — connects on six faces to cables, switches, servers and the main
-   transceiver. Right-click two blocks up to 32 apart to stretch one sagging
-   `CableSpanEntity`; Shift+right-click places a block-grid piece. Topology is
-   stored in `SavedData`, not block entities.
-5. **Network Switch** — deliberate junction for data wiring.
-6. **Fibre Cable** — connects to adjacent fibre, poles, transceivers and
-   routers, and also stretches point-to-point as a sagging green span between two
-   clicked blocks.
-7. **Fibre Pole** — vertical support and turn for aerial fibre lines.
-8. **Router** — owned by a player, linked to a provider by a manager using fibre,
+4. **Network Switch** — junction for stretched data wiring; multiple spans can
+   meet on one switch.
+5. **Fibre Pole** — relay/support for aerial fibre. A span may end on a pole and
+   another span may start there without removing the first one, so poles extend
+   and turn routes.
+6. **Router** — owned by a player, linked to a provider by a manager using fibre,
    with configurable SSID, password, radius and co-owners. Auto-links when its
    owner manages a provider whose fibre reaches it.
-9. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
+7. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
     provider traffic load.
 
 ## Block entities (5)
@@ -66,13 +60,18 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
 | `RouterBlockEntity` | `router` | Owner, provider link, SSID, password, Wi-Fi settings |
 | `HomeComputerBlockEntity` | `home_computer` | Wi-Fi status, active downloads and traffic |
 
-`data_cable`, `network_switch`, `fiber_cable` and `fiber_pole`
-have no block entity; they are plain blocks with block states.
+`network_switch` and `fiber_pole` have no block entity; they are plain blocks
+used as cable-span endpoints. Cables themselves are entities, not blocks.
 
 ## Non-block items
 
 - `phone` — right-click opens the phone UI with SIM and module slots.
 - `sim_card` — provider, number, tariff and expiry.
+- `data_cable` — copper cable item. Right-click two telecom blocks to stretch a
+  sagging copper span between them (max 32 blocks). A span breaks in one hit and
+  can only attach to telecom network blocks.
+- `fiber_cable` — green fibre cable item. Same point-to-point span mechanics;
+  use fibre poles to relay/extend long routes.
 - `network_module_2g` … `network_module_6g` — transceiver generation modules.
 - `phone_module_2g` … `phone_module_6g` — phone generation modules.
 - `antenna_upgrade`, `amplifier_upgrade`, `server_upgrade` — stackable upgrade items.
@@ -80,9 +79,9 @@ have no block entity; they are plain blocks with block states.
 ## Art status
 
 - Finished custom art: `provider_terminal`, `provider_server`, `signal_transceiver`,
-  the low-profile `router`, the `network_switch` (Ethernet LEDs on its back) and
-  `data_cable` (multipart core/arms, copper tile, custom item icon) and
-  `fiber_cable` (thin multipart core/arms, green tile, curved-fiber item icon).
+  the low-profile `router` and the `network_switch` (Ethernet LEDs on its back).
+- Cable art: copper/green curved item icons, matching seamless span textures and a
+  sagging 3D tube renderer. Data/fibre cables are items, not placeable blocks.
 - Remaining blocks still use placeholder models: two blocks (fibre pole, PC).
 - Model grid is the standard 16×16×16 block in Create style. The transceiver's
   shaft enters from the bottom; the terminal also accepts rotation from below.

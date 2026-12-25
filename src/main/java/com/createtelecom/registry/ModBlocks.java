@@ -1,8 +1,6 @@
 package com.createtelecom.registry;
 
 import com.createtelecom.CreateTelecom;
-import com.createtelecom.block.DataCableBlock;
-import com.createtelecom.block.FiberCableBlock;
 import com.createtelecom.block.FiberPoleBlock;
 import com.createtelecom.block.HomeComputerBlock;
 import com.createtelecom.block.NetworkSwitchBlock;
@@ -36,15 +34,6 @@ public final class ModBlocks {
                 .noOcclusion();
     }
 
-    private static BlockBehaviour.Properties cable() {
-        return BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_GRAY)
-                .strength(0.05F)
-                .sound(SoundType.METAL)
-                .noOcclusion()
-                .dynamicShape();
-    }
-
     public static final DeferredBlock<ProviderTerminalBlock> PROVIDER_TERMINAL =
             BLOCKS.register("provider_terminal",
                     () -> new ProviderTerminalBlock(device()));
@@ -54,15 +43,9 @@ public final class ModBlocks {
     public static final DeferredBlock<SignalTransceiverBlock> SIGNAL_TRANSCEIVER =
             BLOCKS.register("signal_transceiver",
                     () -> new SignalTransceiverBlock(device()));
-    public static final DeferredBlock<DataCableBlock> DATA_CABLE =
-            BLOCKS.register("data_cable",
-                    () -> new DataCableBlock(cable()));
     public static final DeferredBlock<NetworkSwitchBlock> NETWORK_SWITCH =
             BLOCKS.register("network_switch",
                     () -> new NetworkSwitchBlock(device()));
-    public static final DeferredBlock<FiberCableBlock> FIBER_CABLE =
-            BLOCKS.register("fiber_cable",
-                    () -> new FiberCableBlock(cable()));
     public static final DeferredBlock<FiberPoleBlock> FIBER_POLE =
             BLOCKS.register("fiber_pole",
                     () -> new FiberPoleBlock(device()));

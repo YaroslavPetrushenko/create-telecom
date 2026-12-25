@@ -5,7 +5,7 @@ a player economy, phones and home internet.
 
 ## Foundations — done
 
-- [x] Register 9 blocks and 5 block entities.
+- [x] Register 7 blocks, 2 cable items and 5 block entities.
 - [x] Global provider records in SavedData; owner, staff, offers, cash desk.
 - [x] Kinetic terminal, server and transceiver; terminal supplies server rotation;
   transceiver stands directly on a shaft.

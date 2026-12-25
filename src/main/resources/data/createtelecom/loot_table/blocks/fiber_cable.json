@@ -1,1 +1,0 @@
-{"type":"minecraft:block","random_sequence":"createtelecom:blocks/fiber_cable","pools":[{"rolls":1.0,"conditions":[{"condition":"minecraft:survives_explosion"}],"bonus_rolls":0.0,"entries":[{"name":"createtelecom:fiber_cable","type":"minecraft:item"}]}]}

@@ -6,13 +6,14 @@ remaining work in [TODO.md](TODO.md).
 
 ## Implemented
 
-- **Registry:** 9 blocks, matching block items, `phone`, `sim_card`, antenna,
-  amplifier and server upgrades, and 2G–6G modules for network and phone.
+- **Registry:** 7 blocks, matching block items, standalone `data_cable` and
+  `fiber_cable` items, `phone`, `sim_card`, antenna, amplifier and server upgrades,
+  and 2G–6G modules for network and phone.
 - **Block entities (5):** terminal, server, transceiver, router, home computer.
 - **Custom block art:** author textures for the terminal, server and the new
   `signal_transceiver`, `router` and `network_switch` (with facing and shapes);
-  `data_cable` and `fiber_cable` use the author's copper/green palettes plus curved
-  cable item icons; the redundant optical splitter was removed.
+  the author's copper/green drawings are the cable item icons and span textures;
+  the redundant optical splitter was removed.
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —
@@ -20,29 +21,27 @@ remaining work in [TODO.md](TODO.md).
   computers, transceivers, phone/message counters.
 - **Terminal:** first placed terminal creates or reuses a provider for its owner.
   Owner has a Staff screen and manages online players; tariffs are mobile-only.
-- **Cables and topology:** six-face data cables and fibre cables, switches and
-  poles. BFS checks reachability from the main transceiver;
-  `BackhaulNetwork` adds fibre/wireless backhaul between towers.
-- **Stretched cables:** right-click two blocks with a Data/Fibre Cable to create
-  one `CableSpanEntity` with a sagging 3D tube renderer (up to 32 blocks). Left
-  click or empty-hand right-click cuts it and drops one cable. Block-grid cables
-  remain on Shift+right-click. BFS traverses span endpoints as edges.
+- **Cables and topology:** all wiring is point-to-point stretched spans between
+  telecom blocks; there are no block-grid cable blocks. Network switches and fibre
+  poles are multi-span junction nodes. BFS treats every span as an edge and checks
+  reachability from the main transceiver; `BackhaulNetwork` adds fibre/wireless
+  backhaul between towers.
+- **Stretched cables:** right-click a telecom network block with a Data/Fibre
+  Cable, walk up to 32 blocks, right-click a second telecom block. One
+  `CableSpanEntity` is created with a sagging 3D tube renderer. Allowed endpoints:
+  provider server, signal transceiver, router, network switch, fibre pole. A pole
+  can terminate one span and start another without removing the first, extending
+  routes. Left-click or empty-hand right-click cuts a span and drops one item.
 - **Automatic network setup:** when no main tower is assigned, `ProviderNetwork`
   discovers a transceiver whose data-cable network reaches a server touching a
   terminal of that provider. Placed transceivers/router self-register even when
   inserted by commands or loaded from old saves. An unlinked router owned by a
   provider manager auto-links when fibre from an assigned provider reaches it.
   Live check: mobile 2G 42% signal and Wi-Fi scan/connect work.
-- **Data cable geometry and art:** `data_cable` uses a multipart blockstate — a
-  thread-thin 2×2×2 core plus six separate 2×2 arms matching the collision shape.
-  The author's
-  16×16 curved copper cable drawing is the inventory icon; a seamless copper tile
-  derived from the same palette textures the 3D cable.
-- **Fibre cable geometry and art:** `fiber_cable` uses the same multipart contract
-  with a 2×2 core/arm profile; the author's green curved-fibre drawing is
-  the item icon, and a seamless green tile covers the arms.
-- **Fragile cables:** cable hardness is 0.05 (one bare-hand hit); the thin shapes
-  match their collision and selection boxes.
+- **Cable span art:** the author's 16×16 curved copper/green drawings are the
+  inventory icons; matching seamless tiles cover the 4-sided span tubes. Spans
+  have a generous selection box (so they are easy to cut) and a thin rendered
+  profile (radius 0.046/0.034 blocks).
 - **Signal and generations:** level, RPM, height above terrain, antenna, amplifier
   and generation 2G–6G; range/strength; best common generation for phone/tower.
 - **Server load:** capacity from level × RPM × generation, load from phones,
@@ -79,7 +78,8 @@ remaining work in [TODO.md](TODO.md).
   amplifier bonuses, height, capacity, load weights, overload grace and Wi-Fi radius.
 - **Chunk loading:** private `TicketType` keeps main transceiver, registered servers
   and transceivers loaded; refreshed every 40 ticks.
-- **Recipes:** 23 JSON recipes for 9 blocks, phone, 3 upgrades and 10 generation modules.
+- **Recipes:** 23 JSON recipes for 7 blocks, 2 cable items, phone, 3 upgrades and
+  10 generation modules.
 - **Localisation:** `en_us`/`ru_ru` name and message files; all hard-coded Java
   UI/status strings are now English, with `ru_ru` kept as an optional translation.
 - **Docs/media:** English README, English banner, current in-game 3×3×3 screenshot.

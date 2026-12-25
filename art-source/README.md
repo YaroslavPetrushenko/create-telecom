@@ -62,14 +62,14 @@ screens. No connected-texture sheets are used.
 - [`data_cable/textures/data_cable_item.png`](data_cable/textures/data_cable_item.png)
   — author's 16×16 curved copper cable. Used directly as the inventory item icon.
 - `data_cable/textures/data_cable.png` — seamless copper block tile derived from
-  the same four-colour palette for the 3D core/arm faces.
+  the same four-colour palette; mapped around the stretched-cable tube renderer.
 
 ## Fibre cable
 
 - [`fiber_cable/textures/fiber_cable_item.png`](fiber_cable/textures/fiber_cable_item.png)
   — author's 16×16 curved green fibre cable, used directly as the item icon.
 - `fiber_cable/textures/fiber_cable.png` — seamless green block tile derived from
-  the same palette for the 2×2 core/arm faces.
+  the same palette; mapped around the stretched-cable tube renderer.
 
 ## Large Blockbench sketch
 

@@ -33,13 +33,13 @@ public final class ModItems {
                     "tooltip.createtelecom.provider_server"));
     public static final DeferredItem<BlockItem> SIGNAL_TRANSCEIVER =
             ITEMS.registerSimpleBlockItem("signal_transceiver", ModBlocks.SIGNAL_TRANSCEIVER);
-    public static final DeferredItem<BlockItem> DATA_CABLE =
-            ITEMS.register("data_cable", () -> new CableItem(ModBlocks.DATA_CABLE.get(),
+    public static final DeferredItem<Item> DATA_CABLE =
+            ITEMS.register("data_cable", () -> new CableItem(
                     new Item.Properties(), CableSpanEntity.Kind.DATA));
     public static final DeferredItem<BlockItem> NETWORK_SWITCH =
             ITEMS.registerSimpleBlockItem("network_switch", ModBlocks.NETWORK_SWITCH);
-    public static final DeferredItem<BlockItem> FIBER_CABLE =
-            ITEMS.register("fiber_cable", () -> new CableItem(ModBlocks.FIBER_CABLE.get(),
+    public static final DeferredItem<Item> FIBER_CABLE =
+            ITEMS.register("fiber_cable", () -> new CableItem(
                     new Item.Properties(), CableSpanEntity.Kind.FIBER));
     public static final DeferredItem<BlockItem> FIBER_POLE =
             ITEMS.registerSimpleBlockItem("fiber_pole", ModBlocks.FIBER_POLE);

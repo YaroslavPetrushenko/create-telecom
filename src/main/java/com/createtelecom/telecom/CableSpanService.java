@@ -1,5 +1,10 @@
 package com.createtelecom.telecom;
 
+import com.createtelecom.block.FiberPoleBlock;
+import com.createtelecom.block.NetworkSwitchBlock;
+import com.createtelecom.block.ProviderServerBlock;
+import com.createtelecom.block.RouterBlock;
+import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.entity.CableSpanEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -9,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -39,6 +45,12 @@ public final class CableSpanService {
         }
         BlockPos clickedPos = context.getClickedPos();
         Vec3 clickedPoint = context.getClickLocation();
+        if (!isValidEndpoint(level, clickedPos)) {
+            player.displayClientMessage(Component.literal(
+                    "Cables can only attach to telecom network blocks: server, transceiver, router, network switch or fibre pole.")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
         long now = System.currentTimeMillis();
         Pending pending = PENDING.get(player.getUUID());
 
@@ -107,5 +119,18 @@ public final class CableSpanService {
         player.displayClientMessage(Component.literal(String.format(java.util.Locale.ROOT,
                         "Cable stretched: %.1f blocks, sag %.2f blocks.", distance, sag))
                 .withStyle(ChatFormatting.GREEN), true);
+    }
+
+    /** Cables are only allowed between blocks that belong to the telecom network. */
+    public static boolean isValidEndpoint(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof ProviderServerBlock
+                || state.getBlock() instanceof SignalTransceiverBlock
+                || state.getBlock() instanceof RouterBlock
+                || state.getBlock() instanceof NetworkSwitchBlock
+                || state.getBlock() instanceof FiberPoleBlock;
     }
 }

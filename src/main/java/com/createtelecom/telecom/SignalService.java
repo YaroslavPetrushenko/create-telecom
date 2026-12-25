@@ -2,7 +2,6 @@ package com.createtelecom.telecom;
 
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
 import com.createtelecom.network.NetworkSnapshot;
-import com.createtelecom.network.FiberNetwork;
 import com.createtelecom.network.BackhaulNetwork;
 import com.createtelecom.network.ProviderNetwork;
 import com.createtelecom.provider.ProviderData;
