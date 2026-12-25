@@ -42,13 +42,17 @@ Current design reference for code and art. Stack: Minecraft 1.21.1, NeoForge
    It accepts antenna, amplifier and 2G–6G modules by right-click, opens its status
    screen, and is the only block type registered as a tower. There is no tower mast.
 4. **Data Cable** — connects on six faces to cables, switches, servers and the main
-   transceiver. Topology is stored in `SavedData`, not block entities.
+   transceiver. Right-click two blocks up to 32 apart to stretch one sagging
+   `CableSpanEntity`; Shift+right-click places a block-grid piece. Topology is
+   stored in `SavedData`, not block entities.
 5. **Network Switch** — deliberate junction for data wiring.
 6. **Fibre Cable** — connects to adjacent fibre, poles, transceivers and
-   routers.
+   routers, and also stretches point-to-point as a sagging green span between two
+   clicked blocks.
 7. **Fibre Pole** — vertical support and turn for aerial fibre lines.
 8. **Router** — owned by a player, linked to a provider by a manager using fibre,
-   with configurable SSID, password, radius and co-owners.
+   with configurable SSID, password, radius and co-owners. Auto-links when its
+   owner manages a provider whose fibre reaches it.
 9. **Home Computer** — has no cable port; downloads only over Wi-Fi and drives
     provider traffic load.
 

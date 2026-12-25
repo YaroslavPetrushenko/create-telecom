@@ -1,7 +1,7 @@
 # Create: Telecom — implementation status
 
 The development server starts with Create 6.0.10 and NeoForge 21.1.268, and the
-project builds with 5 green JUnit tests. The core loop is playable; see the
+project builds with 8 green JUnit tests. The core loop is playable; see the
 remaining work in [TODO.md](TODO.md).
 
 ## Implemented
@@ -23,6 +23,16 @@ remaining work in [TODO.md](TODO.md).
 - **Cables and topology:** six-face data cables and fibre cables, switches and
   poles. BFS checks reachability from the main transceiver;
   `BackhaulNetwork` adds fibre/wireless backhaul between towers.
+- **Stretched cables:** right-click two blocks with a Data/Fibre Cable to create
+  one `CableSpanEntity` with a sagging 3D tube renderer (up to 32 blocks). Left
+  click or empty-hand right-click cuts it and drops one cable. Block-grid cables
+  remain on Shift+right-click. BFS traverses span endpoints as edges.
+- **Automatic network setup:** when no main tower is assigned, `ProviderNetwork`
+  discovers a transceiver whose data-cable network reaches a server touching a
+  terminal of that provider. Placed transceivers/router self-register even when
+  inserted by commands or loaded from old saves. An unlinked router owned by a
+  provider manager auto-links when fibre from an assigned provider reaches it.
+  Live check: mobile 2G 42% signal and Wi-Fi scan/connect work.
 - **Data cable geometry and art:** `data_cable` uses a multipart blockstate — a
   thread-thin 2×2×2 core plus six separate 2×2 arms matching the collision shape.
   The author's

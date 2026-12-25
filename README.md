@@ -62,7 +62,8 @@ one shared casing texture.*
 
 - **Signal Transceiver** sets tower level, network generation and coverage.
 - Range depends on RPM, height above surrounding terrain, antenna, amplifier and generation.
-- The main tower is assigned in the terminal; other towers join by fibre or wireless backhaul.
+- The main tower is discovered automatically from the wired transceiver that
+  reaches a provider server; other towers join by fibre or wireless backhaul.
 - A tower directly sits on a Create shaft or any player-built support — there is no separate mast block.
 - If rotation stops, the tower stops serving its coverage area.
 
@@ -70,8 +71,12 @@ one shared casing texture.*
 
 - **Data cables** and **network switches** connect servers to the main transceiver.
 - **Fibre cable** and **fibre poles** connect towers and homes directly.
-- Cables are thread-thin (2×2 px) and fragile: a single bare-hand hit breaks them.
-- Cables automatically connect on all six faces.
+- **Stretch cables:** right-click a block with a Data Cable or Fibre Cable, walk up
+  to 32 blocks, then right-click another block. A thin cable is stretched between
+  the two points and sags naturally. Left-click it (or right-click it with an empty
+  hand) to cut it; it drops one cable item.
+- Holding Shift places a regular block-cable piece instead; block cables connect on
+  all six faces and are 2×2 px thin, breaking in one bare-hand hit.
 - Network reachability uses the actual block topology.
 - Chunks containing active provider infrastructure stay loaded.
 
@@ -115,14 +120,17 @@ one shared casing texture.*
    rotation into its bottom shaft and a server touching its side.
 2. **Build a server.** One block gives base capacity; a full square footprint of
    3×3 with layers above grows the same multiblock up to 32 blocks tall.
-3. **Connect the server to the main transceiver** with data cables and switches,
-   then assign the main tower in the terminal.
+3. **Connect the server to the main transceiver** with Data Cables and switches.
+   No command is needed: the terminal automatically adopts a wired transceiver
+   that reaches one of its provider servers as the main tower.
 4. **Place a signal transceiver directly on a Create shaft.** It creates coverage;
    antenna, amplifier and generation modules improve it.
 5. **Create tariffs** in the terminal with «Create tariff…»; pick an item price,
    name, duration and amount.
-6. **Sell SIM cards and connect homes.** Players use phones to talk, while fibre
-   brings internet to routers and home computers.
+6. **Sell SIM cards and connect homes.** Players buy mobile tariffs with a phone
+   in hand; fibre brings internet to routers and home computers. An owner-managed
+   router on the provider's fibre auto-links when scanned, or staff can use the
+   router's screen.
 
 > [!TIP]
 > Developer and verification commands are collected in

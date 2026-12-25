@@ -90,8 +90,7 @@ public final class DeviceUiService {
             }
             lines.add(managers.toString().trim());
         }
-        ProviderData provider = router.getProviderId() == null
-                ? null : ProviderSavedData.get(level).getProvider(router.getProviderId());
+        ProviderData provider = HomeInternetService.resolveRouterProvider(level, pos, router);
         lines.add("Provider: " + (provider == null ? "not selected" : provider.getName()));
         boolean connectedByCable = provider != null
                 && BackhaulNetwork.discover(level, provider).routerPositions().contains(pos);

@@ -11,6 +11,7 @@ import com.createtelecom.registry.ModBlockEntities;
 import com.createtelecom.registry.ModBlocks;
 import com.createtelecom.registry.ModCreativeTabs;
 import com.createtelecom.registry.ModDataComponents;
+import com.createtelecom.registry.ModEntities;
 import com.createtelecom.registry.ModItems;
 import com.createtelecom.telecom.MessageService;
 import com.createtelecom.telecom.ChatLock;
@@ -42,6 +43,7 @@ public class CreateTelecom {
         ModDataComponents.register(modBus);
         ModItems.register(modBus);
         ModBlockEntities.register(modBus);
+        ModEntities.register(modBus);
         ModCreativeTabs.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, TelecomConfig.SPEC);
         modBus.addListener(CreateTelecom::commonSetup);

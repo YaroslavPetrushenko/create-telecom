@@ -3,16 +3,22 @@
 > Working memory for the project. Updated 24.12.2026 after the kinetic and
 > rendering pass. Order = priority.
 
-## User requests — queued, wait for explicit go-ahead
+## Completed user requests — 25.12.2026
 
-- [ ] **Cables as stretched spans:** right-click a block, walk away `X` blocks,
+- [x] **Cables as stretched spans:** right-click a block, walk away `X` blocks,
   right-click again — draw one continuous cable between the two points with
   natural sag (like a zip-line / hanging wire), not only adjacent block pieces.
-  Depends on `X`, must sag, and should be easy to break.
-- [ ] **Internet / phone radio is currently not working:** the phone shows no
+  Max 32 blocks; `CableSpanEntity` + tube renderer; left-click / empty-hand
+  right-click cuts; block placement remains on Shift+right-click.
+- [x] **Internet / phone radio is currently not working:** the phone shows no
   mobile signal and cannot find any nearby Wi-Fi networks. Verify the provider
   network, SIM/tariff signal path, transceiver coverage and router/Wi-Fi scan
   end-to-end, then fix.
+  Fixed: automatic main-tower discovery from the wired terminal/server/transceiver
+  topology, self-registration of placed transceivers/routers, auto-link of a
+  router owned by a provider manager when fibre reaches it. Live-verified:
+  terminal + 3×3×3 server + wired transceiver + router → network online, phone
+  shows mobile 2G 42%, Wi-Fi scan lists "Telecom Wi-Fi 67% [open]" and connects.
 
 ## User requests — do not lose
 

@@ -5,6 +5,7 @@ import com.createtelecom.block.FiberPoleBlock;
 import com.createtelecom.block.RouterBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
+import com.createtelecom.entity.CableSpanEntity;
 import com.createtelecom.provider.ProviderData;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.telecom.SignalService;
@@ -77,6 +78,25 @@ public final class BackhaulNetwork {
                             }
                         } else if (state.getBlock() instanceof RouterBlock) {
                             routers.add(next);
+                        }
+                    }
+                    for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current,
+                            CableSpanEntity.Kind.FIBER)) {
+                        BlockPos other = span.otherBlock(current, CableSpanEntity.Kind.FIBER);
+                        if (other == null || !level.isLoaded(other) || visitedPassive.contains(other)) {
+                            continue;
+                        }
+                        BlockState state = level.getBlockState(other);
+                        if (state.getBlock() instanceof FiberCableBlock
+                                || state.getBlock() instanceof FiberPoleBlock) {
+                            visitedPassive.add(other);
+                            queue.add(other);
+                        } else if (state.getBlock() instanceof SignalTransceiverBlock) {
+                            if (towers.add(other)) {
+                                pendingTowers.add(other);
+                            }
+                        } else if (state.getBlock() instanceof RouterBlock) {
+                            routers.add(other);
                         }
                     }
                 }

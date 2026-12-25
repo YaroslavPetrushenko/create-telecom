@@ -1,15 +1,18 @@
 package com.createtelecom.blockentity;
 
 import com.createtelecom.registry.ModBlockEntities;
+import com.createtelecom.provider.ProviderSavedData;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.server.level.ServerLevel;
 
 import java.util.List;
 import java.util.LinkedHashSet;
@@ -124,6 +127,16 @@ public class RouterBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level instanceof ServerLevel serverLevel) {
+            // Self-heal the registration for towns loaded from older saves.
+            ProviderSavedData.get(serverLevel).registerRouter(
+                    GlobalPos.of(serverLevel.dimension(), worldPosition));
+        }
     }
 
     @Override

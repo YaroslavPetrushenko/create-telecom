@@ -95,7 +95,7 @@ public final class HomeInternetService {
      */
     private static boolean isRouterUsable(ServerLevel level, GlobalPos ref,
                                           RouterBlockEntity router, long now) {
-        if (router.getProviderId() == null) {
+        if (resolveRouterProvider(level, ref.pos(), router) == null) {
             return false;
         }
         ProviderData provider = ProviderSavedData.get(level).getProvider(router.getProviderId());
@@ -108,6 +108,39 @@ public final class HomeInternetService {
             return false;
         }
         return BackhaulNetwork.discover(level, provider).routerPositions().contains(ref.pos());
+    }
+
+    /**
+     * Returns the linked provider and, for a router that is still unlinked,
+     * tries to link it automatically when its owner can manage a provider
+     * whose fibre reaches this router. Staff can still use the explicit
+     * buttons in the router screen for any other linking case.
+     */
+    public static ProviderData resolveRouterProvider(ServerLevel level, BlockPos pos,
+                                                     RouterBlockEntity router) {
+        ProviderSavedData data = ProviderSavedData.get(level);
+        if (router.getProviderId() != null) {
+            return data.getProvider(router.getProviderId());
+        }
+        if (router.getOwner() == null) {
+            return null;
+        }
+        for (ProviderData provider : data.getProviders()) {
+            if (!provider.canManage(router.getOwner())) {
+                continue;
+            }
+            // Also runs main-tower discovery for an existing wired setup.
+            ProviderNetwork.inspect(level, provider);
+            if (provider.getMainTransceiver() == null) {
+                continue;
+            }
+            if (BackhaulNetwork.discover(level, provider).routerPositions().contains(pos)) {
+                router.setProviderId(provider.getId());
+                data.setDirty();
+                return provider;
+            }
+        }
+        return null;
     }
 
     /**
@@ -131,6 +164,7 @@ public final class HomeInternetService {
             if (router.getOwner() == null || !router.getOwner().equals(owner)) {
                 continue;
             }
+            resolveRouterProvider(level, pos, router);
             double radius = router.getWifiRadius();
             double dx = pos.getX() + 0.5D - x;
             double dy = pos.getY() + 0.5D - y;
@@ -158,6 +192,7 @@ public final class HomeInternetService {
         if (!(level.getBlockEntity(ref.pos()) instanceof RouterBlockEntity router)) {
             return WifiInfo.NONE;
         }
+        resolveRouterProvider(level, ref.pos(), router);
         double radius = router.getWifiRadius();
         if (player.distanceToSqr(ref.pos().getX() + 0.5D, ref.pos().getY() + 0.5D,
                 ref.pos().getZ() + 0.5D) > radius * radius) {
@@ -191,14 +226,11 @@ public final class HomeInternetService {
             if (!(level.getBlockEntity(pos) instanceof RouterBlockEntity router)) {
                 continue;
             }
-            UUID providerId = router.getProviderId();
-            if (providerId == null) {
-                continue;
-            }
-            ProviderData provider = data.getProvider(providerId);
+            ProviderData provider = resolveRouterProvider(level, pos, router);
             if (provider == null) {
                 continue;
             }
+            UUID providerId = provider.getId();
             NetworkSnapshot snapshot = snapshots.computeIfAbsent(providerId,
                     ignored -> ProviderNetwork.inspect(level, provider));
             if (!snapshot.isOnline()) {

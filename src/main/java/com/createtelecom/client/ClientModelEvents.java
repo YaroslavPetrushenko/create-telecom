@@ -2,6 +2,7 @@ package com.createtelecom.client;
 
 import com.createtelecom.registry.ModBlocks;
 import com.createtelecom.registry.ModBlockEntities;
+import com.createtelecom.registry.ModEntities;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.neoforged.bus.api.IEventBus;
@@ -30,5 +31,6 @@ public final class ClientModelEvents {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.PROVIDER_SERVER.get(),
                 ProviderServerRenderer::new);
+        event.registerEntityRenderer(ModEntities.CABLE_SPAN.get(), CableSpanRenderer::new);
     }
 }

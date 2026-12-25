@@ -4,7 +4,9 @@ import com.createtelecom.block.DataCableBlock;
 import com.createtelecom.block.NetworkSwitchBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.blockentity.ProviderServerBlockEntity;
+import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
 import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
+import com.createtelecom.entity.CableSpanEntity;
 import com.createtelecom.blockentity.HomeComputerBlockEntity;
 import com.createtelecom.provider.ProviderData;
 import com.createtelecom.provider.ProviderSavedData;
@@ -47,16 +49,30 @@ public final class ProviderNetwork {
 
     public static NetworkSnapshot inspect(ServerLevel anyLevel, ProviderData provider) {
         GlobalPos mainRef = provider.getMainTransceiver();
-        if (mainRef == null) {
-            return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
-        }
         MinecraftServer server = anyLevel.getServer();
-        ServerLevel level = server.getLevel(mainRef.dimension());
-        if (level == null || !level.isLoaded(mainRef.pos())) {
-            return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
+        ServerLevel level = mainRef == null ? null : server.getLevel(mainRef.dimension());
+        SignalTransceiverBlockEntity mainTower = null;
+        if (level != null && level.isLoaded(mainRef.pos())
+                && level.getBlockEntity(mainRef.pos()) instanceof SignalTransceiverBlockEntity tower) {
+            mainTower = tower;
         }
-        if (!(level.getBlockEntity(mainRef.pos()) instanceof SignalTransceiverBlockEntity mainTower)) {
-            return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
+        if (mainTower == null) {
+            // The terminal used to be the only way to assign a tower via a
+            // command. Discover the wired tower automatically instead, so a
+            // normally built terminal + server + transceiver starts working
+            // without any chat commands.
+            mainRef = discoverMainTower(anyLevel, provider);
+            if (mainRef == null) {
+                return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
+            }
+            level = anyLevel;
+            if (!(level.getBlockEntity(mainRef.pos()) instanceof SignalTransceiverBlockEntity tower)) {
+                return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
+            }
+            mainTower = tower;
+        }
+        if (!mainTower.isMainTower()) {
+            mainTower.setMainTower(true);
         }
 
         Set<BlockPos> reachableServers = findReachableServers(level, mainRef.pos());
@@ -159,6 +175,52 @@ public final class ProviderNetwork {
     }
 
     /**
+     * Finds a loaded transceiver whose data-cable network reaches a server
+     * touched by one of this provider's terminals. Used only when no main
+     * tower has been assigned yet.
+     */
+    private static GlobalPos discoverMainTower(ServerLevel level, ProviderData provider) {
+        ProviderSavedData savedData = ProviderSavedData.get(level);
+        for (GlobalPos ref : savedData.getTransceivers()) {
+            if (!ref.dimension().equals(level.dimension()) || !level.isLoaded(ref.pos())) {
+                continue;
+            }
+            if (!(level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity tower)) {
+                continue;
+            }
+            Set<BlockPos> servers = findReachableServers(level, ref.pos());
+            if (servers.isEmpty()) {
+                continue;
+            }
+            boolean attachedToProvider = false;
+            for (BlockPos serverPos : servers) {
+                if (!level.isLoaded(serverPos)) {
+                    continue;
+                }
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    if (level.getBlockEntity(serverPos.relative(direction))
+                            instanceof ProviderTerminalBlockEntity terminal
+                            && provider.getId().equals(terminal.getProviderId())) {
+                        attachedToProvider = true;
+                        break;
+                    }
+                }
+                if (attachedToProvider) {
+                    break;
+                }
+            }
+            if (!attachedToProvider) {
+                continue;
+            }
+            provider.setMainTransceiver(ref.pos(), level.dimension());
+            savedData.setDirty();
+            tower.setMainTower(true);
+            return ref;
+        }
+        return null;
+    }
+
+    /**
      * Capacity of one server. Hard rotation (RPM) and network generation scale
      * its rated capacity; the server's numeric level is unbounded.
      */
@@ -241,23 +303,35 @@ public final class ProviderNetwork {
         while (!queue.isEmpty()) {
             BlockPos current = queue.poll();
             for (Direction direction : Direction.values()) {
-                BlockPos next = current.relative(direction);
-                if (!visited.add(next) || !level.isLoaded(next)) {
-                    continue;
-                }
-                BlockState state = level.getBlockState(next);
-                if (state.getBlock() instanceof DataCableBlock
-                        || state.getBlock() instanceof NetworkSwitchBlock) {
-                    queue.add(next);
-                } else if (state.getBlock() instanceof SignalTransceiverBlock) {
-                    // Another transceiver terminates the wire; it is not a cable relay.
-                } else if (level.getBlockEntity(next) instanceof ProviderServerBlockEntity) {
-                    // A server is a multiblock: a cable can touch any of its blocks.
-                    servers.addAll(ServerMultiblock.groupPositions(level, next));
+                addDataNeighbour(level, current.relative(direction), visited, queue, servers);
+            }
+            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current,
+                    CableSpanEntity.Kind.DATA)) {
+                BlockPos other = span.otherBlock(current, CableSpanEntity.Kind.DATA);
+                if (other != null) {
+                    addDataNeighbour(level, other, visited, queue, servers);
                 }
             }
         }
         return servers;
+    }
+
+    private static void addDataNeighbour(ServerLevel level, BlockPos next, Set<BlockPos> visited,
+                                         ArrayDeque<BlockPos> queue, Set<BlockPos> servers) {
+        if (visited.contains(next) || !level.isLoaded(next)) {
+            return;
+        }
+        visited.add(next);
+        BlockState state = level.getBlockState(next);
+        if (state.getBlock() instanceof DataCableBlock
+                || state.getBlock() instanceof NetworkSwitchBlock) {
+            queue.add(next);
+        } else if (state.getBlock() instanceof SignalTransceiverBlock) {
+            // Another transceiver terminates the wire; it is not a cable relay.
+        } else if (level.getBlockEntity(next) instanceof ProviderServerBlockEntity) {
+            // A server is a multiblock: a cable can touch any of its blocks.
+            servers.addAll(ServerMultiblock.groupPositions(level, next));
+        }
     }
 
     public static boolean isMainTransceiver(ServerLevel level, ProviderData provider, BlockPos pos) {

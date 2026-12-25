@@ -1,13 +1,16 @@
 package com.createtelecom.blockentity;
 
+import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -83,6 +86,17 @@ public class SignalTransceiverBlockEntity extends KineticBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            ProviderSavedData data = ProviderSavedData.get(serverLevel);
+            if (data.getTransceivers().add(GlobalPos.of(serverLevel.dimension(), worldPosition))) {
+                data.setDirty();
+            }
+        }
     }
 
     @Override

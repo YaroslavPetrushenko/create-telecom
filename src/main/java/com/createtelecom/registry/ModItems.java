@@ -1,7 +1,9 @@
 package com.createtelecom.registry;
 
 import com.createtelecom.CreateTelecom;
+import com.createtelecom.entity.CableSpanEntity;
 import com.createtelecom.item.DescribedBlockItem;
+import com.createtelecom.item.CableItem;
 import com.createtelecom.item.PhoneItem;
 import com.createtelecom.telecom.PhoneData;
 import net.minecraft.world.item.BlockItem;
@@ -32,11 +34,13 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> SIGNAL_TRANSCEIVER =
             ITEMS.registerSimpleBlockItem("signal_transceiver", ModBlocks.SIGNAL_TRANSCEIVER);
     public static final DeferredItem<BlockItem> DATA_CABLE =
-            ITEMS.registerSimpleBlockItem("data_cable", ModBlocks.DATA_CABLE);
+            ITEMS.register("data_cable", () -> new CableItem(ModBlocks.DATA_CABLE.get(),
+                    new Item.Properties(), CableSpanEntity.Kind.DATA));
     public static final DeferredItem<BlockItem> NETWORK_SWITCH =
             ITEMS.registerSimpleBlockItem("network_switch", ModBlocks.NETWORK_SWITCH);
     public static final DeferredItem<BlockItem> FIBER_CABLE =
-            ITEMS.registerSimpleBlockItem("fiber_cable", ModBlocks.FIBER_CABLE);
+            ITEMS.register("fiber_cable", () -> new CableItem(ModBlocks.FIBER_CABLE.get(),
+                    new Item.Properties(), CableSpanEntity.Kind.FIBER));
     public static final DeferredItem<BlockItem> FIBER_POLE =
             ITEMS.registerSimpleBlockItem("fiber_pole", ModBlocks.FIBER_POLE);
     public static final DeferredItem<BlockItem> ROUTER =
