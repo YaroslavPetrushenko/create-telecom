@@ -6,7 +6,7 @@
     <img src="https://img.shields.io/badge/NeoForge-21.1.268-e08a32?style=for-the-badge" alt="NeoForge 21.1.268">
     <img src="https://img.shields.io/badge/Create-6.0.10-e6b35c?style=for-the-badge" alt="Create 6.0.10">
     <img src="https://img.shields.io/badge/Java-21-4f86c6?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21">
-    <img src="https://img.shields.io/badge/License-MIT-3caea3?style=for-the-badge" alt="MIT License">
+    <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=for-the-badge" alt="All Rights Reserved">
   </p>
 </div>
 
@@ -254,7 +254,7 @@ state indicators, more automated tests, and overall polish. Details are in
 
 ## 📄 License
 
-Licensed under the [MIT License](LICENSE). Create remains the work of its authors;
+Source-available, all rights reserved; see [LICENSE](LICENSE). The code is public for viewing only; reuse requires prior written permission. Releases published before this license change remain under MIT for those releases. Create remains the work of its authors;
 the vendored Create jar in `libs/` is only used for local builds.
 
 <div align="center">
