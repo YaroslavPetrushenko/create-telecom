@@ -1,0 +1,59 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "sim_card",
+		"particle": "sim_card"
+	},
+	"elements": [
+		{
+			"from": [8, 0, 5],
+			"to": [9, 8, 11],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 5]},
+			"faces": {
+				"north": {"uv": [0, 8, 1, 16], "texture": "#0"},
+				"east": {"uv": [0, 0, 6, 8], "texture": "#0"},
+				"south": {"uv": [1, 8, 2, 16], "texture": "#0"},
+				"west": {"uv": [6, 0, 12, 8], "texture": "#0"},
+				"up": {"uv": [2, 8, 3, 14], "texture": "#0"},
+				"down": {"uv": [3, 8, 4, 14], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [180, 90, 0],
+			"scale": [0.75, 0.75, 0.75]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [180, 90, 0],
+			"scale": [0.75, 0.75, 0.75]
+		},
+		"firstperson_righthand": {
+			"rotation": [180, 0, 0],
+			"translation": [0, -2, 0]
+		},
+		"firstperson_lefthand": {
+			"rotation": [180, 0, 0],
+			"translation": [0, -2, 0]
+		},
+		"ground": {
+			"rotation": [0, 90, 0],
+			"translation": [0, 4.75, 1]
+		},
+		"gui": {
+			"rotation": [0, 90, 0],
+			"translation": [0, 6, 0],
+			"scale": [1.5, 1.5, 1.5]
+		},
+		"fixed": {
+			"rotation": [0, 90, 0],
+			"translation": [0, 6, 0],
+			"scale": [1.5, 1.5, 1.5]
+		},
+		"on_shelf": {
+			"rotation": [0, 90, 0],
+			"scale": [1.5, 1.5, 1.5]
+		}
+	}
+}

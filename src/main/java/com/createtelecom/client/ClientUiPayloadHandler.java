@@ -22,7 +22,12 @@ public final class ClientUiPayloadHandler {
     }
 
     public static void openPhone(PhoneScreenPayload payload) {
-        Minecraft.getInstance().setScreen(new PhoneScreen(payload));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof PhoneScreen phoneScreen) {
+            phoneScreen.updateData(payload);
+        } else {
+            minecraft.setScreen(new PhoneScreen(payload));
+        }
     }
 
     public static void openTerminal(TerminalScreenPayload payload) {
@@ -34,7 +39,12 @@ public final class ClientUiPayloadHandler {
     }
 
     public static void openWifi(WifiScanPayload payload) {
-        Minecraft.getInstance().setScreen(new WifiScreen(payload));
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen instanceof WifiScreen wifiScreen) {
+            wifiScreen.updateData(payload);
+        } else {
+            minecraft.setScreen(new WifiScreen(payload));
+        }
     }
 
     public static void openProviderStaff(ProviderStaffPayload payload) {

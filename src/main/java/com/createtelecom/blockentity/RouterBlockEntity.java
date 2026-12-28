@@ -28,6 +28,8 @@ public class RouterBlockEntity extends SmartBlockEntity {
     private final Set<UUID> managers = new LinkedHashSet<>();
     private String networkName = "";
     private String password = "";
+    /** Per-router Wi-Fi radius in blocks; 0 keeps the server config default. */
+    private int wifiRadius;
 
     public RouterBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.ROUTER.get(), pos, state);
@@ -122,7 +124,15 @@ public class RouterBlockEntity extends SmartBlockEntity {
     }
 
     public int getWifiRadius() {
+        if (wifiRadius > 0) {
+            return Math.min(256, wifiRadius);
+        }
         return Math.max(1, (int) Math.round(com.createtelecom.telecom.TelecomBalance.WIFI_RADIUS));
+    }
+
+    public void setWifiRadius(int radius) {
+        this.wifiRadius = Math.max(0, Math.min(256, radius));
+        notifyUpdate();
     }
 
     @Override
@@ -152,6 +162,7 @@ public class RouterBlockEntity extends SmartBlockEntity {
         tag.putLong("ExpiresAt", expiresAt);
         tag.putString("NetworkName", networkName);
         tag.putString("Password", password);
+        tag.putInt("WifiRadius", wifiRadius);
         ListTag managerList = new ListTag();
         for (UUID manager : managers) {
             CompoundTag entry = new CompoundTag();
@@ -170,6 +181,7 @@ public class RouterBlockEntity extends SmartBlockEntity {
         expiresAt = tag.getLong("ExpiresAt");
         networkName = tag.getString("NetworkName");
         password = tag.getString("Password");
+        wifiRadius = tag.getInt("WifiRadius");
         managers.clear();
         ListTag managerList = tag.getList("Managers", Tag.TAG_COMPOUND);
         for (int i = 0; i < managerList.size(); i++) {

@@ -6,6 +6,8 @@ import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
 import com.createtelecom.network.TelecomPayloads.DeviceActionPayload;
 import com.createtelecom.network.TelecomPayloads.DeviceButtonLine;
 import com.createtelecom.network.TelecomPayloads.DeviceScreenPayload;
+import com.createtelecom.network.TelecomPayloads.RouterForm;
+import com.createtelecom.network.TelecomPayloads.RouterSettingsSavePayload;
 import com.createtelecom.network.TelecomPayloads.UiNoticePayload;
 import com.createtelecom.network.BackhaulNetwork;
 import com.createtelecom.provider.ProviderData;
@@ -99,8 +101,8 @@ public final class DeviceUiService {
         }
         lines.add("Wi-Fi range: " + router.getWifiRadius() + " bl.");
         lines.add(manager
-                ? "Settings: /createtelecom router name|password|addmanager|removemanager"
-                : "Management is available to the owner and co-owners.");
+                ? "Wi-Fi settings: edit the name, password and radius below."
+                : "Wi-Fi settings are available to the owner and co-owners.");
         lines.add("Connecting a phone: phone → Wi-Fi network → password.");
         lines.add("An employee connects the router via cable from the provider's terminal.");
         List<DeviceButtonLine> buttons = new ArrayList<>();
@@ -121,7 +123,11 @@ public final class DeviceUiService {
             }
         }
         buttons.add(new DeviceButtonLine("refresh", "Update", true));
-        return new DeviceScreenPayload(pos, "Home router", List.copyOf(lines), buttons);
+        RouterForm form = manager
+                ? new RouterForm(router.getNetworkName(), router.getPassword(), router.getWifiRadius())
+                : null;
+        return new DeviceScreenPayload(pos, "Home router", List.copyOf(lines),
+                List.copyOf(buttons), form);
     }
 
     private static DeviceScreenPayload buildComputer(ServerLevel level, BlockPos pos,
@@ -240,5 +246,40 @@ public final class DeviceUiService {
 
     private static void sendNotice(ServerPlayer player, String message, boolean error) {
         PacketDistributor.sendToPlayer(player, new UiNoticePayload(message, error));
+    }
+
+    /** Saves the Wi-Fi form from the router screen (owner and co-owners only). */
+    public static void handleRouterSettings(ServerPlayer player, RouterSettingsSavePayload payload) {
+        ServerLevel level = player.serverLevel();
+        BlockPos pos = payload.pos();
+        if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 144.0D) {
+            sendNotice(player, "The router is too far away.", true);
+            return;
+        }
+        if (!(level.getBlockEntity(pos) instanceof RouterBlockEntity router)) {
+            sendNotice(player, "Router not found.", true);
+            return;
+        }
+        String notice;
+        boolean error = false;
+        if (!router.canManage(player.getUUID())) {
+            notice = "Only the owner and co-owners can change the Wi-Fi settings.";
+            error = true;
+        } else if (payload.ssid().trim().isEmpty()) {
+            notice = "The Wi-Fi network name cannot be empty.";
+            error = true;
+        } else {
+            router.setNetworkName(payload.ssid().trim());
+            router.setPassword(payload.password().trim());
+            router.setWifiRadius(Math.max(1, Math.min(256, payload.radius())));
+            notice = "Wi-Fi saved: \"" + router.getNetworkName() + "\", radius "
+                    + router.getWifiRadius() + " blocks, "
+                    + (router.getPassword().isEmpty() ? "open network." : "password protected.");
+        }
+        DeviceScreenPayload refreshed = build(player, pos);
+        if (refreshed != null) {
+            PacketDistributor.sendToPlayer(player, refreshed);
+        }
+        sendNotice(player, notice, error);
     }
 }

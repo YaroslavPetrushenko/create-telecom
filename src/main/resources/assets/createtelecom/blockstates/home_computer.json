@@ -1,1 +1,8 @@
-{"variants":{"":{"model":"createtelecom:block/home_computer"}}}
+{
+  "variants": {
+    "facing=south": {"model": "createtelecom:block/home_computer"},
+    "facing=west": {"model": "createtelecom:block/home_computer", "y": 90},
+    "facing=north": {"model": "createtelecom:block/home_computer", "y": 180},
+    "facing=east": {"model": "createtelecom:block/home_computer", "y": 270}
+  }
+}

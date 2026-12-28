@@ -71,6 +71,102 @@ screens. No connected-texture sheets are used.
 - `fiber_cable/textures/fiber_cable.png` — seamless green block tile derived from
   the same palette; mapped around the stretched-cable tube renderer.
 
+## Phone
+
+- [`phone/phone.json`](phone/phone.json) — author's Blockbench export (originally
+  `phone.json` in the workspace root).
+- [`phone/textures/phone.png`](phone/textures/phone.png) — 32×32 atlas painted by
+  the author (originally `texture.png`): 6×10 front and back at the top-left, a
+  2×10 side strip and 6×2 top/bottom strips below.
+- Runtime item model: `models/item/phone.json` — the 6×10×2 box with the author's
+  display transforms. The exported UVs are already in Minecraft's 0–16 space,
+  so the model uses them unchanged. The runtime texture
+  `textures/item/phone.png` is now a restored Create-style 32×32 atlas drawn by
+  [`phone/generate_runtime_texture.py`](phone/generate_runtime_texture.py):
+  brass frame with deep-brown corners, dark-slate screen with teal status and
+  app pixels (Settings/Wi-Fi grid, Calls/Chat dock in LED green and blue), wood
+  plank casing on the back with a brass camera and teal lens glint. Only the
+  author's palette is used. The author's original atlas above stays archived
+  for history.
+  The home screen sits on the model's south face (`u=3..6`), which is the side
+  shown while holding the phone; the camera back is on the north face.
+
+## SIM card
+
+- [`sim_card/sim_card.json`](sim_card/sim_card.json) — author's Blockbench export
+  (originally `sim_card.json` in the workspace root).
+- [`sim_card/textures/sim_card.png`](sim_card/textures/sim_card.png) — 16×16
+  atlas painted by the author: two 6×8 card faces and the edge strips below.
+- `sim_card/generate_runtime_texture.py` — draws the current runtime atlas
+  `textures/item/sim_card.png` (32×32, for the same UV layout): Create-style
+  brass frame with dark corners, dark-slate chip face with a six-pad brass
+  contact chip and teal LEDs, dark back with a teal signal-bars glyph, brass
+  edge strips. Only the author's palette is used. The author's original 16×16
+  atlas above is kept for history.
+- Runtime item model: `models/item/sim_card.json` — the author's 1×8×6 box and
+  display transforms, now using the 32×32 generated texture.
+
+## Phone interface art (in-game smartphone)
+
+The right-click phone screen is a portrait smartphone shell drawn in-game.
+Textures live in `src/main/resources/assets/createtelecom/textures/gui/` and are
+produced by [`phone_ui/generate_ui_art.py`](phone_ui/generate_ui_art.py):
+
+- `phone_frame.png` — 480×1008 (240×504 art ×2): brass frame with deep-brown
+  outer rim, wooden plank casing studded with brass rivets, dark inner trim and
+  a transparent screen hole.
+- `phone_wallpaper.png` — 448×956 (112×239 art ×4): dithered dark-slate sky,
+  brass pixel moon, dark teal pixel mountains with teal ridge highlights and a
+  slate-striped ground.
+- `phone_ui_calls.png`, `phone_ui_chat.png`, `phone_ui_settings.png`,
+  `phone_ui_wifi.png` — 96×96 (16×16 pixel art ×6): brass-framed dark-slate app
+  tiles with chunky teal/gold/gray glyphs.
+- `phone_ui_back.png`, `phone_ui_send.png`, `phone_ui_wifi_status.png` — chunky
+  brass arrows and a teal Wi-Fi glyph for the app header / send button /
+  status bar.
+
+`PhoneScreen` switches between the launcher (clock, wallpaper, Settings and
+Wi-Fi grid, Calls/Chat dock), the Calls app, the Chat app and the Settings app;
+`WifiScreen` uses the same shell for scanning and connecting to networks.
+The item itself keeps the author's Blockbench model with the Create-style 32×32
+atlas described above. All GUI artwork uses only the author's brass/slate/teal
+palette.
+
+## Upgrade and module icons
+
+[`item_icons/generate_item_icons.py`](item_icons/generate_item_icons.py) paints the
+13 item icons into `textures/item/` and builds the preview sheet
+`docs/screenshots/item_icons_v1.png`:
+
+- `antenna_upgrade.png` — brass mast with teal radio waves.
+- `amplifier_upgrade.png` — brass-rimmed dark badge with a brass lightning bolt.
+- `server_upgrade.png` — dark slate rack with green/teal LEDs and a brass arrow.
+- `network_module_2g.png` … `network_module_6g.png` — brass-framed cartridges
+  with an antenna stub, gold edge connector and **2G–6G** display on black;
+  generation colours go silver → LED green → teal → amber → bright brass.
+- `phone_module_2g.png` … `phone_module_6g.png` — brass-framed SIM-shaped chips
+  with a brass contact pad and the same generation colours.
+
+All 13 use the `minecraft:item/generated` model with
+`layer0 = createtelecom:item/<name>`; no `paper` placeholders remain.
+
+## Fibre pole and Home Computer blocks
+
+[`blocks/generate_block_art.py`](blocks/generate_block_art.py) paints both
+32×32 block atlases and writes the runtime models directly:
+
+- `fiber_pole.png/.json` — 8-element utility pole: dark iron foot, wooden plank
+  shaft, one brass band, teal fibre spool collar, dark-slate relay box with bold
+  LED blocks, wooden cross arm and two brass/teal ceramic insulators.
+- `home_computer.png/.json` — 7-element retro terminal: wooden plank monitor
+  shell with brass corner rivets, brass-framed CRT with a bold teal Wi-Fi glyph,
+  brass keyboard with chunky keys, dark stand and brass antenna with a teal tip.
+
+Both follow the author's 32×32 router/switch atlas style and use only the
+author's palette. `FiberPoleBlock` and `HomeComputerBlock` have matching
+`VoxelShape`s; the computer has `FACING` so its screen faces the player.
+The preview sheet is `docs/screenshots/blocks_v1.png`.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied

@@ -20,9 +20,9 @@ There is no abstract "internet from nowhere": infrastructure, rotation, stress,
 coverage, capacity, failures and money form one living system.
 
 > [!WARNING]
-> **Early build: version 0.1.0.** The core loop works, but some blocks and item
-> placeholder models are still unfinished. See [TODO.md](TODO.md) for the
-> current priority list.
+> **Early build: version 0.1.0.** The core loop works; Ponder scenes, voice calls,
+> state indicators and final polish are still in progress. See [TODO.md](TODO.md)
+> for the current priority list.
 
 ## 🖼️ Server as one large block
 
@@ -52,8 +52,15 @@ one shared casing texture.*
 
 ### 📱 Phones and SIM cards
 
+![Smartphone interface art in Create style](docs/screenshots/phone_ui_home.png)
+
 - The phone is an item with its own screen: status, messages, SIM, generation module and Wi-Fi.
-- A SIM stores provider, number, tariff and expiry date.
+- Right-clicking opens a portrait smartphone shell: launcher with clock, wallpaper, the
+  **Calls** and **Chat** dock apps, plus **Settings** and **Wi-Fi** icons. Calls is a
+  placeholder for now (voice calls arrive in a later update); Chat, SIM, network and Wi-Fi
+  screens are fully functional.
+- A SIM stores provider, number, tariff and expiry date. The provider allocates the
+  six-digit number automatically when it issues the SIM (starting at `100000`).
 - Messages are delivered with signal- and load-dependent delay.
 - Vanilla chat and private messages are blocked; use the phone instead.
 - Modules upgrade the supported generation: **2G → 3G → 4G → 5G → 6G**.
@@ -79,6 +86,11 @@ one shared casing texture.*
 - **Extending through a pole:** the fibre pole is a relay, not a replacement.
   Stretch a span to the pole, then right-click the pole again to start another
   span; the first span stays in place. Chain poles to route cable over a distance.
+- **Cable in hand has priority:** while you hold a Data or Fibre Cable, right-clicking
+  any block never opens its GUI — it is treated as a cable anchor click, so routers,
+  transceivers and computers can be wired directly.
+- **Removing a span:** only Create's wrench can cut a stretched cable (left-click or
+  right-click the cable with the wrench). Empty hands and other items no longer remove it.
 - There are no block-grid cable blocks: all wiring is point-to-point spans.
 - Network reachability uses the actual block topology.
 - Chunks containing active provider infrastructure stay loaded.
@@ -106,8 +118,12 @@ one shared casing texture.*
 ### 🏠 Home internet and Wi-Fi
 
 - **Router** connects to a provider network over fibre and broadcasts Wi-Fi.
-- SSID, password, co-owners and Wi-Fi radius are configurable.
-- Phones connect to Wi-Fi with a password and can exchange messages even without a mobile tariff.
+- SSID, password and per-router Wi-Fi radius are configured right in the router screen
+  (owner and co-owners); co-owners can be managed by command.
+- The phone's Wi-Fi app scans nearby networks, shows SSID, signal, lock and connected
+  state, accepts the password for locked networks and remembers the chosen router.
+  Connected phones show the network name in Settings and can exchange messages even
+  without a mobile tariff; connection state updates live when you return to the phone.
 - **Home Computer** is a Wi-Fi client with `small`, `medium` and `heavy` downloads that add provider load.
 
 ### 🖥️ Screens
@@ -248,8 +264,8 @@ Create: Telecom is in active development. Provider management, tariffs, phones,
 SIM, towers, fibre, Wi-Fi, kinetic power, the 3×3×32 server multiblock with
 whole-face rendering, wrench and goggle integration are in place.
 
-Next: Ponder scenes, final art for the remaining two blocks and item icons,
-state indicators, more automated tests, and overall polish. Details are in
+Next: Ponder scenes, state indicators, more automated tests, sounds/particles and
+overall polish. Details are in
 [TODO.md](TODO.md).
 
 ## 📄 License

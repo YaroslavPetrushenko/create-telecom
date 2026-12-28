@@ -21,6 +21,17 @@
   terminal + 3×3×3 server + wired transceiver + router → network online, phone
   shows mobile 2G 42%, Wi-Fi scan lists "Telecom Wi-Fi 67% [open]" and connects.
 
+## Completed user requests — 28.12.2026
+
+- [x] **Phone like a real smartphone on right-click:** instead of a text form,
+  the phone opens a portrait phone shell with a launcher (clock, wallpaper, app
+  icons, dock) and separate **Calls**, **Chat**, **Settings** and **Wi-Fi**
+  screens. Chat compose uses self-drawn scaled text fields, sends messages and
+  shows delivered/waiting bubbles; Settings keeps SIM, generation and Wi-Fi
+  actions; the phone item keeps the author's Blockbench model/texture.
+  Voice calls are not implemented by the server yet (Calls app shows readiness
+  and an empty call history).
+
 ## User requests — do not lose
 
 - [x] Use the author's own Blockbench textures for terminal and server.
@@ -85,14 +96,33 @@
   one-hit cut, and anchors limited to telecom network blocks.
 - [x] Removed old block-grid cable blocks and Shift+right-click placement; optical
   splitter was removed earlier as redundant.
-- [ ] Final models/textures for the remaining two blocks: fibre pole, home
-  computer (computer deferred).
-- [ ] Item icons/models: phone, SIM, antenna, amplifier, server upgrade, 2G–6G modules.
+- [x] Custom models/textures for `fiber_pole` and `home_computer` — both use
+  32×32 atlases in the author's Create palette; fibre pole has a pole shape,
+  home computer has `FACING` and a matching shape. Generators in
+  `art-source/blocks`.
+- [x] Item icons/models: phone and SIM card — author's 3D Blockbench boxes and
+  painted atlases (32×32 phone, 16×16 SIM), integrated as item models with display
+  transforms and textures in `textures/item/`.
+- [x] Item icons/models: antenna, amplifier, server upgrade, 2G–6G network and
+  phone modules — 16×16 pixel art in the mod palette, generator in
+  `art-source/item_icons`. All item icons are now custom.
 - [ ] State indicators for terminal/server (working / overloaded / fault) and
   transmitter activity.
 - [x] English pass: all hard-coded UI/status strings in Java are translated;
   `ru_ru.json` remains as an optional localisation.
-- [ ] Tariff rename/price editing via GUI; router name/password/managers via GUI.
+- [ ] Tariff rename/price editing via GUI; router co-owners via GUI (name/password/radius are done).
+- [x] Router Wi-Fi settings in the router screen: SSID, password and per-router radius.
+- [x] SIM card redrawn as a simple 32×32 pixel-art atlas in the mod's palette;
+  number is allocated automatically by the provider when issuing a SIM.
+- [x] Phone item texture redrawn as a 32×32 pixel-art atlas in the author's
+  Create style: brass frame, dark screen with teal app pixels, wooden/brass
+  back with camera. SIM, icons and phone GUI art use the same palette.
+- [x] Cables: holding a cable suppresses block GUIs and takes priority for anchoring;
+  only Create's wrench removes a stretched span.
+- [x] Phone Wi-Fi flow: SSID-aware status, password validation, live scan updates and
+  router-side configuration. Voice calls remain for later.
+- [x] All new block/item/GUI art aligned with the author's original block style
+  (brass frames, dark slate, teal display pixels, chunky pixel art).
 - [ ] Pick main tower via GUI.
 
 ## P2 — gameplay and quality

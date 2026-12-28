@@ -87,6 +87,7 @@ public final class TelecomUiService {
             ProviderData wifiProvider = ProviderSavedData.get(level).getProvider(wifi.providerId());
             wifiProviderName = wifiProvider == null ? "?" : wifiProvider.getName();
         }
+        String wifiSsid = wifi.connected() ? wifi.ssid() : "";
 
         List<MessageLine> messages = new ArrayList<>();
         if (hasSim) {
@@ -108,7 +109,7 @@ public final class TelecomUiService {
 
         return new PhoneScreenPayload(hasSim, number, providerName, tariffName,
                 tariffActive, remainingTicks, phoneData.maxGeneration(),
-                wifi.connected(), wifiProviderName, signal.connected(),
+                wifi.connected(), wifiProviderName, wifiSsid, signal.connected(),
                 signal.effectiveGeneration(), signal.strength(), List.copyOf(messages));
     }
 

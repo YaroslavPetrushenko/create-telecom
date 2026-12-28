@@ -1,6 +1,6 @@
 package com.createtelecom.entity;
 
-import com.createtelecom.item.CableItem;
+import com.simibubi.create.AllItems;
 import com.createtelecom.registry.ModEntities;
 import com.createtelecom.registry.ModItems;
 import com.createtelecom.telecom.CableCurve;
@@ -231,7 +231,8 @@ public class CableSpanEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level() instanceof ServerLevel && source.getEntity() instanceof Player player) {
+        if (level() instanceof ServerLevel && source.getEntity() instanceof Player player
+                && holdsWrench(player)) {
             cut(player, true);
             return true;
         }
@@ -240,11 +241,19 @@ public class CableSpanEntity extends Entity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
-        if (!level().isClientSide && !(player.getItemInHand(hand).getItem() instanceof CableItem)) {
-            cut(player, !player.getAbilities().instabuild);
+        if (holdsWrench(player)) {
+            if (!level().isClientSide) {
+                cut(player, !player.getAbilities().instabuild);
+            }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    /** Cables are removed only with Create's wrench, never by hand or another item. */
+    public static boolean holdsWrench(Player player) {
+        return player.getMainHandItem().is(AllItems.WRENCH.get())
+                || player.getOffhandItem().is(AllItems.WRENCH.get());
     }
 
     private void cut(Player player, boolean drop) {

@@ -29,6 +29,23 @@ public class CableItem extends Item {
         return kind;
     }
 
+    /**
+     * Cable items act before the clicked block. This keeps the two-click
+     * stretch workflow available on blocks which otherwise open a GUI or
+     * consume right-clicks (router, transceiver, home computer, …): while a
+     * cable is held, right-clicking never opens those GUIs.
+     */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        if (context.getLevel().isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (context.getPlayer() instanceof ServerPlayer) {
+            CableSpanService.use(context, kind);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         if (context.getLevel().isClientSide) {
@@ -49,6 +66,9 @@ public class CableItem extends Item {
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(
                 "Attaches only to servers, transceivers, routers, network switches and fibre poles.")
+                .withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.literal(
+                "Only a Create wrench can cut a stretched cable.")
                 .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

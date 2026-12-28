@@ -38,6 +38,7 @@ public final class TelecomPayloads {
             int maxGeneration,
             boolean wifiConnected,
             String wifiProviderName,
+            String wifiSsid,
             boolean mobileConnected,
             int mobileGeneration,
             float signalStrength,
@@ -56,6 +57,7 @@ public final class TelecomPayloads {
                     buf.writeVarInt(p.maxGeneration());
                     buf.writeBoolean(p.wifiConnected());
                     buf.writeUtf(p.wifiProviderName());
+                    buf.writeUtf(p.wifiSsid());
                     buf.writeBoolean(p.mobileConnected());
                     buf.writeVarInt(p.mobileGeneration());
                     buf.writeFloat(p.signalStrength());
@@ -77,6 +79,7 @@ public final class TelecomPayloads {
                     int maxGeneration = buf.readVarInt();
                     boolean wifiConnected = buf.readBoolean();
                     String wifiProviderName = buf.readUtf();
+                    String wifiSsid = buf.readUtf();
                     boolean mobileConnected = buf.readBoolean();
                     int mobileGeneration = buf.readVarInt();
                     float signalStrength = buf.readFloat();
@@ -88,7 +91,7 @@ public final class TelecomPayloads {
                     }
                     return new PhoneScreenPayload(hasSim, number, providerName, tariffName,
                             tariffActive, remainingTicks, maxGeneration, wifiConnected,
-                            wifiProviderName, mobileConnected, mobileGeneration, signalStrength,
+                            wifiProviderName, wifiSsid, mobileConnected, mobileGeneration, signalStrength,
                             List.copyOf(messages));
                 });
 
@@ -238,12 +241,22 @@ public final class TelecomPayloads {
     public record DeviceButtonLine(String id, String label, boolean enabled) {
     }
 
+    /** Editable Wi-Fi settings shown in the router screen for owners and co-owners. */
+    public record RouterForm(String ssid, String password, int radius) {
+    }
+
     /**
      * Generic snapshot for the server, transceiver, router and PC screens.
      * The server builds all lines and buttons, the client only displays them.
      */
     public record DeviceScreenPayload(BlockPos pos, String title, List<String> lines,
-                                      List<DeviceButtonLine> buttons) implements CustomPacketPayload {
+                                      List<DeviceButtonLine> buttons,
+                                      RouterForm routerForm) implements CustomPacketPayload {
+        public DeviceScreenPayload(BlockPos pos, String title, List<String> lines,
+                                   List<DeviceButtonLine> buttons) {
+            this(pos, title, lines, buttons, null);
+        }
+
         public static final Type<DeviceScreenPayload> TYPE = new Type<>(id("device_screen"));
 
         public static final StreamCodec<RegistryFriendlyByteBuf, DeviceScreenPayload> CODEC =
@@ -261,6 +274,12 @@ public final class TelecomPayloads {
                                 buf.writeUtf(button.label(), 256);
                                 buf.writeBoolean(button.enabled());
                             }
+                            buf.writeBoolean(p.routerForm() != null);
+                            if (p.routerForm() != null) {
+                                buf.writeUtf(p.routerForm().ssid(), 64);
+                                buf.writeUtf(p.routerForm().password(), 64);
+                                buf.writeVarInt(p.routerForm().radius());
+                            }
                         },
                         (RegistryFriendlyByteBuf buf) -> {
                             BlockPos pos = buf.readBlockPos();
@@ -276,8 +295,12 @@ public final class TelecomPayloads {
                                 buttons.add(new DeviceButtonLine(buf.readUtf(64),
                                         buf.readUtf(256), buf.readBoolean()));
                             }
+                            RouterForm form = null;
+                            if (buf.readBoolean()) {
+                                form = new RouterForm(buf.readUtf(64), buf.readUtf(64), buf.readVarInt());
+                            }
                             return new DeviceScreenPayload(pos, title,
-                                    List.copyOf(lines), List.copyOf(buttons));
+                                    List.copyOf(lines), List.copyOf(buttons), form);
                         });
 
         @Override
@@ -295,6 +318,27 @@ public final class TelecomPayloads {
                             buf.writeUtf(p.action(), 64);
                         },
                         buf -> new DeviceActionPayload(buf.readBlockPos(), buf.readUtf(64)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Saves the Wi-Fi name, password and radius from the router screen. */
+    public record RouterSettingsSavePayload(BlockPos pos, String ssid, String password, int radius)
+            implements CustomPacketPayload {
+        public static final Type<RouterSettingsSavePayload> TYPE = new Type<>(id("router_settings_save"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RouterSettingsSavePayload> CODEC =
+                StreamCodec.of(
+                        (RegistryFriendlyByteBuf buf, RouterSettingsSavePayload p) -> {
+                            buf.writeBlockPos(p.pos());
+                            buf.writeUtf(p.ssid(), 64);
+                            buf.writeUtf(p.password(), 64);
+                            buf.writeVarInt(p.radius());
+                        },
+                        buf -> new RouterSettingsSavePayload(buf.readBlockPos(),
+                                buf.readUtf(64), buf.readUtf(64), buf.readVarInt()));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

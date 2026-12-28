@@ -15,6 +15,7 @@ import com.createtelecom.telecom.TelecomUiService;
 import com.createtelecom.telecom.DeviceUiService;
 import com.createtelecom.network.TelecomPayloads.DeviceActionPayload;
 import com.createtelecom.network.TelecomPayloads.DeviceScreenPayload;
+import com.createtelecom.network.TelecomPayloads.RouterSettingsSavePayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -54,6 +55,12 @@ public final class ModPayloads {
                 ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) {
                         DeviceUiService.handleAction(player, payload);
+                    }
+                }));
+        registrar.playToServer(RouterSettingsSavePayload.TYPE, RouterSettingsSavePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) {
+                        DeviceUiService.handleRouterSettings(player, payload);
                     }
                 }));
         registrar.playToServer(WifiActionPayload.TYPE, WifiActionPayload.CODEC, (payload, ctx) ->
