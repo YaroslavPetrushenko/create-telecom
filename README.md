@@ -84,13 +84,13 @@ one shared casing texture.*
   compatible telecom block.
   A thin cable is stretched between the points and sags naturally. Left-click it
   (or right-click it with an empty hand) to cut it; it drops one cable item.
-- **Data Cable** attaches only to **provider servers, signal transceivers and
-  network switches**; it carries the provider's server backbone. **Fibre Cable**
-  attaches only to **signal transceivers, home routers and fibre poles**; it
-  carries tower backhaul and home internet.
+- Either cable can be anchored to **any telecom network block** (server,
+  transceiver, router, network switch or fibre pole). **Data Cable** carries the
+  provider's server backbone, while **Fibre Cable** carries tower backhaul and
+  home internet.
 - Adjacent telecom blocks are **not** linked automatically: reachability follows
-  actual cable spans of the right material. Switches relay Data Cable, fibre
-  poles relay Fibre Cable.
+  actual cable spans of the right material. Network switches and fibre poles
+  both act as relay junctions for either cable.
 - **Extending through a pole:** the fibre pole is a relay, not a replacement.
   Stretch a span to the pole, then right-click the pole again to start another
   span; the first span stays in place. Chain poles to route cable over a distance.
@@ -185,8 +185,8 @@ one shared casing texture.*
 
 - `phone` — opens the phone UI; holds SIM and communication module.
 - `sim_card` — provider, number, tariff and expiry.
-- `data_cable` — copper cable item; stretches sagging data spans between servers, transceivers and network switches.
-- `fiber_cable` — green fibre cable item; stretches sagging fibre spans between transceivers, routers and fibre poles.
+- `data_cable` — copper cable item; stretches sagging data spans between any telecom network blocks.
+- `fiber_cable` — green fibre cable item; stretches sagging fibre spans between any telecom network blocks.
 - `antenna_upgrade` — increases transmitter range.
 - `amplifier_upgrade` — strengthens signal.
 - `server_upgrade` — raises server level and capacity.

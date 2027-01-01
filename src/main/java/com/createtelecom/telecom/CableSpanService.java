@@ -28,7 +28,7 @@ import java.util.UUID;
  * second right-click creates one sagging cable entity between the points.
  */
 public final class CableSpanService {
-    public static final double MAX_SPAN_LENGTH = 32.0D;
+    public static final double MAX_SPAN_LENGTH = 64.0D;
     private static final long SELECTION_TIMEOUT_MS = 120_000L;
 
     private record Pending(CableSpanEntity.Kind kind, ResourceKey<Level> dimension,
@@ -63,9 +63,8 @@ public final class CableSpanService {
             return;
         }
         if (!isValidEndpoint(level, clickedPos, kind)) {
-            player.displayClientMessage(Component.literal(kind == CableSpanEntity.Kind.FIBER
-                    ? "Fibre cable can only attach to signal transceivers, home routers and fibre poles."
-                    : "Data cable can only attach to provider servers, signal transceivers and network switches.")
+            player.displayClientMessage(Component.literal(
+                    "Cables can only attach to telecom network blocks: provider server, signal transceiver, router, network switch or fibre pole.")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -135,22 +134,19 @@ public final class CableSpanService {
     }
 
     /**
-     * Each cable material has its own physical topology: data cables connect
-     * servers/transceivers/switches, fibre connects transceivers/routers/poles.
+     * Any telecom network block can be an anchor for either material. Cable
+     * materials are kept apart by the routing graphs, not by the click target.
      */
     public static boolean isValidEndpoint(ServerLevel level, BlockPos pos, CableSpanEntity.Kind kind) {
         if (!level.isLoaded(pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
-        if (kind == CableSpanEntity.Kind.FIBER) {
-            return state.getBlock() instanceof SignalTransceiverBlock
-                    || state.getBlock() instanceof RouterBlock
-                    || state.getBlock() instanceof FiberPoleBlock;
-        }
         return state.getBlock() instanceof ProviderServerBlock
                 || state.getBlock() instanceof SignalTransceiverBlock
-                || state.getBlock() instanceof NetworkSwitchBlock;
+                || state.getBlock() instanceof RouterBlock
+                || state.getBlock() instanceof NetworkSwitchBlock
+                || state.getBlock() instanceof FiberPoleBlock;
     }
 
     /** Passive relay blocks have no block entity; remember them for chunk loading. */

@@ -372,7 +372,8 @@ public final class ProviderNetwork {
         }
         visited.add(next);
         BlockState state = level.getBlockState(next);
-        if (state.getBlock() instanceof NetworkSwitchBlock) {
+        if (state.getBlock() instanceof NetworkSwitchBlock
+                || state.getBlock() instanceof FiberPoleBlock) {
             queue.add(next);
         } else if (state.getBlock() instanceof SignalTransceiverBlock) {
             // Another transceiver terminates the wire; it is not a cable relay.

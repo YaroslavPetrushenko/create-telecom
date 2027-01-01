@@ -13,6 +13,7 @@ import com.createtelecom.network.TelecomPayloads.WifiScanPayload;
 import com.createtelecom.network.TelecomPayloads.TariffEditorSavePayload;
 import com.createtelecom.network.TelecomPayloads.ProviderStaffActionPayload;
 import com.createtelecom.network.TelecomPayloads.ProviderStaffPayload;
+import com.createtelecom.network.TelecomPayloads.ProviderRenamePayload;
 import com.createtelecom.telecom.TelecomUiService;
 import com.createtelecom.telecom.DeviceUiService;
 import com.createtelecom.network.TelecomPayloads.DeviceActionPayload;
@@ -85,6 +86,12 @@ public final class ModPayloads {
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) {
                         TelecomUiService.handleStaffAction(player, payload);
+                    }
+                }));
+        registrar.playToServer(ProviderRenamePayload.TYPE, ProviderRenamePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) {
+                        TelecomUiService.handleProviderRename(player, payload);
                     }
                 }));
     }

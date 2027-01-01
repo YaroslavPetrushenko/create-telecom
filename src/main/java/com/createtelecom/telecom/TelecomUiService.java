@@ -22,6 +22,7 @@ import com.createtelecom.network.TelecomPayloads.WifiScanPayload;
 import com.createtelecom.network.TelecomPayloads.TariffEditorSavePayload;
 import com.createtelecom.network.TelecomPayloads.ProviderStaffActionPayload;
 import com.createtelecom.network.TelecomPayloads.ProviderStaffPayload;
+import com.createtelecom.network.TelecomPayloads.ProviderRenamePayload;
 import com.createtelecom.network.TelecomPayloads.StaffLine;
 import com.createtelecom.blockentity.RouterBlockEntity;
 import com.createtelecom.blockentity.HomeComputerBlockEntity;
@@ -829,6 +830,46 @@ public final class TelecomUiService {
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /** Renames the provider from the terminal. Owner and managers may do it. */
+    public static void handleProviderRename(ServerPlayer player, ProviderRenamePayload payload) {
+        ServerLevel level = player.serverLevel();
+        BlockPos pos = payload.pos();
+        if (player.distanceToSqr(pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D) > 144.0D) {
+            sendNotice(player, "The terminal is too far.", true);
+            return;
+        }
+        if (!(level.getBlockEntity(pos) instanceof ProviderTerminalBlockEntity terminal)) {
+            sendNotice(player, "Terminal not found.", true);
+            return;
+        }
+        if (!hasAttachedProviderServer(level, pos)) {
+            sendNotice(player, "The terminal does not work: there is no provider server nearby.", true);
+            return;
+        }
+        if (!isTerminalSpinning(terminal)) {
+            sendNotice(player, "The terminal does not work: Apply Create rotation to its lower shaft.", true);
+            return;
+        }
+        ProviderData provider = ProviderSavedData.get(level).getProvider(terminal.getProviderId());
+        if (provider == null) {
+            sendNotice(player, "The terminal is not tied to a provider.", true);
+            return;
+        }
+        if (!provider.canManage(player.getUUID())) {
+            sendNotice(player, "Only the owner or a manager can rename this provider.", true);
+            return;
+        }
+        String cleaned = payload.name() == null ? "" : payload.name().replaceAll("[\\p{Cntrl}]", " ").trim();
+        if (cleaned.isEmpty() || cleaned.length() > 32) {
+            sendNotice(player, "Provider name must be 1 to 32 characters.", true);
+            return;
+        }
+        provider.setName(cleaned);
+        ProviderSavedData.get(level).setDirty();
+        PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, pos, terminal));
+        sendNotice(player, "Provider renamed: " + provider.getName(), false);
     }
 
     private static void sendNotice(ServerPlayer player, String message, boolean error) {

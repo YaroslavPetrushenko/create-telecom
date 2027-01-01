@@ -72,7 +72,8 @@ public final class DeviceUiService {
                 + " bl. | height ×" + String.format(Locale.ROOT, "%.2f", height));
         lines.add("Improvements: RMB antenna, amplifier, generation module.");
         List<DeviceButtonLine> buttons = List.of(new DeviceButtonLine("refresh", "Update", true));
-        return new DeviceScreenPayload(pos, "Emitter-receiver", List.copyOf(lines), buttons);
+        return new DeviceScreenPayload(pos, "Signal Transceiver", List.copyOf(lines), buttons,
+                null, "tower");
     }
 
     private static DeviceScreenPayload buildRouter(ServerLevel level, BlockPos pos,
@@ -148,8 +149,8 @@ public final class DeviceUiService {
         RouterForm form = manager
                 ? new RouterForm(router.getNetworkName(), router.getPassword(), router.getWifiRadius())
                 : null;
-        return new DeviceScreenPayload(pos, "Home router", List.copyOf(lines),
-                List.copyOf(buttons), form);
+        return new DeviceScreenPayload(pos, "Home Router", List.copyOf(lines),
+                List.copyOf(buttons), form, "router");
     }
 
     private static DeviceScreenPayload buildComputer(ServerLevel level, BlockPos pos,
@@ -179,7 +180,8 @@ public final class DeviceUiService {
         buttons.add(new DeviceButtonLine("download_heavy", "Download: heavy", true));
         buttons.add(new DeviceButtonLine("stop_download", "Stop", computer.isDownloading()));
         buttons.add(new DeviceButtonLine("refresh", "Update", true));
-        return new DeviceScreenPayload(pos, "Home computer", List.copyOf(lines), List.copyOf(buttons));
+        return new DeviceScreenPayload(pos, "Home Computer", List.copyOf(lines), List.copyOf(buttons),
+                null, "computer");
     }
 
     private static String playerName(MinecraftServer server, UUID uuid) {

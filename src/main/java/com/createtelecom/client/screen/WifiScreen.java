@@ -16,16 +16,17 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Wi-Fi scanner shown on the phone: networks are drawn inside the same smartphone shell. */
+/** Wi-Fi scanner inside the same compact, readable smartphone shell. */
 public class WifiScreen extends Screen {
     private static final String KEY = "screen.createtelecom.phone.";
     private static final ResourceLocation TEX_WIFI = ResourceLocation.fromNamespaceAndPath(
             "createtelecom", "textures/gui/phone_ui_wifi.png");
     private static final int BG = 0xFF1E2228;
-    private static final int ROW_TOP = 56;
-    private static final int ROW_STRIDE = 38;
-    private static final int ROW_H = 34;
-    private static final int MAX_VISIBLE = 5;
+    private static final int ROW_TOP = 36;
+    private static final int ROW_STRIDE = 27;
+    private static final int ROW_H = 24;
+    private static final int MAX_VISIBLE = 4;
+    private static final int FIELD_Y = 146;
 
     private record WifiHotspot(int x, int y, int w, int h, Runnable action) {
         boolean contains(int px, int py) {
@@ -94,8 +95,8 @@ public class WifiScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fillGradient(0, 0, this.width, this.height, 0xFF111418, 0xFF000000);
-        uiScale = Math.min(1.0F, Math.min((this.width - 12) / (float) PhoneScreen.FRAME_W,
-                (this.height - 12) / (float) PhoneScreen.FRAME_H));
+        uiScale = Math.min(1.0F, Math.min((this.width - 8) / (float) PhoneScreen.FRAME_W,
+                (this.height - 8) / (float) PhoneScreen.FRAME_H));
         if (uiScale <= 0.0F) {
             return;
         }
@@ -107,13 +108,7 @@ public class WifiScreen extends Screen {
         pose.pushPose();
         pose.translate(originX, originY, 0.0F);
         pose.scale(uiScale, uiScale, 1.0F);
-        PhoneScreen.roundRect(graphics, 2, 10, PhoneScreen.FRAME_W - 4, PhoneScreen.FRAME_H, 40, 0x55000000);
-        pose.pushPose();
-        pose.translate(PhoneScreen.SCR_X, PhoneScreen.SCR_Y, 0.0F);
-        PhoneScreen.roundRect(graphics, 0, 0, PhoneScreen.SCR_W, PhoneScreen.SCR_H, 16, BG);
-        pose.popPose();
-        graphics.blit(PhoneScreen.TEX_FRAME, 0, 0, PhoneScreen.FRAME_W, PhoneScreen.FRAME_H,
-                0.0F, 0.0F, 480, 1008, 480, 1008);
+        PhoneScreen.drawShell(graphics);
         pose.popPose();
 
         float screenLeft = originX + PhoneScreen.SCR_X * uiScale;
@@ -123,6 +118,7 @@ public class WifiScreen extends Screen {
         pose.scale(uiScale, uiScale, 1.0F);
         mouseLocalX = (int) Math.floor((mouseX - screenLeft) / uiScale);
         mouseLocalY = (int) Math.floor((mouseY - screenTop) / uiScale);
+        PhoneScreen.roundRect(graphics, 0, 0, PhoneScreen.SCR_W, PhoneScreen.SCR_H, 16, BG);
         drawWifi(graphics);
         PhoneScreen.drawGestureBar(graphics);
         PhoneScreen.drawToast(graphics, this.font, notice, noticeError, noticeAt);
@@ -131,64 +127,64 @@ public class WifiScreen extends Screen {
 
     private void drawWifi(GuiGraphics graphics) {
         PhoneScreen.drawStatusBar(graphics, this.font, 0, true);
-        boolean backHover = hovered(4, 23, 30, 26);
+        boolean backHover = hovered(3, 16, 24, 18);
         if (backHover) {
-            PhoneScreen.roundRect(graphics, 4, 23, 30, 26, 10, 0x33FFEB8C);
+            PhoneScreen.roundRect(graphics, 3, 16, 24, 18, 6, 0x33FFEB8C);
         }
-        graphics.blit(PhoneScreen.TEX_BACK, 9, 27, 15, 15, 0.0F, 0.0F, 48, 48, 48, 48);
-        graphics.drawString(this.font, PhoneScreen.t("btn.wifi"), 30, 30, PhoneScreen.WHITE, true);
-        addHotspot(2, 21, 34, 30, this::backToPhone);
+        graphics.blit(PhoneScreen.TEX_BACK, 8, 19, 11, 11, 0.0F, 0.0F, 48, 48, 48, 48);
+        graphics.drawString(this.font, fit(this.font, PhoneScreen.t("btn.wifi"), 170), 28, 20,
+                PhoneScreen.WHITE, true);
+        addHotspot(1, 15, 28, 20, this::backToPhone);
 
         List<WifiNetworkLine> networks = data.networks();
         int shown = Math.min(networks.size(), MAX_VISIBLE);
         if (networks.isEmpty()) {
-            graphics.blit(TEX_WIFI, 90, 94, 44, 44, 0.0F, 0.0F, 96, 96, 96, 96);
-            graphics.drawCenteredString(this.font, PhoneScreen.t("wifi.empty_title"), 112, 152, 0xFFFFF3D6);
-            drawCenteredWrap(graphics, PhoneScreen.t("wifi.empty_hint"), 112, 168, 172, 0xFFC8CDD4);
+            graphics.blit(TEX_WIFI, 92, 62, 28, 28, 0.0F, 0.0F, 96, 96, 96, 96);
+            graphics.drawCenteredString(this.font, PhoneScreen.t("wifi.empty_title"), 106, 98,
+                    0xFFFFF3D6);
+            drawCenteredWrap(graphics, PhoneScreen.t("wifi.empty_hint"), 106, 112, 170, 0xFFC8CDD4);
         }
         for (int i = 0; i < shown; i++) {
             WifiNetworkLine network = networks.get(i);
             int y = ROW_TOP + i * ROW_STRIDE;
-            boolean hover = hovered(12, y, 200, ROW_H);
+            boolean hover = hovered(5, y, 202, ROW_H);
             int base = network.connected() ? 0xFF3A414B : PhoneScreen.CARD;
             if (hover) {
                 base = PhoneScreen.lighten(base, 0.10F);
             }
-            PhoneScreen.roundRect(graphics, 12, y, 200, ROW_H, 12, base);
-            String ssid = fit(this.font, network.ssid(), 150);
-            graphics.drawString(this.font, ssid, 24, y + 5, PhoneScreen.WHITE, true);
+            PhoneScreen.roundRect(graphics, 5, y, 202, ROW_H, 6, base);
+            String ssid = fit(this.font, network.ssid(), 168);
+            graphics.drawString(this.font, ssid, 12, y + 3, PhoneScreen.WHITE, true);
             String lockState = network.locked() ? PhoneScreen.t("wifi.locked") : PhoneScreen.t("wifi.open");
             String state = network.signalPercent() + "%  •  " + lockState
                     + (network.connected() ? "  •  " + PhoneScreen.t("wifi.connected") : "");
-            state = fit(this.font, state, 156);
-            graphics.drawString(this.font, state, 24, y + 19,
+            state = fit(this.font, state, 168);
+            graphics.drawString(this.font, state, 12, y + 12,
                     network.connected() ? PhoneScreen.GREEN_TEXT : PhoneScreen.MUTED, false);
             int dot = network.connected() || network.signalPercent() >= 60 ? 0xFF39FF6A
                     : (network.signalPercent() >= 30 ? 0xFFFFB020 : 0xFFFF3B30);
-            PhoneScreen.roundRect(graphics, 188, y + 13, 10, 10, 5, 0x33000000);
-            PhoneScreen.roundRect(graphics, 190, y + 15, 6, 6, 3, dot);
-            addHotspot(12, y, 200, ROW_H, () -> tryConnect(network));
-        }
-        if (networks.size() > MAX_VISIBLE) {
-            graphics.drawCenteredString(this.font,
-                    PhoneScreen.t("wifi.more", MAX_VISIBLE, networks.size()),
-                    112, ROW_TOP + MAX_VISIBLE * ROW_STRIDE + 2, 0xCCFFEB8C);
+            PhoneScreen.roundRect(graphics, 186, y + 8, 7, 7, 3, 0x33000000);
+            PhoneScreen.roundRect(graphics, 187, y + 9, 5, 5, 2, dot);
+            addHotspot(5, y, 202, ROW_H, () -> tryConnect(network));
         }
 
         // Password field
         boolean focus = passwordField.focused;
-        boolean hover = hovered(16, 262, 192, 24);
-        PhoneScreen.roundRect(graphics, 16, 262, 192, 24, 12,
+        boolean hover = hovered(6, FIELD_Y, 200, 16);
+        PhoneScreen.roundRect(graphics, 6, FIELD_Y, 200, 16, 5,
                 focus ? 0xFF35D0BA : (hover ? 0xFFCEA05A : 0xFF724731));
-        PhoneScreen.roundRect(graphics, 17, 263, 190, 22, 11, 0xFF111418);
-        passwordField.draw(graphics, this.font, 25, 270, 174);
+        PhoneScreen.roundRect(graphics, 7, FIELD_Y + 1, 198, 14, 4, 0xFF111418);
+        passwordField.draw(graphics, this.font, 12, FIELD_Y + 4, 188);
 
         // Buttons
-        drawButton(graphics, 12, 300, 96, 30, PhoneScreen.t("btn.disconnect"),
+        drawButton(graphics, 6, 166, 97, 18, PhoneScreen.t("btn.disconnect"),
                 0xFF724731, () -> sendAction("disconnect", BlockPos.ZERO));
-        drawButton(graphics, 116, 300, 96, 30, PhoneScreen.t("btn.refresh"),
+        drawButton(graphics, 109, 166, 97, 18, PhoneScreen.t("btn.refresh"),
                 0xFFCEA05A, () -> sendAction("refresh", BlockPos.ZERO));
-        graphics.drawCenteredString(this.font, PhoneScreen.t("wifi.tap_hint"), 112, 342, 0xFFC8CDD4);
+        String bottom = networks.size() > MAX_VISIBLE
+                ? PhoneScreen.t("wifi.more", MAX_VISIBLE, networks.size())
+                : PhoneScreen.t("wifi.tap_hint");
+        graphics.drawCenteredString(this.font, fit(this.font, bottom, 196), 106, 190, 0xFFC8CDD4);
     }
 
     private void drawCenteredWrap(GuiGraphics graphics, String text, int centerX, int topY, int maxWidth,
@@ -199,11 +195,14 @@ public class WifiScreen extends Screen {
         for (net.minecraft.util.FormattedCharSequence line : lines) {
             int lw = this.font.width(line);
             graphics.drawString(this.font, line, centerX - lw / 2, y, color, false);
-            y += 11;
+            y += 10;
         }
     }
 
     private String fit(net.minecraft.client.gui.Font font, String text, int width) {
+        if (text == null) {
+            return "";
+        }
         if (font.width(text) <= width) {
             return text;
         }
@@ -213,9 +212,10 @@ public class WifiScreen extends Screen {
     private void drawButton(GuiGraphics graphics, int x, int y, int w, int h, String label, int color,
                             Runnable action) {
         boolean hover = hovered(x, y, w, h);
-        PhoneScreen.roundRect(graphics, x, y, w, h, h / 2, hover ? PhoneScreen.lighten(color, 0.16F) : color);
-        int tw = this.font.width(label);
-        graphics.drawString(this.font, label, x + (w - tw) / 2, y + (h - 8) / 2 + 1,
+        PhoneScreen.roundRect(graphics, x, y, w, h, 6, hover ? PhoneScreen.lighten(color, 0.16F) : color);
+        String shown = fit(this.font, label, w - 4);
+        int tw = this.font.width(shown);
+        graphics.drawString(this.font, shown, x + (w - tw) / 2, y + (h - 8) / 2 + 1,
                 PhoneScreen.textOn(color), true);
         addHotspot(x, y, w, h, action);
     }
@@ -237,7 +237,7 @@ public class WifiScreen extends Screen {
                 return true;
             }
         }
-        if (lx >= 14 && lx < 210 && ly >= 260 && ly < 288) {
+        if (lx >= 6 && lx < 206 && ly >= FIELD_Y && ly < FIELD_Y + 18) {
             passwordField.focused = true;
             return true;
         }

@@ -225,6 +225,23 @@ public final class TelecomPayloads {
     public record TowerLine(String key, String label, boolean selected) {
     }
 
+    /** Manager/owner renames their provider from the terminal screen. */
+    public record ProviderRenamePayload(BlockPos pos, String name) implements CustomPacketPayload {
+        public static final Type<ProviderRenamePayload> TYPE = new Type<>(id("provider_rename"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ProviderRenamePayload> CODEC =
+                StreamCodec.of(
+                        (RegistryFriendlyByteBuf buf, ProviderRenamePayload p) -> {
+                            buf.writeBlockPos(p.pos());
+                            buf.writeUtf(p.name(), 64);
+                        },
+                        buf -> new ProviderRenamePayload(buf.readBlockPos(), buf.readUtf(64)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Connected transceivers the manager can pick as the provider's main tower. */
     public record TowerListPayload(BlockPos terminalPos, List<TowerLine> towers)
             implements CustomPacketPayload {
@@ -285,10 +302,15 @@ public final class TelecomPayloads {
      */
     public record DeviceScreenPayload(BlockPos pos, String title, List<String> lines,
                                       List<DeviceButtonLine> buttons,
-                                      RouterForm routerForm) implements CustomPacketPayload {
+                                      RouterForm routerForm, String kind) implements CustomPacketPayload {
         public DeviceScreenPayload(BlockPos pos, String title, List<String> lines,
                                    List<DeviceButtonLine> buttons) {
-            this(pos, title, lines, buttons, null);
+            this(pos, title, lines, buttons, null, "generic");
+        }
+
+        public DeviceScreenPayload(BlockPos pos, String title, List<String> lines,
+                                   List<DeviceButtonLine> buttons, RouterForm routerForm) {
+            this(pos, title, lines, buttons, routerForm, "generic");
         }
 
         public static final Type<DeviceScreenPayload> TYPE = new Type<>(id("device_screen"));
@@ -314,6 +336,7 @@ public final class TelecomPayloads {
                                 buf.writeUtf(p.routerForm().password(), 64);
                                 buf.writeVarInt(p.routerForm().radius());
                             }
+                            buf.writeUtf(p.kind() == null ? "generic" : p.kind(), 24);
                         },
                         (RegistryFriendlyByteBuf buf) -> {
                             BlockPos pos = buf.readBlockPos();
@@ -333,8 +356,9 @@ public final class TelecomPayloads {
                             if (buf.readBoolean()) {
                                 form = new RouterForm(buf.readUtf(64), buf.readUtf(64), buf.readVarInt());
                             }
+                            String kind = buf.readUtf(24);
                             return new DeviceScreenPayload(pos, title,
-                                    List.copyOf(lines), List.copyOf(buttons), form);
+                                    List.copyOf(lines), List.copyOf(buttons), form, kind);
                         });
 
         @Override

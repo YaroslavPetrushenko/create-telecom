@@ -67,9 +67,14 @@ public class TerminalScreen extends Screen {
                                     b -> sendAction("staff", ""))
                             .bounds(left + createWidth + 4, top + 170, createWidth, 20).build());
                 }
+                int half = (panelWidth - 4) / 2;
                 addRenderableWidget(Button.builder(Component.literal("Main tower..."),
                                 b -> sendAction("towers", ""))
-                        .bounds(left, top + 192, panelWidth, 20).build());
+                        .bounds(left, top + 192, half, 20).build());
+                addRenderableWidget(Button.builder(Component.literal("Rename provider"),
+                                b -> Minecraft.getInstance().setScreen(
+                                        new ProviderRenameScreen(data.pos(), data.providerName())))
+                        .bounds(left + half + 4, top + 192, half, 20).build());
             }
 
             int bottomY = top + 214;

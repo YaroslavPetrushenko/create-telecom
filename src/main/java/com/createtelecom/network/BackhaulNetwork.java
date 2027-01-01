@@ -70,7 +70,8 @@ public final class BackhaulNetwork {
                             continue;
                         }
                         BlockState state = level.getBlockState(other);
-                        if (state.getBlock() instanceof FiberPoleBlock) {
+                        if (state.getBlock() instanceof FiberPoleBlock
+                                || state.getBlock() instanceof NetworkSwitchBlock) {
                             visitedPassive.add(other);
                             queue.add(other);
                         } else if (state.getBlock() instanceof SignalTransceiverBlock) {
