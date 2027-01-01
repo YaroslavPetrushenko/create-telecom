@@ -1,3 +1,6 @@
 {
-  "parent": "createtelecom:block/home_computer_display"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "createtelecom:item/home_computer"
+  }
 }

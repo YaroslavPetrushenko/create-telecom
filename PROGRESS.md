@@ -23,8 +23,8 @@ remaining work in [TODO.md](TODO.md).
 
 The home computer was replaced with the author's `PC.json` laptop model and
 `pc.png`/`pc2.png` 32×32 sheets. A block entity renderer draws the two slabs
-with the exact 75° screen hinge (the item model uses the steepest
-vanilla-allowed 45°). The laptop connects to its owner's usable router either
+with the exact 75° screen hinge. In hand and in inventories it uses a crisp
+2D laptop icon composed from the same author textures. The laptop connects to its owner's usable router either
 through a cable span (switches and fibre poles relay) or inside Wi-Fi range;
 cable is tried first.
 - **Phone and SIM art:** the author's Blockbench boxes are converted into 3D
