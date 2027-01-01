@@ -24,6 +24,11 @@ public class TariffEditorScreen extends Screen {
 
     private final BlockPos terminalPos;
     private final String providerName;
+    private final String offerId;
+    private final String initialName;
+    private final int initialDays;
+    private final int initialPriceCount;
+    private final String existingPriceLabel;
     private EditBox nameBox;
     private EditBox daysBox;
     private EditBox qtyBox;
@@ -38,9 +43,24 @@ public class TariffEditorScreen extends Screen {
     private int gridY;
 
     public TariffEditorScreen(BlockPos terminalPos, String providerName) {
+        this(terminalPos, providerName, "", "Rate", 30, 1, "");
+    }
+
+    public TariffEditorScreen(BlockPos terminalPos, String providerName, String offerId,
+                              String initialName, int initialDays, int initialPriceCount,
+                              String existingPriceLabel) {
         super(Component.literal("New tariff"));
         this.terminalPos = terminalPos;
         this.providerName = providerName;
+        this.offerId = offerId == null ? "" : offerId;
+        this.initialName = initialName == null || initialName.isBlank() ? "Rate" : initialName;
+        this.initialDays = Math.max(1, initialDays);
+        this.initialPriceCount = Math.max(1, initialPriceCount);
+        this.existingPriceLabel = existingPriceLabel == null ? "" : existingPriceLabel;
+    }
+
+    private boolean editing() {
+        return !offerId.isEmpty();
     }
 
     @Override
@@ -54,17 +74,23 @@ public class TariffEditorScreen extends Screen {
         nameBox = new EditBox(this.font, left, top + 18, panelWidth, 18,
                 Component.literal("Tariff name"));
         nameBox.setMaxLength(40);
-        nameBox.setValue("Rate");
+        nameBox.setValue(initialName);
         addRenderableWidget(nameBox);
 
         daysBox = new EditBox(this.font, left, top + 40, 68, 18, Component.literal("Days"));
         daysBox.setMaxLength(4);
         daysBox.setHint(Component.literal("Days (30)"));
+        if (editing()) {
+            daysBox.setValue(Integer.toString(initialDays));
+        }
         addRenderableWidget(daysBox);
 
         qtyBox = new EditBox(this.font, left + 74, top + 40, 68, 18, Component.literal("Quantity"));
         qtyBox.setMaxLength(2);
         qtyBox.setHint(Component.literal("Qty (1)"));
+        if (editing()) {
+            qtyBox.setValue(Integer.toString(initialPriceCount));
+        }
         addRenderableWidget(qtyBox);
 
         typeButton = Button.builder(Component.literal("Type: mobile"), b -> {
@@ -74,24 +100,27 @@ public class TariffEditorScreen extends Screen {
         addRenderableWidget(typeButton);
 
         int buttonWidth = (panelWidth - 4) / 2;
-        addRenderableWidget(Button.builder(Component.literal("Create a tariff"), b -> save())
+        addRenderableWidget(Button.builder(Component.literal(editing() ? "Save changes" : "Create a tariff"),
+                        b -> save())
                 .bounds(left, top + 164, buttonWidth, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> cancel())
                 .bounds(left + buttonWidth + 4, top + 164, buttonWidth, 20).build());
     }
 
     private void save() {
-        if (selectedSlot < 0) {
+        if (selectedSlot < 0 && !editing()) {
             setNotice("Click on the price item in the inventory below.", true);
             return;
         }
         if (this.minecraft == null || this.minecraft.player == null) {
             return;
         }
-        List<ItemStack> items = this.minecraft.player.getInventory().items;
-        if (selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
-            setNotice("The selected item has disappeared from inventory.", true);
-            return;
+        if (selectedSlot >= 0) {
+            List<ItemStack> items = this.minecraft.player.getInventory().items;
+            if (selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
+                setNotice("The selected item has disappeared from inventory.", true);
+                return;
+            }
         }
         String name = nameBox.getValue().trim();
         if (name.isEmpty()) {
@@ -116,7 +145,7 @@ public class TariffEditorScreen extends Screen {
             return;
         }
         PacketDistributor.sendToServer(new TariffEditorSavePayload(terminalPos, selectedSlot,
-                name, "MOBILE", days, count));
+                name, "MOBILE", days, count, offerId));
     }
 
     private void cancel() {
@@ -150,8 +179,11 @@ public class TariffEditorScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
-        graphics.drawString(this.font, "NEW TARIFF | " + providerName, left, top + 2, 0x55FFFF, true);
-        graphics.drawString(this.font, "Click the item-price in the inventory below:", left, top + 62,
+        graphics.drawString(this.font, (editing() ? "EDIT TARIFF | " : "NEW TARIFF | ") + providerName,
+                left, top + 2, 0x55FFFF, true);
+        graphics.drawString(this.font, editing()
+                        ? "Click a new item-price or leave the current price unchanged:"
+                        : "Click the item-price in the inventory below:", left, top + 62,
                 0xDDDDDD, false);
 
         if (this.minecraft != null && this.minecraft.player != null) {
@@ -180,7 +212,7 @@ public class TariffEditorScreen extends Screen {
 
     private String selectedInfo(List<ItemStack> items) {
         if (selectedSlot < 0 || selectedSlot >= items.size() || items.get(selectedSlot).isEmpty()) {
-            return "Price: item not selected";
+            return editing() ? "Price: keep current (" + existingPriceLabel + ")" : "Price: item not selected";
         }
         String count = qtyBox == null || qtyBox.getValue().isBlank() ? "1" : qtyBox.getValue();
         return "Price: " + count + " × " + items.get(selectedSlot).getHoverName().getString();

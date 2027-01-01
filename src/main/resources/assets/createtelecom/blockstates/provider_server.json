@@ -1,6 +1,28 @@
 {
   "variants": {
-    "standalone=true": {"model": "createtelecom:block/provider_server"},
-    "standalone=false": {"model": "createtelecom:block/provider_server_empty"}
+    "standalone=true,status=active": {
+      "model": "createtelecom:block/provider_server_active"
+    },
+    "standalone=false,status=active": {
+      "model": "createtelecom:block/provider_server_empty"
+    },
+    "standalone=true,status=fault": {
+      "model": "createtelecom:block/provider_server_fault"
+    },
+    "standalone=false,status=fault": {
+      "model": "createtelecom:block/provider_server_empty"
+    },
+    "standalone=true,status=idle": {
+      "model": "createtelecom:block/provider_server_idle"
+    },
+    "standalone=false,status=idle": {
+      "model": "createtelecom:block/provider_server_empty"
+    },
+    "standalone=true,status=warning": {
+      "model": "createtelecom:block/provider_server_warning"
+    },
+    "standalone=false,status=warning": {
+      "model": "createtelecom:block/provider_server_empty"
+    }
   }
 }

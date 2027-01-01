@@ -167,6 +167,22 @@ author's palette. `FiberPoleBlock` and `HomeComputerBlock` have matching
 `VoxelShape`s; the computer has `FACING` so its screen faces the player.
 The preview sheet is `docs/screenshots/blocks_v1.png`.
 
+## Block status indicators
+
+[`block_status/generate_status_art.py`](block_status/generate_status_art.py)
+derives `idle`, `active`, `warning` and `fault` variants of the author's
+terminal screen, server panel and transceiver top textures: only a 2×2 LED in
+the corner is added (dim brass, green, amber, red). It also writes the
+status-specific block models and blockstates used by `NodeStatus`.
+The preview sheet is `docs/screenshots/status_indicators.png`.
+
+## Ponder schematic containers
+
+`src/main/resources/assets/createtelecom/ponder/telecom_terminal.nbt`,
+`telecom_server.nbt` and `telecom_transceiver.nbt` are minimal empty structure
+templates (5×5×5) so Ponder can compile the three storyboards; the storyboards
+place the actual demo blocks through `scene.world().setBlock`.
+
 ## Large Blockbench sketch
 
 `provider_server/provider_server_casing_connected.json` is an author-supplied

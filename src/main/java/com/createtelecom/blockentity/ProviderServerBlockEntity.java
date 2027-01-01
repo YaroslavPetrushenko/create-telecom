@@ -1,5 +1,6 @@
 package com.createtelecom.blockentity;
 
+import com.createtelecom.block.NodeStatus;
 import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.network.ServerMultiblock;
 import com.createtelecom.registry.ModBlockEntities;
@@ -99,14 +100,16 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
         ProviderServerBlockEntity controller = getControllerBE();
         int groupWidth = Math.max(1, controller.getWidth());
         int groupHeight = Math.max(1, controller.getHeight());
-        tooltip.add(Component.literal("Provider server").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Multiblock: " + groupWidth + "×" + groupWidth + "×" + groupHeight)
+        tooltip.add(Component.translatable("goggle.createtelecom.title_server").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("goggle.createtelecom.multiblock", groupWidth, groupWidth, groupHeight)
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Level: " + getUpgradeLevel()).withStyle(ChatFormatting.GRAY));
-        String state = isFaulted() ? "accident - RMB empty hand"
-                : isOverStressed() ? "shaft overloaded"
-                : "works";
-        tooltip.add(Component.literal("State: " + state).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("goggle.createtelecom.level", getUpgradeLevel())
+                .withStyle(ChatFormatting.GRAY));
+        String stateKey = isFaulted() ? "goggle.createtelecom.state_fault"
+                : isOverStressed() ? "goggle.createtelecom.state_overloaded"
+                : "goggle.createtelecom.state_works";
+        tooltip.add(Component.translatable("goggle.createtelecom.state",
+                Component.translatable(stateKey)).withStyle(ChatFormatting.GRAY));
         return true;
     }
 
@@ -136,6 +139,29 @@ public class ProviderServerBlockEntity extends KineticBlockEntity
             if (world instanceof ServerLevel serverLevel) {
                 refreshGroupState(serverLevel);
             }
+        }
+        if (!world.isClientSide) {
+            updateStatusProperty();
+        }
+    }
+
+    private void updateStatusProperty() {
+        BlockState state = getBlockState();
+        if (!state.hasProperty(ProviderServerBlock.STATUS)) {
+            return;
+        }
+        NodeStatus status;
+        if (faulted) {
+            status = NodeStatus.FAULT;
+        } else if (isOverStressed() || overloadTicks > 0) {
+            status = NodeStatus.WARNING;
+        } else if (Math.abs(getSpeed()) > 1.0e-4F) {
+            status = NodeStatus.ACTIVE;
+        } else {
+            status = NodeStatus.IDLE;
+        }
+        if (state.getValue(ProviderServerBlock.STATUS) != status) {
+            getLevel().setBlock(worldPosition, state.setValue(ProviderServerBlock.STATUS, status), 3);
         }
     }
 

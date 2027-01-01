@@ -74,11 +74,15 @@
 
 ## P1 — Create integration still to do
 
-- [ ] **Ponder:** scenes and tags for terminal, server and transceiver; explain
+- [x] **Ponder:** scenes and tags for terminal, server and transceiver; explain
   terminal → server rotation, 3×3×32 multiblock and standing on a shaft.
+  `TelecomPonderPlugin` registers the `createtelecom:telecom` tag and three
+  storyboards (with minimal schematic containers); they build their demo
+  blocks programmatically.
 - [ ] Finish/check wrench behaviour for every block; verify no duplication or
   provider-data loss when sneak-wrenching terminal/server groups.
-- [ ] Goggle overlay polish/localisation for new provider/kinetic lines.
+- [x] Goggle overlay polish/localisation for new provider/kinetic lines
+  (`goggle.createtelecom.*` in `en_us` and `ru_ru`).
 - [ ] Verify Create shaft rendering/sounds/particles on terminal and transceiver;
   terminals need no visible rotating shaft model unless the art calls for it.
 - [ ] Optional comparator/redstone output where useful.
@@ -106,11 +110,15 @@
 - [x] Item icons/models: antenna, amplifier, server upgrade, 2G–6G network and
   phone modules — 16×16 pixel art in the mod palette, generator in
   `art-source/item_icons`. All item icons are now custom.
-- [ ] State indicators for terminal/server (working / overloaded / fault) and
-  transmitter activity.
+- [x] State indicators for terminal/server (working / overloaded / fault) and
+  transmitter activity: `NodeStatus` block property with idle/active/warning/
+  fault LED texture variants for terminal, server and transceiver; servers
+  also use their state texture in the whole-cuboid renderer.
 - [x] English pass: all hard-coded UI/status strings in Java are translated;
   `ru_ru.json` remains as an optional localisation.
-- [ ] Tariff rename/price editing via GUI; router co-owners via GUI (name/password/radius are done).
+- [x] Tariff rename/price editing via GUI (`E` button on each offer opens the
+  tariff editor prefilled; price item can be replaced or kept).
+- [x] Router co-owners via GUI (owner gets Make/Remove co-owner buttons).
 - [x] Router Wi-Fi settings in the router screen: SSID, password and per-router radius.
 - [x] SIM card redrawn as a simple 32×32 pixel-art atlas in the mod's palette;
   number is allocated automatically by the provider when issuing a SIM.
@@ -123,7 +131,8 @@
   router-side configuration. Voice calls remain for later.
 - [x] All new block/item/GUI art aligned with the author's original block style
   (brass frames, dark slate, teal display pixels, chunky pixel art).
-- [ ] Pick main tower via GUI.
+- [x] Pick main tower via GUI: `Main tower...` in the terminal lists connected
+  transceivers and lets the owner/manager select one.
 
 ## P2 — gameplay and quality
 

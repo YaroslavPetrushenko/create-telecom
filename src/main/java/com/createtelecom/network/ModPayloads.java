@@ -5,6 +5,8 @@ import com.createtelecom.network.TelecomPayloads.PhoneActionPayload;
 import com.createtelecom.network.TelecomPayloads.PhoneScreenPayload;
 import com.createtelecom.network.TelecomPayloads.TerminalActionPayload;
 import com.createtelecom.network.TelecomPayloads.TerminalScreenPayload;
+import com.createtelecom.network.TelecomPayloads.TowerListPayload;
+import com.createtelecom.network.TelecomPayloads.TariffEditorOpenPayload;
 import com.createtelecom.network.TelecomPayloads.UiNoticePayload;
 import com.createtelecom.network.TelecomPayloads.WifiActionPayload;
 import com.createtelecom.network.TelecomPayloads.WifiScanPayload;
@@ -38,6 +40,10 @@ public final class ModPayloads {
                 ctx.enqueueWork(() -> ClientUiPayloadHandler.openWifi(payload)));
         registrar.playToClient(ProviderStaffPayload.TYPE, ProviderStaffPayload.CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> ClientUiPayloadHandler.openProviderStaff(payload)));
+        registrar.playToClient(TowerListPayload.TYPE, TowerListPayload.CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> ClientUiPayloadHandler.openTowerSelect(payload)));
+        registrar.playToClient(TariffEditorOpenPayload.TYPE, TariffEditorOpenPayload.CODEC, (payload, ctx) ->
+                ctx.enqueueWork(() -> ClientUiPayloadHandler.openTariffEditor(payload)));
 
         registrar.playToServer(PhoneActionPayload.TYPE, PhoneActionPayload.CODEC, (payload, ctx) ->
                 ctx.enqueueWork(() -> {

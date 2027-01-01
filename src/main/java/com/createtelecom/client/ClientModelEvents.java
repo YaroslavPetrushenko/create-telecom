@@ -15,6 +15,7 @@ public final class ClientModelEvents {
     }
 
     public static void register(IEventBus modBus) {
+        TelecomPonderPlugin.register();
         modBus.addListener(ClientModelEvents::onRegisterRenderers);
         modBus.addListener(ClientModelEvents::onClientSetup);
     }

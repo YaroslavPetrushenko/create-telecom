@@ -1,5 +1,7 @@
 package com.createtelecom.blockentity;
 
+import com.createtelecom.block.NodeStatus;
+import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
@@ -96,18 +98,28 @@ public class SignalTransceiverBlockEntity extends KineticBlockEntity {
             if (data.getTransceivers().add(GlobalPos.of(serverLevel.dimension(), worldPosition))) {
                 data.setDirty();
             }
+            BlockState state = getBlockState();
+            if (state.hasProperty(SignalTransceiverBlock.STATUS)) {
+                NodeStatus status = isOverStressed() ? NodeStatus.WARNING
+                        : Math.abs(getSpeed()) > 1.0e-4F ? NodeStatus.ACTIVE : NodeStatus.IDLE;
+                if (state.getValue(SignalTransceiverBlock.STATUS) != status) {
+                    serverLevel.setBlock(worldPosition,
+                            state.setValue(SignalTransceiverBlock.STATUS, status), 3);
+                }
+            }
         }
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("Emitter-receiver").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Level: " + level + " | Generation: " + generation + "G")
+        tooltip.add(Component.translatable("goggle.createtelecom.title_transceiver").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable("goggle.createtelecom.transceiver_line", level, generation + "G")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Antenna: " + antennaLevel + " | Amplifier: " + amplifierLevel)
+        tooltip.add(Component.translatable("goggle.createtelecom.antenna_line", antennaLevel, amplifierLevel)
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Main tower: " + (mainTower ? "Yes" : "No"))
+        tooltip.add(Component.translatable("goggle.createtelecom.main_tower",
+                        Component.translatable(mainTower ? "goggle.createtelecom.yes" : "goggle.createtelecom.no"))
                 .withStyle(ChatFormatting.GRAY));
         return true;
     }

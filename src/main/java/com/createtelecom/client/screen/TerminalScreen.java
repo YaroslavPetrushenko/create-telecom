@@ -33,7 +33,7 @@ public class TerminalScreen extends Screen {
     protected void init() {
         panelWidth = Math.min(360, this.width - 16);
         left = (this.width - panelWidth) / 2;
-        top = Math.max(2, (this.height - 214) / 2);
+        top = Math.max(2, (this.height - 238) / 2);
 
         if (data.hasProvider()) {
             List<OfferLine> offers = data.offers();
@@ -43,10 +43,13 @@ public class TerminalScreen extends Screen {
                 String type = "HOME".equals(offer.type()) ? "[house] " : "[mob] ";
                 String label = type + offer.name() + " — " + offer.priceText()
                         + " / " + offer.days() + " days";
-                int buyWidth = data.canManage() ? panelWidth - 24 : panelWidth;
+                int buyWidth = data.canManage() ? panelWidth - 48 : panelWidth;
                 addRenderableWidget(Button.builder(Component.literal(label), b -> sendAction("buy", offer.id()))
                         .bounds(left, top + 82 + i * 22, buyWidth, 20).build());
                 if (data.canManage()) {
+                    addRenderableWidget(Button.builder(Component.literal("E"),
+                                    b -> sendAction("edit_tariff", offer.id()))
+                            .bounds(left + panelWidth - 46, top + 82 + i * 22, 22, 20).build());
                     addRenderableWidget(Button.builder(Component.literal("X"),
                                     b -> sendAction("delete_tariff", offer.id()))
                             .bounds(left + panelWidth - 22, top + 82 + i * 22, 22, 20).build());
@@ -64,9 +67,12 @@ public class TerminalScreen extends Screen {
                                     b -> sendAction("staff", ""))
                             .bounds(left + createWidth + 4, top + 170, createWidth, 20).build());
                 }
+                addRenderableWidget(Button.builder(Component.literal("Main tower..."),
+                                b -> sendAction("towers", ""))
+                        .bounds(left, top + 192, panelWidth, 20).build());
             }
 
-            int bottomY = top + 192;
+            int bottomY = top + 214;
             addRenderableWidget(Button.builder(Component.literal("Update"), b -> sendAction("refresh", ""))
                     .bounds(left, bottomY, 100, 20).build());
             addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())

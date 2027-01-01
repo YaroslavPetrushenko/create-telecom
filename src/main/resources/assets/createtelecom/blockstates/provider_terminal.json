@@ -1,1 +1,64 @@
-{"variants":{"facing=north":{"model":"createtelecom:block/provider_terminal"},"facing=east":{"model":"createtelecom:block/provider_terminal","y":90},"facing=south":{"model":"createtelecom:block/provider_terminal","y":180},"facing=west":{"model":"createtelecom:block/provider_terminal","y":270}}}
+{
+  "variants": {
+    "facing=north,status=active": {
+      "model": "createtelecom:block/provider_terminal_active"
+    },
+    "facing=north,status=fault": {
+      "model": "createtelecom:block/provider_terminal_fault"
+    },
+    "facing=north,status=idle": {
+      "model": "createtelecom:block/provider_terminal_idle"
+    },
+    "facing=north,status=warning": {
+      "model": "createtelecom:block/provider_terminal_warning"
+    },
+    "facing=east,status=active": {
+      "model": "createtelecom:block/provider_terminal_active",
+      "y": 90
+    },
+    "facing=east,status=fault": {
+      "model": "createtelecom:block/provider_terminal_fault",
+      "y": 90
+    },
+    "facing=east,status=idle": {
+      "model": "createtelecom:block/provider_terminal_idle",
+      "y": 90
+    },
+    "facing=east,status=warning": {
+      "model": "createtelecom:block/provider_terminal_warning",
+      "y": 90
+    },
+    "facing=south,status=active": {
+      "model": "createtelecom:block/provider_terminal_active",
+      "y": 180
+    },
+    "facing=south,status=fault": {
+      "model": "createtelecom:block/provider_terminal_fault",
+      "y": 180
+    },
+    "facing=south,status=idle": {
+      "model": "createtelecom:block/provider_terminal_idle",
+      "y": 180
+    },
+    "facing=south,status=warning": {
+      "model": "createtelecom:block/provider_terminal_warning",
+      "y": 180
+    },
+    "facing=west,status=active": {
+      "model": "createtelecom:block/provider_terminal_active",
+      "y": 270
+    },
+    "facing=west,status=fault": {
+      "model": "createtelecom:block/provider_terminal_fault",
+      "y": 270
+    },
+    "facing=west,status=idle": {
+      "model": "createtelecom:block/provider_terminal_idle",
+      "y": 270
+    },
+    "facing=west,status=warning": {
+      "model": "createtelecom:block/provider_terminal_warning",
+      "y": 270
+    }
+  }
+}

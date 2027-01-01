@@ -43,6 +43,22 @@ remaining work in [TODO.md](TODO.md).
   waiting state; fields support typing, editing and Enter-to-send. Phone data
   updates reuse the open app instead of resetting to home. Voice calls have no
   backend yet; the Calls app reflects SIM/signal/tariff and an empty call log.
+- **Ponder and Create polish:** `TelecomPonderPlugin` registers the
+  `createtelecom:telecom` Ponder tag and storyboards for terminal, server and
+  transceiver; goggle lines for all three blocks are localised in English and
+  Russian. Minimal Ponder schematic containers let the storyboards place their
+  demo blocks programmatically.
+- **State indicators:** terminal, server and transceiver expose a `status`
+  block property (`idle`, `active`, `warning`, `fault`) driven from their block
+  entities. Status variants of the author's screen/panel/top textures add a
+  small LED (dim brass, green, amber, red); blockstate variants swap the models
+  and the whole-cuboid server renderer swaps its side texture with the state.
+- **Terminal and router GUI:** tariffs can be edited in place (name, duration,
+  quantity, or a newly clicked price item) via the `E` button; the terminal has
+  a `Main tower...` chooser for connected transceivers; the router screen lets
+  its owner make online players co-owners or remove co-owners. New payloads:
+  `TowerListPayload`, `TariffEditorOpenPayload`, and `offerId` in
+  `TariffEditorSavePayload`.
 - **Data components:** SIM data (provider, number, tariff, expiry) and phone data
   (generation, inserted SIM, saved Wi-Fi router).
 - **Providers:** `ProviderData` + `ProviderSavedData` in overworld SavedData —

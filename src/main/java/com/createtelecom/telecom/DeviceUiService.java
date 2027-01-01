@@ -122,6 +122,28 @@ public final class DeviceUiService {
                 }
             }
         }
+        if (router.getOwner() != null && router.getOwner().equals(viewer.getUUID())) {
+            int listed = 0;
+            for (UUID managerId : router.getManagers()) {
+                if (listed++ >= 2) {
+                    break;
+                }
+                buttons.add(new DeviceButtonLine("unmanager:" + managerId,
+                        "Remove co-owner: " + playerName(level.getServer(), managerId), true));
+            }
+            int candidates = 0;
+            for (ServerPlayer online : level.getServer().getPlayerList().getPlayers()) {
+                if (online.getUUID().equals(router.getOwner())
+                        || router.getManagers().contains(online.getUUID())) {
+                    continue;
+                }
+                buttons.add(new DeviceButtonLine("manager:" + online.getUUID(),
+                        "Make co-owner: " + online.getName().getString(), true));
+                if (++candidates >= 2) {
+                    break;
+                }
+            }
+        }
         buttons.add(new DeviceButtonLine("refresh", "Update", true));
         RouterForm form = manager
                 ? new RouterForm(router.getNetworkName(), router.getPassword(), router.getWifiRadius())
@@ -207,6 +229,37 @@ public final class DeviceUiService {
             } else {
                 router.setProviderId(providerId);
                 notice = "The router is connected to the network \"" + provider.getName() + "» via fiber optic.";
+            }
+        } else if (be instanceof RouterBlockEntity router
+                && (action.startsWith("manager:") || action.startsWith("unmanager:"))) {
+            boolean add = action.startsWith("manager:");
+            UUID target;
+            try {
+                target = UUID.fromString(action.substring(action.indexOf(':') + 1));
+            } catch (IllegalArgumentException e) {
+                target = null;
+            }
+            if (!player.getUUID().equals(router.getOwner())) {
+                notice = "Only the router owner can add or remove co-owners.";
+                error = true;
+            } else if (target == null) {
+                notice = "Invalid player reference.";
+                error = true;
+            } else if (add) {
+                if (target.equals(router.getOwner())) {
+                    notice = "The router owner is already the owner.";
+                    error = true;
+                } else if (router.addManager(target)) {
+                    notice = "Co-owner added: " + playerName(level.getServer(), target);
+                } else {
+                    notice = "This player is already a co-owner.";
+                    error = true;
+                }
+            } else if (router.removeManager(target)) {
+                notice = "Co-owner removed: " + playerName(level.getServer(), target);
+            } else {
+                notice = "This player is not a co-owner.";
+                error = true;
             }
         } else if (be instanceof HomeComputerBlockEntity computer
                 && action.startsWith("download_")) {

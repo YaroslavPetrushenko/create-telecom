@@ -222,6 +222,40 @@ public final class TelecomPayloads {
         }
     }
 
+    public record TowerLine(String key, String label, boolean selected) {
+    }
+
+    /** Connected transceivers the manager can pick as the provider's main tower. */
+    public record TowerListPayload(BlockPos terminalPos, List<TowerLine> towers)
+            implements CustomPacketPayload {
+        public static final Type<TowerListPayload> TYPE = new Type<>(id("tower_list"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TowerListPayload> CODEC =
+                StreamCodec.of(
+                        (RegistryFriendlyByteBuf buf, TowerListPayload p) -> {
+                            buf.writeBlockPos(p.terminalPos());
+                            buf.writeVarInt(p.towers().size());
+                            for (TowerLine line : p.towers()) {
+                                buf.writeUtf(line.key(), 96);
+                                buf.writeUtf(line.label(), 128);
+                                buf.writeBoolean(line.selected());
+                            }
+                        },
+                        buf -> {
+                            BlockPos pos = buf.readBlockPos();
+                            int count = Math.min(buf.readVarInt(), 32);
+                            List<TowerLine> towers = new ArrayList<>(count);
+                            for (int i = 0; i < count; i++) {
+                                towers.add(new TowerLine(buf.readUtf(96), buf.readUtf(128), buf.readBoolean()));
+                            }
+                            return new TowerListPayload(pos, List.copyOf(towers));
+                        });
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public record UiNoticePayload(String message, boolean error) implements CustomPacketPayload {
         public static final Type<UiNoticePayload> TYPE = new Type<>(id("ui_notice"));
         public static final StreamCodec<RegistryFriendlyByteBuf, UiNoticePayload> CODEC =
@@ -402,7 +436,7 @@ public final class TelecomPayloads {
     }
 
     public record TariffEditorSavePayload(BlockPos terminalPos, int inventorySlot, String name,
-                                          String tariffType, int days, int count)
+                                          String tariffType, int days, int count, String offerId)
             implements CustomPacketPayload {
         public static final Type<TariffEditorSavePayload> TYPE = new Type<>(id("tariff_editor_save"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TariffEditorSavePayload> CODEC =
@@ -414,9 +448,37 @@ public final class TelecomPayloads {
                             buf.writeUtf(p.tariffType(), 16);
                             buf.writeVarInt(p.days());
                             buf.writeVarInt(p.count());
+                            buf.writeUtf(p.offerId() == null ? "" : p.offerId(), 48);
                         },
                         buf -> new TariffEditorSavePayload(buf.readBlockPos(), buf.readVarInt(),
-                                buf.readUtf(64), buf.readUtf(16), buf.readVarInt(), buf.readVarInt()));
+                                buf.readUtf(64), buf.readUtf(16), buf.readVarInt(), buf.readVarInt(),
+                                buf.readUtf(48)));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Opens the client tariff editor prefilled for renaming/repricing an existing offer. */
+    public record TariffEditorOpenPayload(BlockPos terminalPos, String providerName, String offerId,
+                                          String name, int days, int priceCount, String priceLabel)
+            implements CustomPacketPayload {
+        public static final Type<TariffEditorOpenPayload> TYPE = new Type<>(id("tariff_editor_open"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TariffEditorOpenPayload> CODEC =
+                StreamCodec.of(
+                        (RegistryFriendlyByteBuf buf, TariffEditorOpenPayload p) -> {
+                            buf.writeBlockPos(p.terminalPos());
+                            buf.writeUtf(p.providerName(), 128);
+                            buf.writeUtf(p.offerId(), 48);
+                            buf.writeUtf(p.name(), 64);
+                            buf.writeVarInt(p.days());
+                            buf.writeVarInt(p.priceCount());
+                            buf.writeUtf(p.priceLabel(), 128);
+                        },
+                        buf -> new TariffEditorOpenPayload(buf.readBlockPos(), buf.readUtf(128),
+                                buf.readUtf(48), buf.readUtf(64), buf.readVarInt(), buf.readVarInt(),
+                                buf.readUtf(128)));
 
         @Override
         public Type<? extends CustomPacketPayload> type() {

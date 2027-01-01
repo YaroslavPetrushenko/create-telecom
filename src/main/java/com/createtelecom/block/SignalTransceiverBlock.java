@@ -22,8 +22,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
@@ -34,8 +37,16 @@ import javax.annotation.Nullable;
  */
 public class SignalTransceiverBlock extends KineticBlock
         implements IBE<SignalTransceiverBlockEntity>, IWrenchable {
+    public static final EnumProperty<NodeStatus> STATUS = EnumProperty.create("status", NodeStatus.class);
+
     public SignalTransceiverBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(STATUS, NodeStatus.IDLE));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(STATUS);
     }
 
     @Override

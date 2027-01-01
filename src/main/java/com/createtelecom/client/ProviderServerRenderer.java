@@ -1,6 +1,8 @@
 package com.createtelecom.client;
 
 import com.createtelecom.CreateTelecom;
+import com.createtelecom.block.NodeStatus;
+import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.blockentity.ProviderServerBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -24,8 +26,18 @@ public class ProviderServerRenderer implements BlockEntityRenderer<ProviderServe
             CreateTelecom.MODID, "textures/block/provider_server_panel.png");
     private static final ResourceLocation CAP_TEXTURE = ResourceLocation.fromNamespaceAndPath(
             CreateTelecom.MODID, "textures/block/provider_server_casing.png");
-    private static final RenderType SIDE_TYPE = RenderType.entityCutoutNoCull(SIDE_TEXTURE);
     private static final RenderType CAP_TYPE = RenderType.entityCutoutNoCull(CAP_TEXTURE);
+
+    private static RenderType sideType(NodeStatus status) {
+        String suffix = switch (status) {
+            case ACTIVE -> "active";
+            case WARNING -> "warning";
+            case FAULT -> "fault";
+            default -> "idle";
+        };
+        return RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath(
+                CreateTelecom.MODID, "textures/block/provider_server_panel_" + suffix + ".png"));
+    }
 
     public ProviderServerRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -50,7 +62,9 @@ public class ProviderServerRenderer implements BlockEntityRenderer<ProviderServe
         float y0 = 0.0F;
         float y1 = height;
 
-        VertexConsumer side = bufferSource.getBuffer(SIDE_TYPE);
+        NodeStatus status = server.getBlockState().hasProperty(ProviderServerBlock.STATUS)
+                ? server.getBlockState().getValue(ProviderServerBlock.STATUS) : NodeStatus.IDLE;
+        VertexConsumer side = bufferSource.getBuffer(sideType(status));
         drawSide(poseStack, side, x0, y0, z0, x1, y1, z1, packedLight, packedOverlay);
 
         VertexConsumer cap = bufferSource.getBuffer(CAP_TYPE);

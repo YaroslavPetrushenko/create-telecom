@@ -2,6 +2,8 @@ package com.createtelecom.telecom;
 
 import com.createtelecom.blockentity.ProviderTerminalBlockEntity;
 import com.createtelecom.blockentity.ProviderServerBlockEntity;
+import com.createtelecom.blockentity.SignalTransceiverBlockEntity;
+import com.createtelecom.network.BackhaulNetwork;
 import com.createtelecom.network.NetworkSnapshot;
 import com.createtelecom.network.ProviderNetwork;
 import com.createtelecom.network.TelecomPayloads.MessageLine;
@@ -10,6 +12,9 @@ import com.createtelecom.network.TelecomPayloads.PhoneActionPayload;
 import com.createtelecom.network.TelecomPayloads.PhoneScreenPayload;
 import com.createtelecom.network.TelecomPayloads.TerminalActionPayload;
 import com.createtelecom.network.TelecomPayloads.TerminalScreenPayload;
+import com.createtelecom.network.TelecomPayloads.TowerLine;
+import com.createtelecom.network.TelecomPayloads.TowerListPayload;
+import com.createtelecom.network.TelecomPayloads.TariffEditorOpenPayload;
 import com.createtelecom.network.TelecomPayloads.UiNoticePayload;
 import com.createtelecom.network.TelecomPayloads.WifiActionPayload;
 import com.createtelecom.network.TelecomPayloads.WifiNetworkLine;
@@ -38,6 +43,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -447,6 +453,31 @@ public final class TelecomUiService {
             sendStaffScreen(player, payload.pos(), provider);
             return;
         }
+        if ("towers".equals(payload.action())) {
+            if (!provider.canManage(player.getUUID())) {
+                sendNotice(player, "Only the owner or manager can choose the main tower.", true);
+                return;
+            }
+            sendTowerList(player, payload.pos(), provider);
+            return;
+        }
+        if ("edit_tariff".equals(payload.action())) {
+            if (!provider.canManage(player.getUUID())) {
+                sendNotice(player, "Only the owner or manager can edit tariffs.", true);
+                return;
+            }
+            TariffOffer offer = provider.findOffer(parseUuid(payload.offerId()));
+            if (offer == null) {
+                sendNotice(player, "Tariff not found.", true);
+                return;
+            }
+            ItemStack price = offer.getPrice();
+            PacketDistributor.sendToPlayer(player, new TariffEditorOpenPayload(
+                    payload.pos(), provider.getName(), offer.getId().toString(), offer.getName(),
+                    offer.getDurationDays(), price.getCount(),
+                    price.getCount() + " × " + price.getHoverName().getString()));
+            return;
+        }
 
         String notice = "";
         boolean error = false;
@@ -491,6 +522,31 @@ public final class TelecomUiService {
                         provider.getOffers().remove(offer);
                         ProviderSavedData.get(level).setDirty();
                         notice = "Tariff \"" + offer.getName() + "» deleted.";
+                    }
+                }
+            }
+            case "set_tower" -> {
+                if (!provider.canManage(player.getUUID())) {
+                    notice = "Only the owner or manager can choose the main tower.";
+                    error = true;
+                } else {
+                    GlobalPos ref = HomeInternetService.parseRouterKey(payload.offerId());
+                    if (ref == null || !ref.dimension().equals(level.dimension())) {
+                        notice = "Invalid tower reference.";
+                        error = true;
+                    } else if (!level.isLoaded(ref.pos())
+                            || !(level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity)) {
+                        notice = "Transceiver not found.";
+                        error = true;
+                    } else if (!BackhaulNetwork.discover(level, provider).towerPositions().contains(ref.pos())) {
+                        notice = "This transceiver is not connected to the provider network.";
+                        error = true;
+                    } else {
+                        provider.setMainTransceiver(ref.pos(), ref.dimension());
+                        ProviderSavedData.get(level).setDirty();
+                        ProviderNetwork.inspect(level, provider);
+                        notice = "Main tower selected: " + ref.pos().getX() + ", "
+                                + ref.pos().getY() + ", " + ref.pos().getZ() + ".";
                     }
                 }
             }
@@ -669,19 +725,44 @@ public final class TelecomUiService {
             sendNotice(player, "Tariff period: from 1 to 3650 days.", true);
             return;
         }
-        if (payload.inventorySlot() < 0
-                || payload.inventorySlot() >= player.getInventory().items.size()) {
-            sendNotice(player, "Incorrect item-price slot.", true);
-            return;
+        String offerId = payload.offerId() == null ? "" : payload.offerId().trim();
+        boolean editing = !offerId.isEmpty();
+        TariffOffer existing = null;
+        if (editing) {
+            existing = provider.findOffer(parseUuid(offerId));
+            if (existing == null) {
+                sendNotice(player, "Tariff not found.", true);
+                return;
+            }
+            if (existing.getType() != TariffType.MOBILE) {
+                sendNotice(player, "Only mobile tariffs can be edited.", true);
+                return;
+            }
         }
-        ItemStack source = player.getInventory().items.get(payload.inventorySlot());
-        if (source.isEmpty()) {
-            sendNotice(player, "There is no item in the selected slot.", true);
-            return;
-        }
-        if (payload.count() < 1 || payload.count() > source.getMaxStackSize()) {
-            sendNotice(player, "The quantity must be from 1 to " + source.getMaxStackSize() + ".", true);
-            return;
+        ItemStack price;
+        int count = payload.count();
+        if (editing && payload.inventorySlot() < 0) {
+            price = existing.getPrice();
+            if (price.isEmpty()) {
+                sendNotice(player, "The tariff has no price item; choose a new price item.", true);
+                return;
+            }
+        } else {
+            if (payload.inventorySlot() < 0
+                    || payload.inventorySlot() >= player.getInventory().items.size()) {
+                sendNotice(player, "Incorrect item-price slot.", true);
+                return;
+            }
+            ItemStack source = player.getInventory().items.get(payload.inventorySlot());
+            if (source.isEmpty()) {
+                sendNotice(player, "There is no item in the selected slot.", true);
+                return;
+            }
+            if (payload.count() < 1 || payload.count() > source.getMaxStackSize()) {
+                sendNotice(player, "The quantity must be from 1 to " + source.getMaxStackSize() + ".", true);
+                return;
+            }
+            price = source.copyWithCount(payload.count());
         }
         TariffType type;
         try {
@@ -695,12 +776,42 @@ public final class TelecomUiService {
             return;
         }
 
-        ItemStack price = source.copyWithCount(payload.count());
-        provider.addOffer(name, type, price, payload.days());
+        if (editing) {
+            existing.setName(name);
+            existing.setDurationDays(payload.days());
+            existing.setPrice(price);
+        } else {
+            provider.addOffer(name, type, price, payload.days());
+        }
         ProviderSavedData.get(level).setDirty();
         PacketDistributor.sendToPlayer(player, buildTerminalScreen(player, payload.terminalPos(), terminal));
-        sendNotice(player, "Tariff \"" + name + "» created: " + price.getCount()
+        sendNotice(player, editing
+                ? "Tariff \"" + name + "» updated: " + price.getCount() + " × "
+                + price.getHoverName().getString() + " / " + payload.days() + " days"
+                : "Tariff \"" + name + "» created: " + price.getCount()
                 + " × " + price.getHoverName().getString() + " / " + payload.days() + " days", false);
+    }
+
+    private static void sendTowerList(ServerPlayer player, BlockPos terminalPos, ProviderData provider) {
+        ServerLevel level = player.serverLevel();
+        GlobalPos main = provider.getMainTransceiver();
+        List<BlockPos> towers = new ArrayList<>(BackhaulNetwork.discover(level, provider).towerPositions());
+        towers.sort(Comparator
+                .comparingInt((BlockPos p) -> main != null && main.dimension().equals(level.dimension())
+                        && main.pos().equals(p) ? 0 : 1)
+                .thenComparingInt(BlockPos::getY)
+                .thenComparingInt(BlockPos::getX)
+                .thenComparingInt(BlockPos::getZ));
+        List<TowerLine> lines = new ArrayList<>();
+        for (int i = 0; i < towers.size() && i < 16; i++) {
+            BlockPos pos = towers.get(i);
+            boolean selected = main != null && main.dimension().equals(level.dimension())
+                    && main.pos().equals(pos);
+            lines.add(new TowerLine(HomeInternetService.routerKey(level, pos),
+                    pos.getX() + ", " + pos.getY() + ", " + pos.getZ()
+                            + (selected ? "   [main tower]" : ""), selected));
+        }
+        PacketDistributor.sendToPlayer(player, new TowerListPayload(terminalPos, List.copyOf(lines)));
     }
 
     private static UUID parseUuid(String value) {

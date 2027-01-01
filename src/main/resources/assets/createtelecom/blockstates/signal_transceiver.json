@@ -1,1 +1,16 @@
-{"variants":{"":{"model":"createtelecom:block/signal_transceiver"}}}
+{
+  "variants": {
+    "status=active": {
+      "model": "createtelecom:block/signal_transceiver_active"
+    },
+    "status=fault": {
+      "model": "createtelecom:block/signal_transceiver_fault"
+    },
+    "status=idle": {
+      "model": "createtelecom:block/signal_transceiver_idle"
+    },
+    "status=warning": {
+      "model": "createtelecom:block/signal_transceiver_warning"
+    }
+  }
+}

@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -37,15 +38,17 @@ public class ProviderServerBlock extends KineticBlock
         implements IBE<ProviderServerBlockEntity>, IWrenchable {
     /** True only while the server is alone, so the standalone model can show its front panel. */
     public static final BooleanProperty STANDALONE = BooleanProperty.create("standalone");
+    public static final EnumProperty<NodeStatus> STATUS = EnumProperty.create("status", NodeStatus.class);
 
     public ProviderServerBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(STANDALONE, true));
+        registerDefaultState(defaultBlockState().setValue(STANDALONE, true)
+                .setValue(STATUS, NodeStatus.IDLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(STANDALONE);
+        builder.add(STANDALONE, STATUS);
     }
 
     @Override

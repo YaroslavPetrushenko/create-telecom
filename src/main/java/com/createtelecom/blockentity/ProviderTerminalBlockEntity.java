@@ -1,5 +1,7 @@
 package com.createtelecom.blockentity;
 
+import com.createtelecom.block.NodeStatus;
+import com.createtelecom.block.ProviderTerminalBlock;
 import com.createtelecom.registry.ModBlockEntities;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -36,16 +38,35 @@ public class ProviderTerminalBlockEntity extends KineticBlockEntity {
     }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (getLevel() == null || getLevel().isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        if (!state.hasProperty(ProviderTerminalBlock.STATUS)) {
+            return;
+        }
+        NodeStatus status = isOverStressed() ? NodeStatus.WARNING
+                : Math.abs(getSpeed()) > 1.0e-4F ? NodeStatus.ACTIVE : NodeStatus.IDLE;
+        if (state.getValue(ProviderTerminalBlock.STATUS) != status) {
+            getLevel().setBlock(worldPosition,
+                    state.setValue(ProviderTerminalBlock.STATUS, status), 3);
+        }
+    }
+
+    @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
     }
 
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-        tooltip.add(Component.literal("Provider terminal").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal(providerId == null ? "Provider: not linked" : "Provider: linked")
+        tooltip.add(Component.translatable("goggle.createtelecom.title_terminal").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.translatable(providerId == null
+                        ? "goggle.createtelecom.provider_unlinked" : "goggle.createtelecom.provider_linked")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("We need rotation from below and the server close.").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("goggle.createtelecom.terminal_hint").withStyle(ChatFormatting.GRAY));
         return true;
     }
 

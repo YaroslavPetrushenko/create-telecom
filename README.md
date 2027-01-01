@@ -47,6 +47,9 @@ one shared casing texture.*
 - Every provider has an owner, managers, staff, mobile tariffs, a cash desk and statistics.
 - Owners create and remove mobile tariffs in the terminal: choose an item price,
   name, duration and amount.
+- Tariffs can be renamed, repriced or re-timed in place from the terminal (`E`
+  next to an offer), and the owner/manager can choose the main tower from the
+  connected transceivers (`Main tower...`).
 - Purchases move items from the buyer's inventory into the provider's cash desk.
 - Provider stats show active users, queued messages, load, traffic and server state.
 
@@ -110,6 +113,10 @@ one shared casing texture.*
   rotates with it, and sneak-wrench picks up blocks.
 - **Create goggles:** terminal, server and transceiver report provider/kinetic state
   through the goggle overlay.
+- **Ponder:** terminal, server and transceiver have Ponder storyboards and a
+  Create: Telecom tag; goggle lines are localised in English and Russian.
+- **Status lights:** terminal, server and transceiver show idle / active /
+  warning / fault status with small LEDs built from the author's palette.
 - Per-hit power, capacity, load, overload, failure and manual restart are tracked
   for the whole server group.
 - Balance — RPM, range, capacity, load weights, overload timer and Wi-Fi radius —
@@ -119,7 +126,8 @@ one shared casing texture.*
 
 - **Router** connects to a provider network over fibre and broadcasts Wi-Fi.
 - SSID, password and per-router Wi-Fi radius are configured right in the router screen
-  (owner and co-owners); co-owners can be managed by command.
+  (owner and co-owners); the owner can also add or remove co-owners directly in
+  that screen.
 - The phone's Wi-Fi app scans nearby networks, shows SSID, signal, lock and connected
   state, accepts the password for locked networks and remembers the chosen router.
   Connected phones show the network name in Settings and can exchange messages even
