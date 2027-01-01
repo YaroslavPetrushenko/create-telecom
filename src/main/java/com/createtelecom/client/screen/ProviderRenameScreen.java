@@ -65,6 +65,11 @@ public class ProviderRenameScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // Own background is drawn in render(); keep widgets above the panel.
+    }
+
+    @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fillGradient(0, 0, this.width, this.height, 0xA0000000, 0xC0000000);
         PhoneScreen.roundRect(graphics, left, top, panelWidth, 94, 8, 0xF21A1D22);

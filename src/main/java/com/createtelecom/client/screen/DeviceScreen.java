@@ -246,6 +246,13 @@ public class DeviceScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /** This screen paints its own desktop/device background before widgets. */
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        // No-op: super.render() must not paint the default Minecraft overlay
+        // on top of the custom panel and text drawn below.
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         boolean computer = isComputer();
