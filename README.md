@@ -85,7 +85,7 @@ one shared casing texture.*
   A thin cable is stretched between the points and sags naturally. Left-click it
   (or right-click it with an empty hand) to cut it; it drops one cable item.
 - Either cable can be anchored to **any telecom network block** (server,
-  transceiver, router, network switch or fibre pole). **Data Cable** carries the
+  transceiver, router, network switch, fibre pole or home computer). **Data Cable** carries the
   provider's server backbone, while **Fibre Cable** carries tower backhaul and
   home internet.
 - Adjacent telecom blocks are **not** linked automatically: reachability follows
@@ -137,7 +137,9 @@ one shared casing texture.*
   state, accepts the password for locked networks and remembers the chosen router.
   Connected phones show the network name in Settings and can exchange messages even
   without a mobile tariff; connection state updates live when you return to the phone.
-- **Home Computer** is a Wi-Fi client with `small`, `medium` and `heavy` downloads that add provider load.
+- **Home Computer** is a laptop that reaches its owner's router either over
+  **Wi‑Fi** or through **a cable** (directly or through switches/fibre poles).
+  It has `small`, `medium` and `heavy` downloads that add provider load.
 
 ### 🖥️ Screens
 
@@ -179,7 +181,7 @@ one shared casing texture.*
 | 🔀 **Network Switch** `network_switch` | Branching and routing node for stretched data cables. |
 | 🪵 **Fibre Pole** `fiber_pole` | Support and routing point for overhead fibre. |
 | 📶 **Home Router** `router` | Fibre endpoint and Wi-Fi access point for phones and home computers. |
-| 💻 **Home Computer** `home_computer` | Wi-Fi client with network status, speed test and traffic-generating downloads. |
+| 💻 **Home Computer** `home_computer` | Laptop client: Wi-Fi or cabled Ethernet, network status, speed test and traffic-generating downloads. |
 
 ## 🎒 Items and recipes
 

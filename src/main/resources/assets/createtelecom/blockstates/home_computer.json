@@ -1,8 +1,19 @@
 {
   "variants": {
-    "facing=south": {"model": "createtelecom:block/home_computer"},
-    "facing=west": {"model": "createtelecom:block/home_computer", "y": 90},
-    "facing=north": {"model": "createtelecom:block/home_computer", "y": 180},
-    "facing=east": {"model": "createtelecom:block/home_computer", "y": 270}
+    "facing=south": {
+      "model": "createtelecom:block/home_computer_empty"
+    },
+    "facing=west": {
+      "model": "createtelecom:block/home_computer_empty",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "createtelecom:block/home_computer_empty",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "createtelecom:block/home_computer_empty",
+      "y": 270
+    }
   }
 }

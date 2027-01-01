@@ -30,6 +30,8 @@ public final class ClientModelEvents {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.PROVIDER_SERVER.get(),
                 ProviderServerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HOME_COMPUTER.get(),
+                HomeComputerRenderer::new);
         event.registerEntityRenderer(ModEntities.CABLE_SPAN.get(), CableSpanRenderer::new);
     }
 }

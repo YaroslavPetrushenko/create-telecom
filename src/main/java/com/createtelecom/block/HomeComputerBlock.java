@@ -38,14 +38,11 @@ import javax.annotation.Nullable;
 public class HomeComputerBlock extends Block implements IBE<HomeComputerBlockEntity>, IWrenchable {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    /** Approximate shape of the retro terminal model (rotates with FACING). */
+    /** Laptop footprint and tilted screen from the supplied PC.json model. */
     private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(2, 0, 1.5, 14, 1.2, 8.0),         // brass keyboard tray
-            Block.box(4.5, 0, 9.5, 11.5, 2.0, 13.0),    // monitor stand
-            Block.box(3, 2, 8, 13, 12, 13.5),           // wooden monitor shell
-            Block.box(3.8, 3.8, 13.5, 12.2, 10.4, 13.9), // CRT screen panel
-            Block.box(4.0, 12, 9.0, 5.4, 12.8, 10.4),   // aerial base
-            Block.box(4.05, 12.8, 9.05, 5.35, 16.0, 10.35)); // aerial rod and tip
+            Block.box(2, 0, 3, 14, 1, 11),      // laptop base / keyboard
+            Block.box(2, 0.2, 0, 14, 5, 2.4),   // lower tilted lid
+            Block.box(2, 4.5, 0, 14, 9, 2.0));  // upper tilted lid
 
     public HomeComputerBlock(Properties properties) {
         super(properties);

@@ -1,8 +1,12 @@
 package com.createtelecom.telecom;
 
+import com.createtelecom.block.FiberPoleBlock;
+import com.createtelecom.block.NetworkSwitchBlock;
+import com.createtelecom.block.RouterBlock;
 import com.createtelecom.registry.ModDataComponents;
 import com.createtelecom.blockentity.HomeComputerBlockEntity;
 import com.createtelecom.blockentity.RouterBlockEntity;
+import com.createtelecom.entity.CableSpanEntity;
 import com.createtelecom.network.BackhaulNetwork;
 import com.createtelecom.network.NetworkSnapshot;
 import com.createtelecom.network.ProviderNetwork;
@@ -23,11 +27,14 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -212,6 +219,53 @@ public final class HomeInternetService {
     }
 
     /**
+     * Wired Ethernet connection of a home computer: follow cable spans (through
+     * switches and poles) to a usable router owned by the computer's owner.
+     */
+    public static WifiInfo findWired(ServerLevel level, BlockPos computerPos, UUID owner) {
+        if (owner == null) {
+            return WifiInfo.NONE;
+        }
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        queue.add(computerPos);
+        visited.add(computerPos);
+        while (!queue.isEmpty()) {
+            BlockPos current = queue.poll();
+            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current)) {
+                BlockPos other = span.otherBlock(current);
+                if (other == null || !level.isLoaded(other) || !visited.add(other)) {
+                    continue;
+                }
+                BlockState state = level.getBlockState(other);
+                if (state.getBlock() instanceof NetworkSwitchBlock
+                        || state.getBlock() instanceof FiberPoleBlock) {
+                    queue.add(other);
+                } else if (state.getBlock() instanceof RouterBlock
+                        && level.getBlockEntity(other) instanceof RouterBlockEntity router
+                        && owner.equals(router.getOwner())) {
+                    resolveRouterProvider(level, other, router);
+                    if (isRouterUsable(level, GlobalPos.of(level.dimension(), other), router,
+                            level.getGameTime())) {
+                        return new WifiInfo(true, other, router.getProviderId(), router.getNetworkName());
+                    }
+                }
+            }
+        }
+        return WifiInfo.NONE;
+    }
+
+    /** Cable first, then Wi-Fi: how a home computer reaches its router. */
+    public static WifiInfo findComputerConnection(ServerLevel level, BlockPos computerPos, UUID owner) {
+        WifiInfo wired = findWired(level, computerPos, owner);
+        if (wired.connected()) {
+            return wired;
+        }
+        return findWifi(level, computerPos.getX() + 0.5D, computerPos.getY() + 0.5D,
+                computerPos.getZ() + 0.5D, owner);
+    }
+
+    /**
      * The Wi-Fi network a phone is explicitly connected to (chosen by the
      * player from the scan list and saved in phone data).
      */
@@ -303,9 +357,7 @@ public final class HomeInternetService {
         if (profile == null) {
             return BillingService.Result.fail("Load profile: small, medium or heavy.");
         }
-        WifiInfo wifi = findWifi(level, computer.getBlockPos().getX() + 0.5D,
-                computer.getBlockPos().getY() + 0.5D, computer.getBlockPos().getZ() + 0.5D,
-                computer.getOwner());
+        WifiInfo wifi = findComputerConnection(level, computer.getBlockPos(), computer.getOwner());
         if (!wifi.connected()) {
             return BillingService.Result.fail("No Wi-Fi: requires an active home router and fiber optics.");
         }
@@ -330,9 +382,7 @@ public final class HomeInternetService {
             if (!(be instanceof HomeComputerBlockEntity computer) || !computer.isDownloading()) {
                 continue;
             }
-            WifiInfo wifi = findWifi(level,
-                    ref.pos().getX() + 0.5D, ref.pos().getY() + 0.5D, ref.pos().getZ() + 0.5D,
-                    computer.getOwner());
+            WifiInfo wifi = findComputerConnection(level, ref.pos(), computer.getOwner());
             if (!wifi.connected() || !wifi.providerId().equals(computer.getTrafficProviderId())) {
                 computer.stopDownload();
                 continue;

@@ -20,6 +20,13 @@ remaining work in [TODO.md](TODO.md).
   retro terminal with brass keyboard, CRT Wi-Fi screen and antenna. Generated
   by `art-source/blocks/generate_block_art.py`; both blocks have matching
   `VoxelShape`s and `home_computer` has a horizontal `FACING`.
+
+The home computer was replaced with the author's `PC.json` laptop model and
+`pc.png`/`pc2.png` 32×32 sheets. A block entity renderer draws the two slabs
+with the exact 75° screen hinge (the item model uses the steepest
+vanilla-allowed 45°). The laptop connects to its owner's usable router either
+through a cable span (switches and fibre poles relay) or inside Wi-Fi range;
+cable is tried first.
 - **Phone and SIM art:** the author's Blockbench boxes are converted into 3D
   Java item models (elements + display transforms). The phone keeps the 6×10×2
   box with a Create-style 32×32 atlas (brass frame, dark slate screen with teal

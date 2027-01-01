@@ -1,1 +1,3 @@
-{"parent":"createtelecom:block/home_computer"}
+{
+  "parent": "createtelecom:block/home_computer_display"
+}

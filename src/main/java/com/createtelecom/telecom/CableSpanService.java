@@ -1,6 +1,7 @@
 package com.createtelecom.telecom;
 
 import com.createtelecom.block.FiberPoleBlock;
+import com.createtelecom.block.HomeComputerBlock;
 import com.createtelecom.block.NetworkSwitchBlock;
 import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.block.RouterBlock;
@@ -146,7 +147,8 @@ public final class CableSpanService {
                 || state.getBlock() instanceof SignalTransceiverBlock
                 || state.getBlock() instanceof RouterBlock
                 || state.getBlock() instanceof NetworkSwitchBlock
-                || state.getBlock() instanceof FiberPoleBlock;
+                || state.getBlock() instanceof FiberPoleBlock
+                || state.getBlock() instanceof HomeComputerBlock;
     }
 
     /** Passive relay blocks have no block entity; remember them for chunk loading. */

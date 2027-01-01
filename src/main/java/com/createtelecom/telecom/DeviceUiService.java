@@ -157,13 +157,20 @@ public final class DeviceUiService {
                                                       HomeComputerBlockEntity computer) {
         List<String> lines = new ArrayList<>();
         lines.add("Owner: " + playerName(level.getServer(), computer.getOwner()));
-        HomeInternetService.WifiInfo wifi = HomeInternetService.findWifi(level,
-                pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, computer.getOwner());
-        if (wifi.connected()) {
+        HomeInternetService.WifiInfo wired = HomeInternetService.findWired(level, pos, computer.getOwner());
+        HomeInternetService.WifiInfo wifi = wired.connected() ? wired
+                : HomeInternetService.findWifi(level, pos.getX() + 0.5D, pos.getY() + 0.5D,
+                        pos.getZ() + 0.5D, computer.getOwner());
+        if (wired.connected()) {
+            ProviderData provider = ProviderSavedData.get(level).getProvider(wired.providerId());
+            lines.add("Ethernet: connected by cable, "
+                    + (provider == null ? "?" : provider.getName()) + " (" + wired.ssid() + ")");
+        } else if (wifi.connected()) {
             ProviderData provider = ProviderSavedData.get(level).getProvider(wifi.providerId());
             lines.add("Wi-Fi: connected, " + (provider == null ? "?" : provider.getName()));
         } else {
-            lines.add("Wi-Fi: no active home router.");
+            lines.add("Network: no cable to your router and no Wi-Fi signal.");
+            lines.add("Connect a cable to your router or move into Wi-Fi range.");
         }
         if (computer.isDownloading()) {
             int total = Math.max(1, computer.getTotalTicks());
