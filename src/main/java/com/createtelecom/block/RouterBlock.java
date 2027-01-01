@@ -129,6 +129,8 @@ public class RouterBlock extends Block implements IBE<RouterBlockEntity>, IWrenc
         if (level instanceof ServerLevel serverLevel && !state.is(newState.getBlock())) {
             ProviderSavedData.get(serverLevel).unregisterRouter(
                     GlobalPos.of(serverLevel.dimension(), pos));
+            com.createtelecom.telecom.HomeInternetService.disconnectPhones(
+                    serverLevel.getServer(), com.createtelecom.telecom.HomeInternetService.routerKey(serverLevel, pos));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
     }

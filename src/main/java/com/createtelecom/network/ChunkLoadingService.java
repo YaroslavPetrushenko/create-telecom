@@ -56,6 +56,19 @@ public final class ChunkLoadingService {
             for (GlobalPos serverPos : provider.getServers()) {
                 addDesired(desired, serverPos);
             }
+            // Wi-Fi and home-internet endpoints, plus passive cable relays.
+            for (GlobalPos routerPos : savedData.getRouters()) {
+                addDesired(desired, routerPos);
+            }
+            for (GlobalPos computerPos : savedData.getComputers()) {
+                addDesired(desired, computerPos);
+            }
+            for (GlobalPos switchPos : savedData.getSwitches()) {
+                addDesired(desired, switchPos);
+            }
+            for (GlobalPos polePos : savedData.getPoles()) {
+                addDesired(desired, polePos);
+            }
             // Every placed transceiver can become a wireless hop for a provider.
             for (GlobalPos tower : savedData.getTransceivers()) {
                 addDesired(desired, tower);

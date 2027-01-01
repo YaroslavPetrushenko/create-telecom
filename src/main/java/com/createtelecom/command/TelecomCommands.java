@@ -198,15 +198,8 @@ public final class TelecomCommands {
             throw NO_TOWER.create();
         }
 
-        GlobalPos old = provider.getMainTransceiver();
-        if (old != null && old.dimension().equals(player.level().dimension())
-                && !old.pos().equals(pos) && player.level().isLoaded(old.pos())
-                && player.level().getBlockEntity(old.pos()) instanceof SignalTransceiverBlockEntity oldTower) {
-            oldTower.setMainTower(false);
-        }
-        provider.setMainTransceiver(pos, player.level().dimension());
-        tower.setMainTower(true);
-        ProviderSavedData.get(player.serverLevel()).setDirty();
+        ProviderNetwork.setMainTower(player.serverLevel(), provider,
+                GlobalPos.of(player.level().dimension(), pos));
         source.sendSuccess(() -> Component.literal("The main emitter is assigned: "
                 + pos.getX() + ", " + pos.getY() + ", " + pos.getZ()), true);
         return 1;

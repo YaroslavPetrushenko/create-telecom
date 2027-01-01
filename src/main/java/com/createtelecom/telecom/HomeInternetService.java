@@ -1,5 +1,6 @@
 package com.createtelecom.telecom;
 
+import com.createtelecom.registry.ModDataComponents;
 import com.createtelecom.blockentity.HomeComputerBlockEntity;
 import com.createtelecom.blockentity.RouterBlockEntity;
 import com.createtelecom.network.BackhaulNetwork;
@@ -67,6 +68,36 @@ public final class HomeInternetService {
 
     public static String routerKey(ServerLevel level, BlockPos pos) {
         return level.dimension().location() + "@" + pos.asLong();
+    }
+
+    /**
+     * Forgets a router on every online player's phone. Called when the Wi-Fi
+     * name/password changes or the router is removed, so the phone must
+     * authenticate again instead of silently reconnecting.
+     */
+    public static void disconnectPhones(MinecraftServer server, String routerKey) {
+        if (server == null || routerKey == null || routerKey.isBlank()) {
+            return;
+        }
+        for (ServerPlayer online : server.getPlayerList().getPlayers()) {
+            java.util.List<net.minecraft.world.item.ItemStack> stacks =
+                    new ArrayList<>(online.getInventory().items);
+            stacks.add(online.getOffhandItem());
+            boolean changed = false;
+            for (net.minecraft.world.item.ItemStack stack : stacks) {
+                if (!(stack.getItem() instanceof com.createtelecom.item.PhoneItem)) {
+                    continue;
+                }
+                PhoneData data = PhoneInventory.phoneData(stack);
+                if (routerKey.equals(data.wifiRouter())) {
+                    stack.set(ModDataComponents.PHONE_DATA.get(), data.withWifiRouter(""));
+                    changed = true;
+                }
+            }
+            if (changed) {
+                online.getInventory().setChanged();
+            }
+        }
     }
 
     public static GlobalPos parseRouterKey(String key) {

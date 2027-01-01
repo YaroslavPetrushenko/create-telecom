@@ -322,9 +322,14 @@ public final class DeviceUiService {
             notice = "The Wi-Fi network name cannot be empty.";
             error = true;
         } else {
+            String oldName = router.getNetworkName();
+            String oldPassword = router.getPassword();
             router.setNetworkName(payload.ssid().trim());
             router.setPassword(payload.password().trim());
             router.setWifiRadius(Math.max(1, Math.min(256, payload.radius())));
+            if (!oldName.equals(router.getNetworkName()) || !oldPassword.equals(router.getPassword())) {
+                HomeInternetService.disconnectPhones(player.server, HomeInternetService.routerKey(level, pos));
+            }
             notice = "Wi-Fi saved: \"" + router.getNetworkName() + "\", radius "
                     + router.getWifiRadius() + " blocks, "
                     + (router.getPassword().isEmpty() ? "open network." : "password protected.");
@@ -335,4 +340,5 @@ public final class DeviceUiService {
         }
         sendNotice(player, notice, error);
     }
+
 }

@@ -9,6 +9,7 @@ public record NetworkSnapshot(Code code, List<GlobalPos> servers, double load, d
     public enum Code {
         ONLINE("network.createtelecom.online"),
         NO_MAIN_TOWER("network.createtelecom.no_main_tower"),
+        MAIN_TOWER_UNAVAILABLE("network.createtelecom.main_tower_unavailable"),
         NO_SERVERS("network.createtelecom.no_servers"),
         SERVER_DISCONNECTED("network.createtelecom.server_disconnected"),
         SERVER_UNLOADED("network.createtelecom.server_unloaded"),

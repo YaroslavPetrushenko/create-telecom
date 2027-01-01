@@ -35,6 +35,8 @@ public final class ProviderSavedData extends SavedData {
     private long nextMessageId = 1L;
     private final Set<GlobalPos> routers = new java.util.LinkedHashSet<>();
     private final Set<GlobalPos> computers = new java.util.LinkedHashSet<>();
+    private final Set<GlobalPos> switches = new java.util.LinkedHashSet<>();
+    private final Set<GlobalPos> poles = new java.util.LinkedHashSet<>();
     /** All placed transceivers are candidates for wireless backhaul discovery. */
     private final Set<GlobalPos> transceivers = new java.util.LinkedHashSet<>();
 
@@ -123,6 +125,14 @@ public final class ProviderSavedData extends SavedData {
         return computers;
     }
 
+    public Set<GlobalPos> getSwitches() {
+        return switches;
+    }
+
+    public Set<GlobalPos> getPoles() {
+        return poles;
+    }
+
     public Set<GlobalPos> getTransceivers() {
         return transceivers;
     }
@@ -151,6 +161,30 @@ public final class ProviderSavedData extends SavedData {
         }
     }
 
+    public void registerSwitch(GlobalPos pos) {
+        if (switches.add(pos)) {
+            setDirty();
+        }
+    }
+
+    public void unregisterSwitch(GlobalPos pos) {
+        if (switches.remove(pos)) {
+            setDirty();
+        }
+    }
+
+    public void registerPole(GlobalPos pos) {
+        if (poles.add(pos)) {
+            setDirty();
+        }
+    }
+
+    public void unregisterPole(GlobalPos pos) {
+        if (poles.remove(pos)) {
+            setDirty();
+        }
+    }
+
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putLong("NextPhoneNumber", nextPhoneNumber);
@@ -167,6 +201,8 @@ public final class ProviderSavedData extends SavedData {
         tag.put("Messages", messageList);
         tag.put("Routers", savePositions(routers));
         tag.put("Computers", savePositions(computers));
+        tag.put("Switches", savePositions(switches));
+        tag.put("Poles", savePositions(poles));
         tag.put("Transceivers", savePositions(transceivers));
         return tag;
     }
@@ -194,6 +230,18 @@ public final class ProviderSavedData extends SavedData {
             GlobalPos pos = ProviderData.loadGlobalPos((CompoundTag) entry);
             if (pos != null) {
                 data.computers.add(pos);
+            }
+        }
+        for (var entry : tag.getList("Switches", Tag.TAG_COMPOUND)) {
+            GlobalPos pos = ProviderData.loadGlobalPos((CompoundTag) entry);
+            if (pos != null) {
+                data.switches.add(pos);
+            }
+        }
+        for (var entry : tag.getList("Poles", Tag.TAG_COMPOUND)) {
+            GlobalPos pos = ProviderData.loadGlobalPos((CompoundTag) entry);
+            if (pos != null) {
+                data.poles.add(pos);
             }
         }
         for (var entry : tag.getList("Transceivers", Tag.TAG_COMPOUND)) {

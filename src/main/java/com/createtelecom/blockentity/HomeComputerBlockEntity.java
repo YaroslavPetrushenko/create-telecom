@@ -1,10 +1,13 @@
 package com.createtelecom.blockentity;
 
+import com.createtelecom.provider.ProviderSavedData;
 import com.createtelecom.registry.ModBlockEntities;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,6 +35,16 @@ public class HomeComputerBlockEntity extends SmartBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level instanceof ServerLevel serverLevel) {
+            // Self-heal the registration for computers loaded from older saves.
+            ProviderSavedData.get(serverLevel).registerComputer(
+                    GlobalPos.of(serverLevel.dimension(), worldPosition));
+        }
     }
 
     public UUID getOwner() {

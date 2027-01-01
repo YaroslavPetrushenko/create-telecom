@@ -6,8 +6,10 @@ import com.createtelecom.block.ProviderServerBlock;
 import com.createtelecom.block.RouterBlock;
 import com.createtelecom.block.SignalTransceiverBlock;
 import com.createtelecom.entity.CableSpanEntity;
+import com.createtelecom.provider.ProviderSavedData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -51,6 +53,7 @@ public final class CableSpanService {
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
+        registerPassiveEndpoint(level, clickedPos);
         long now = System.currentTimeMillis();
         Pending pending = PENDING.get(player.getUUID());
 
@@ -68,6 +71,13 @@ public final class CableSpanService {
                     .withStyle(ChatFormatting.AQUA), true);
             return;
         }
+        if (pending.blockPos().equals(clickedPos)) {
+            // Cancelling must work regardless of the cable type currently held.
+            PENDING.remove(player.getUUID());
+            player.displayClientMessage(Component.literal("Cable anchor cleared.")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
         if (pending.kind() != kind) {
             player.displayClientMessage(Component.literal(
                     "The first anchor is for a different cable type. Right-click the same block to cancel.")
@@ -81,16 +91,17 @@ public final class CableSpanService {
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
-        if (pending.blockPos().equals(clickedPos)) {
-            PENDING.remove(player.getUUID());
-            player.displayClientMessage(Component.literal("Cable anchor cleared.")
-                    .withStyle(ChatFormatting.GRAY), true);
-            return;
-        }
         if (!level.isLoaded(pending.blockPos())) {
             PENDING.remove(player.getUUID());
             player.displayClientMessage(Component.literal(
                     "The first anchor is no longer loaded; anchor cleared.")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        if (!isValidEndpoint(level, pending.blockPos())) {
+            PENDING.remove(player.getUUID());
+            player.displayClientMessage(Component.literal(
+                    "The first anchor block is gone; anchor cleared.")
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
@@ -110,6 +121,7 @@ public final class CableSpanService {
 
         CableSpanEntity span = CableSpanEntity.create(level, kind, pending.point(), clickedPoint,
                 pending.blockPos(), clickedPos.immutable());
+        registerPassiveEndpoint(level, pending.blockPos());
         level.addFreshEntity(span);
         PENDING.remove(player.getUUID());
         if (!player.getAbilities().instabuild) {
@@ -132,5 +144,16 @@ public final class CableSpanService {
                 || state.getBlock() instanceof RouterBlock
                 || state.getBlock() instanceof NetworkSwitchBlock
                 || state.getBlock() instanceof FiberPoleBlock;
+    }
+
+    /** Passive relay blocks have no block entity; remember them for chunk loading. */
+    private static void registerPassiveEndpoint(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        ProviderSavedData data = ProviderSavedData.get(level);
+        if (state.getBlock() instanceof NetworkSwitchBlock) {
+            data.registerSwitch(GlobalPos.of(level.dimension(), pos.immutable()));
+        } else if (state.getBlock() instanceof FiberPoleBlock) {
+            data.registerPole(GlobalPos.of(level.dimension(), pos.immutable()));
+        }
     }
 }

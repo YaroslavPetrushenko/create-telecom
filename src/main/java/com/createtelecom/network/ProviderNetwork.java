@@ -49,6 +49,7 @@ public final class ProviderNetwork {
 
     public static NetworkSnapshot inspect(ServerLevel anyLevel, ProviderData provider) {
         GlobalPos mainRef = provider.getMainTransceiver();
+        boolean autoDiscover = mainRef == null;
         MinecraftServer server = anyLevel.getServer();
         ServerLevel level = mainRef == null ? null : server.getLevel(mainRef.dimension());
         SignalTransceiverBlockEntity mainTower = null;
@@ -57,20 +58,27 @@ public final class ProviderNetwork {
             mainTower = tower;
         }
         if (mainTower == null) {
-            // The terminal used to be the only way to assign a tower via a
-            // command. Discover the wired tower automatically instead, so a
-            // normally built terminal + server + transceiver starts working
-            // without any chat commands.
-            mainRef = discoverMainTower(anyLevel, provider);
+            if (!autoDiscover) {
+                // A previously chosen main tower is unloaded or missing. Never
+                // silently replace it with another transceiver; wait for its
+                // chunk to load or for the owner to pick a new tower.
+                return NetworkSnapshot.down(NetworkSnapshot.Code.MAIN_TOWER_UNAVAILABLE);
+            }
+            // No tower was ever assigned: discover the wired tower
+            // automatically, so a normally built terminal + server +
+            // transceiver starts working without any chat commands.
+            mainRef = discoverMainTower(server, provider);
             if (mainRef == null) {
                 return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
             }
-            level = anyLevel;
-            if (!(level.getBlockEntity(mainRef.pos()) instanceof SignalTransceiverBlockEntity tower)) {
+            level = server.getLevel(mainRef.dimension());
+            if (level == null || !level.isLoaded(mainRef.pos())
+                    || !(level.getBlockEntity(mainRef.pos()) instanceof SignalTransceiverBlockEntity tower)) {
                 return NetworkSnapshot.down(NetworkSnapshot.Code.NO_MAIN_TOWER);
             }
             mainTower = tower;
         }
+        ProviderSavedData mainData = ProviderSavedData.get(level);
         if (!mainTower.isMainTower()) {
             mainTower.setMainTower(true);
         }
@@ -91,7 +99,7 @@ public final class ProviderNetwork {
             }
         }
 
-        ProviderSavedData savedData = ProviderSavedData.get(level);
+        ProviderSavedData savedData = mainData;
         boolean changed = !registered.equals(provider.getServers());
         for (BlockPos pos : reachableServers) {
             GlobalPos ref = GlobalPos.of(mainRef.dimension(), pos);
@@ -179,45 +187,88 @@ public final class ProviderNetwork {
      * touched by one of this provider's terminals. Used only when no main
      * tower has been assigned yet.
      */
-    private static GlobalPos discoverMainTower(ServerLevel level, ProviderData provider) {
-        ProviderSavedData savedData = ProviderSavedData.get(level);
+    private static GlobalPos discoverMainTower(MinecraftServer server, ProviderData provider) {
+        ProviderSavedData savedData = ProviderSavedData.get(server.overworld());
         for (GlobalPos ref : savedData.getTransceivers()) {
-            if (!ref.dimension().equals(level.dimension()) || !level.isLoaded(ref.pos())) {
+            ServerLevel refLevel = server.getLevel(ref.dimension());
+            if (refLevel == null || !refLevel.isLoaded(ref.pos())) {
                 continue;
             }
-            if (!(level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity tower)) {
-                continue;
+            if (isWiredTowerForProvider(refLevel, provider, ref.pos())) {
+                provider.setMainTransceiver(ref.pos(), ref.dimension());
+                savedData.setDirty();
+                return ref;
             }
-            Set<BlockPos> servers = findReachableServers(level, ref.pos());
-            if (servers.isEmpty()) {
-                continue;
-            }
-            boolean attachedToProvider = false;
-            for (BlockPos serverPos : servers) {
-                if (!level.isLoaded(serverPos)) {
-                    continue;
-                }
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    if (level.getBlockEntity(serverPos.relative(direction))
-                            instanceof ProviderTerminalBlockEntity terminal
-                            && provider.getId().equals(terminal.getProviderId())) {
-                        attachedToProvider = true;
-                        break;
-                    }
-                }
-                if (attachedToProvider) {
-                    break;
-                }
-            }
-            if (!attachedToProvider) {
-                continue;
-            }
-            provider.setMainTransceiver(ref.pos(), level.dimension());
-            savedData.setDirty();
-            tower.setMainTower(true);
-            return ref;
         }
         return null;
+    }
+
+    /**
+     * All loaded transceivers in {@code level} whose data-cable network reaches
+     * a provider server (or a server next to one of this provider's terminals).
+     * These are valid main-tower choices even when the old main tower is gone.
+     */
+    public static Set<BlockPos> wiredTowerCandidates(ServerLevel level, ProviderData provider) {
+        LinkedHashSet<BlockPos> result = new LinkedHashSet<>();
+        for (GlobalPos ref : ProviderSavedData.get(level).getTransceivers()) {
+            if (ref.dimension().equals(level.dimension()) && level.isLoaded(ref.pos())
+                    && isWiredTowerForProvider(level, provider, ref.pos())) {
+                result.add(ref.pos());
+            }
+        }
+        return result;
+    }
+
+    private static boolean isWiredTowerForProvider(ServerLevel level, ProviderData provider,
+                                                   BlockPos towerPos) {
+        if (!level.isLoaded(towerPos)
+                || !(level.getBlockEntity(towerPos) instanceof SignalTransceiverBlockEntity)) {
+            return false;
+        }
+        Set<BlockPos> servers = findReachableServers(level, towerPos);
+        if (servers.isEmpty()) {
+            return false;
+        }
+        for (BlockPos serverPos : servers) {
+            if (!level.isLoaded(serverPos)) {
+                continue;
+            }
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                if (level.getBlockEntity(serverPos.relative(direction))
+                        instanceof ProviderTerminalBlockEntity terminal
+                        && provider.getId().equals(terminal.getProviderId())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Selects the main transceiver and keeps the "Main tower" flag in sync on
+     * every loaded transceiver. Used by commands, the terminal GUI and automatic
+     * discovery.
+     */
+    public static void setMainTower(ServerLevel anyLevel, ProviderData provider, GlobalPos ref) {
+        GlobalPos old = provider.getMainTransceiver();
+        provider.setMainTransceiver(ref.pos(), ref.dimension());
+        ProviderSavedData data = ProviderSavedData.get(anyLevel);
+        data.setDirty();
+        if (old != null && !old.equals(ref)) {
+            setTowerFlag(anyLevel.getServer(), old, false);
+        }
+        setTowerFlag(anyLevel.getServer(), ref, true);
+    }
+
+    private static void setTowerFlag(MinecraftServer server, GlobalPos ref, boolean main) {
+        ServerLevel level = server.getLevel(ref.dimension());
+        if (level == null || !level.isLoaded(ref.pos())) {
+            return;
+        }
+        if (level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity tower
+                && tower.isMainTower() != main) {
+            tower.setMainTower(main);
+        }
     }
 
     /**

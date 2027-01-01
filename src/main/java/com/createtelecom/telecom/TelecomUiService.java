@@ -538,12 +538,12 @@ public final class TelecomUiService {
                             || !(level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity)) {
                         notice = "Transceiver not found.";
                         error = true;
-                    } else if (!BackhaulNetwork.discover(level, provider).towerPositions().contains(ref.pos())) {
+                    } else if (!isSelectableTower(level, provider, ref.pos())) {
                         notice = "This transceiver is not connected to the provider network.";
                         error = true;
                     } else {
-                        provider.setMainTransceiver(ref.pos(), ref.dimension());
-                        ProviderSavedData.get(level).setDirty();
+                        ProviderNetwork.setMainTower(level, provider,
+                                GlobalPos.of(level.dimension(), ref.pos()));
                         ProviderNetwork.inspect(level, provider);
                         notice = "Main tower selected: " + ref.pos().getX() + ", "
                                 + ref.pos().getY() + ", " + ref.pos().getZ() + ".";
@@ -795,7 +795,10 @@ public final class TelecomUiService {
     private static void sendTowerList(ServerPlayer player, BlockPos terminalPos, ProviderData provider) {
         ServerLevel level = player.serverLevel();
         GlobalPos main = provider.getMainTransceiver();
-        List<BlockPos> towers = new ArrayList<>(BackhaulNetwork.discover(level, provider).towerPositions());
+        java.util.Set<BlockPos> candidates = new java.util.LinkedHashSet<>(
+                BackhaulNetwork.discover(level, provider).towerPositions());
+        candidates.addAll(ProviderNetwork.wiredTowerCandidates(level, provider));
+        List<BlockPos> towers = new ArrayList<>(candidates);
         towers.sort(Comparator
                 .comparingInt((BlockPos p) -> main != null && main.dimension().equals(level.dimension())
                         && main.pos().equals(p) ? 0 : 1)
@@ -812,6 +815,12 @@ public final class TelecomUiService {
                             + (selected ? "   [main tower]" : ""), selected));
         }
         PacketDistributor.sendToPlayer(player, new TowerListPayload(terminalPos, List.copyOf(lines)));
+    }
+
+    /** Backhaul towers plus any transceiver wired to this provider's servers. */
+    private static boolean isSelectableTower(ServerLevel level, ProviderData provider, BlockPos pos) {
+        return BackhaulNetwork.discover(level, provider).towerPositions().contains(pos)
+                || ProviderNetwork.wiredTowerCandidates(level, provider).contains(pos);
     }
 
     private static UUID parseUuid(String value) {

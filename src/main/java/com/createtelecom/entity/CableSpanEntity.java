@@ -233,7 +233,7 @@ public class CableSpanEntity extends Entity {
     public boolean hurt(DamageSource source, float amount) {
         if (level() instanceof ServerLevel && source.getEntity() instanceof Player player
                 && holdsWrench(player)) {
-            cut(player, true);
+            cut(player, !player.getAbilities().instabuild);
             return true;
         }
         return false;

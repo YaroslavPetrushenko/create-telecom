@@ -111,6 +111,10 @@ public final class BackhaulNetwork {
                 if (!(level.getBlockEntity(ref.pos()) instanceof SignalTransceiverBlockEntity candidate)) {
                     continue;
                 }
+                if (Math.abs(candidate.getSpeed()) < 1.0e-4F || candidate.isOverStressed()) {
+                    // A stopped or overloaded candidate cannot relay fibre or wireless backhaul.
+                    continue;
+                }
                 for (BlockPos servedPos : towers) {
                     if (!(level.getBlockEntity(servedPos) instanceof SignalTransceiverBlockEntity servedTower)) {
                         continue;

@@ -37,36 +37,31 @@ public final class LoadService {
         NetworkSnapshot snapshot = ProviderNetwork.inspect(server.overworld(), provider);
 
         if (snapshot.code() == NetworkSnapshot.Code.OVERLOADED && !snapshot.servers().isEmpty()) {
-            GlobalPos selected = snapshot.servers().getFirst();
             for (GlobalPos ref : snapshot.servers()) {
                 ServerLevel refLevel = server.getLevel(ref.dimension());
                 if (refLevel == null || !refLevel.isLoaded(ref.pos())) {
                     continue;
                 }
-                if (ref.equals(selected)) {
-                    java.util.List<ProviderServerBlockEntity> members = groupMembers(refLevel, ref.pos());
-                    if (members.isEmpty()) {
-                        continue;
+                java.util.List<ProviderServerBlockEntity> members = groupMembers(refLevel, ref.pos());
+                if (members.isEmpty()) {
+                    continue;
+                }
+                int ticks = 0;
+                for (ProviderServerBlockEntity member : members) {
+                    ticks = Math.max(ticks, member.getOverloadTicks());
+                }
+                ticks += 20;
+                if (ticks >= TelecomBalance.OVERLOAD_GRACE_TICKS) {
+                    for (ProviderServerBlockEntity member : members) {
+                        member.setFaulted(true);
+                        member.setOverloadTicks(0);
                     }
-                    int ticks = members.getFirst().getOverloadTicks() + 20;
-                    if (ticks >= TelecomBalance.OVERLOAD_GRACE_TICKS) {
-                        for (ProviderServerBlockEntity member : members) {
-                            member.setFaulted(true);
-                            member.setOverloadTicks(0);
-                        }
-                        CreateTelecom.LOGGER.info(
-                                "Provider {}: multiblock server at {} ({} blocks) faulted after sustained overload ({}/{} load)",
-                                provider.getName(), ref.pos(), members.size(), snapshot.load(), snapshot.capacity());
-                    } else {
-                        for (ProviderServerBlockEntity member : members) {
-                            member.setOverloadTicks(ticks);
-                        }
-                    }
+                    CreateTelecom.LOGGER.info(
+                            "Provider {}: multiblock server at {} ({} blocks) faulted after sustained overload ({}/{} load)",
+                            provider.getName(), ref.pos(), members.size(), snapshot.load(), snapshot.capacity());
                 } else {
-                    for (ProviderServerBlockEntity member : groupMembers(refLevel, ref.pos())) {
-                        if (member.getOverloadTicks() > 0) {
-                            member.setOverloadTicks(0);
-                        }
+                    for (ProviderServerBlockEntity member : members) {
+                        member.setOverloadTicks(ticks);
                     }
                 }
             }

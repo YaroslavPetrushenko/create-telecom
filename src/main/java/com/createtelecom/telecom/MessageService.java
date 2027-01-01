@@ -19,6 +19,10 @@ import java.util.UUID;
  */
 public final class MessageService {
     public static final int MAX_TEXT_LENGTH = 256;
+    /** Undeliverable messages expire so they stop counting as pending load. */
+    public static final long PENDING_TTL_TICKS = 72_000L;
+    /** Bounded central history; delivered messages beyond this are dropped oldest-first. */
+    public static final int MAX_STORED_MESSAGES = 512;
 
     private MessageService() {
     }
@@ -132,6 +136,25 @@ public final class MessageService {
         }
 
         long now = server.overworld().getGameTime();
+        boolean expired = messages.removeIf(message ->
+                !message.isDelivered() && now - message.getCreatedAt() >= PENDING_TTL_TICKS);
+        while (messages.size() > MAX_STORED_MESSAGES) {
+            MessageRecord oldestDelivered = null;
+            for (MessageRecord message : messages) {
+                if (message.isDelivered()
+                        && (oldestDelivered == null || message.getDeliveredAt() < oldestDelivered.getDeliveredAt())) {
+                    oldestDelivered = message;
+                }
+            }
+            if (oldestDelivered == null) {
+                break;
+            }
+            messages.remove(oldestDelivered);
+            expired = true;
+        }
+        if (expired) {
+            data.setDirty();
+        }
         for (MessageRecord message : messages) {
             if (message.isDelivered() || message.getDeliverAt() > now) {
                 continue;

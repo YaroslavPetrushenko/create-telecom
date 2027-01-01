@@ -1,13 +1,22 @@
 package com.createtelecom.block;
 
+import com.createtelecom.provider.ProviderSavedData;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+
+import javax.annotation.Nullable;
 
 /** Support and routing block for overhead optical fibre. */
 public class FiberPoleBlock extends Block implements IWrenchable {
@@ -22,6 +31,26 @@ public class FiberPoleBlock extends Block implements IWrenchable {
 
     public FiberPoleBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level instanceof ServerLevel serverLevel) {
+            ProviderSavedData.get(serverLevel).registerPole(
+                    GlobalPos.of(serverLevel.dimension(), pos.immutable()));
+        }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos,
+                            BlockState newState, boolean movedByPiston) {
+        if (level instanceof ServerLevel serverLevel && !state.is(newState.getBlock())) {
+            ProviderSavedData.get(serverLevel).unregisterPole(
+                    GlobalPos.of(serverLevel.dimension(), pos));
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

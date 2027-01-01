@@ -106,6 +106,11 @@ public final class SignalService {
 
     private static SignalInfo coverage(ServerLevel level, Player player, PhoneData phoneData,
                                        ProviderData provider, boolean slow) {
+        if (!player.level().dimension().equals(level.dimension())) {
+            // Radio coverage is dimension-local: a player in another dimension
+            // must not be counted as covered just because coordinates match.
+            return SignalInfo.none(true);
+        }
         GlobalPos ref = provider.getMainTransceiver();
         if (ref == null) {
             return SignalInfo.none(true);
