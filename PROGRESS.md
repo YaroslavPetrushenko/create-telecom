@@ -67,10 +67,11 @@ remaining work in [TODO.md](TODO.md).
 - **Terminal:** first placed terminal creates or reuses a provider for its owner.
   Owner has a Staff screen and manages online players; tariffs are mobile-only.
 - **Cables and topology:** all wiring is point-to-point stretched spans between
-  telecom blocks; there are no block-grid cable blocks. Network switches and fibre
-  poles are multi-span junction nodes. BFS treats every span as an edge and checks
-  reachability from the main transceiver; `BackhaulNetwork` adds fibre/wireless
-  backhaul between towers.
+  compatible telecom blocks; there are no block-grid cable blocks. Data topology
+  uses only Data Cable spans and network switches; fibre topology uses only Fibre
+  Cable spans and fibre poles. Adjacent blocks never connect on their own.
+  `ProviderNetwork` walks the data graph from the main transceiver and
+  `BackhaulNetwork` walks fibre plus wireless hops between towers.
 - **Stretched cables:** right-click a telecom network block with a Data/Fibre
   Cable, walk up to 32 blocks, right-click a second telecom block. One
   `CableSpanEntity` is created with a sagging 3D tube renderer. Allowed endpoints:

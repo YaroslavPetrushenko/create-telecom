@@ -138,7 +138,8 @@ public class SignalTransceiverBlockEntity extends KineticBlockEntity {
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(tag, registries, clientPacket);
         level = Math.max(MIN_LEVEL, tag.getInt("Level"));
-        generation = tag.getInt("Generation") == 0 ? MIN_GENERATION : tag.getInt("Generation");
+        int savedGeneration = tag.getInt("Generation") == 0 ? MIN_GENERATION : tag.getInt("Generation");
+        generation = Math.max(MIN_GENERATION, Math.min(DEFAULT_MAX_GENERATION, savedGeneration));
         mainTower = tag.getBoolean("MainTower");
         antennaLevel = tag.getInt("AntennaLevel");
         amplifierLevel = tag.getInt("AmplifierLevel");

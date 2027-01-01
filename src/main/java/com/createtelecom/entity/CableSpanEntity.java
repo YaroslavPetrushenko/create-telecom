@@ -127,11 +127,13 @@ public class CableSpanEntity extends Entity {
         return null;
     }
 
-    /**
-     * All loaded spans with an endpoint attached to the given block position.
-     * Both cable materials act as graph edges between telecom network blocks.
-     */
+    /** All loaded spans with an endpoint attached to the given block position. */
     public static List<CableSpanEntity> attachedTo(ServerLevel level, BlockPos pos) {
+        return attachedTo(level, pos, null);
+    }
+
+    /** Loaded spans of one material attached to {@code pos}. */
+    public static List<CableSpanEntity> attachedTo(ServerLevel level, BlockPos pos, Kind kind) {
         Set<CableSpanEntity> spans = SERVER_SPANS.get(level);
         if (spans == null || spans.isEmpty()) {
             return List.of();
@@ -139,6 +141,7 @@ public class CableSpanEntity extends Entity {
         List<CableSpanEntity> result = new ArrayList<>();
         for (CableSpanEntity span : spans) {
             if (!span.isRemoved()
+                    && (kind == null || span.kind() == kind)
                     && (pos.equals(span.startBlock()) || pos.equals(span.endBlock()))) {
                 result.add(span);
             }

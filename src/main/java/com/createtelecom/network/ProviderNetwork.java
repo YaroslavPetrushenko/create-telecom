@@ -353,10 +353,9 @@ public final class ProviderNetwork {
 
         while (!queue.isEmpty()) {
             BlockPos current = queue.poll();
-            for (Direction direction : Direction.values()) {
-                addDataNeighbour(level, current.relative(direction), visited, queue, servers);
-            }
-            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current)) {
+            // Only actual Data Cable spans are data edges. Adjacent blocks do
+            // not connect on their own; switches are the only data relays.
+            for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current, CableSpanEntity.Kind.DATA)) {
                 BlockPos other = span.otherBlock(current);
                 if (other != null) {
                     addDataNeighbour(level, other, visited, queue, servers);
@@ -373,8 +372,7 @@ public final class ProviderNetwork {
         }
         visited.add(next);
         BlockState state = level.getBlockState(next);
-        if (state.getBlock() instanceof NetworkSwitchBlock
-                || state.getBlock() instanceof FiberPoleBlock) {
+        if (state.getBlock() instanceof NetworkSwitchBlock) {
             queue.add(next);
         } else if (state.getBlock() instanceof SignalTransceiverBlock) {
             // Another transceiver terminates the wire; it is not a cable relay.

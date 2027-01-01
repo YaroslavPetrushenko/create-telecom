@@ -21,20 +21,34 @@ public final class PhoneInventory {
     }
 
     public static ItemStack findPhone(Player player) {
+        ItemStack fallback = ItemStack.EMPTY;
         ItemStack mainHand = player.getMainHandItem();
         if (mainHand.getItem() instanceof PhoneItem) {
-            return mainHand;
+            if (simData(mainHand) != null) {
+                return mainHand;
+            }
+            fallback = mainHand;
         }
         ItemStack offhand = player.getOffhandItem();
         if (offhand.getItem() instanceof PhoneItem) {
-            return offhand;
+            if (simData(offhand) != null) {
+                return offhand;
+            }
+            if (fallback.isEmpty()) {
+                fallback = offhand;
+            }
         }
         for (ItemStack stack : player.getInventory().items) {
             if (stack.getItem() instanceof PhoneItem) {
-                return stack;
+                if (simData(stack) != null) {
+                    return stack;
+                }
+                if (fallback.isEmpty()) {
+                    fallback = stack;
+                }
             }
         }
-        return ItemStack.EMPTY;
+        return fallback;
     }
 
     public static ItemStack findPhoneByNumber(Player player, String phoneNumber) {

@@ -46,33 +46,36 @@ public final class ChunkLoadingService {
         ProviderSavedData savedData = ProviderSavedData.get(server.overworld());
         Map<ResourceKey<Level>, Set<ChunkPos>> desired = new HashMap<>();
 
-        boolean anyProvider = false;
+        Set<ResourceKey<Level>> activeDimensions = new HashSet<>();
         for (ProviderData provider : savedData.getProviders()) {
             if (provider.getMainTransceiver() == null) {
                 continue;
             }
-            anyProvider = true;
-            addDesired(desired, provider.getMainTransceiver());
+            GlobalPos main = provider.getMainTransceiver();
+            activeDimensions.add(main.dimension());
+            addDesired(desired, main);
             for (GlobalPos serverPos : provider.getServers()) {
                 addDesired(desired, serverPos);
             }
-            // Wi-Fi and home-internet endpoints, plus passive cable relays.
-            for (GlobalPos routerPos : savedData.getRouters()) {
-                addDesired(desired, routerPos);
-            }
-            for (GlobalPos computerPos : savedData.getComputers()) {
-                addDesired(desired, computerPos);
-            }
-            for (GlobalPos switchPos : savedData.getSwitches()) {
-                addDesired(desired, switchPos);
-            }
-            for (GlobalPos polePos : savedData.getPoles()) {
-                addDesired(desired, polePos);
-            }
-            // Every placed transceiver can become a wireless hop for a provider.
-            for (GlobalPos tower : savedData.getTransceivers()) {
-                addDesired(desired, tower);
-            }
+        }
+        // Provider networks are dimension-local. Only infrastructure in a
+        // dimension which actually hosts a provider's main tower can be part
+        // of its data or fibre topology.
+        for (GlobalPos ref : savedData.getRouters()) {
+            addRelevant(desired, activeDimensions, ref);
+        }
+        for (GlobalPos ref : savedData.getComputers()) {
+            addRelevant(desired, activeDimensions, ref);
+        }
+        for (GlobalPos ref : savedData.getSwitches()) {
+            addRelevant(desired, activeDimensions, ref);
+        }
+        for (GlobalPos ref : savedData.getPoles()) {
+            addRelevant(desired, activeDimensions, ref);
+        }
+        // Every placed transceiver can become a wireless hop for a provider.
+        for (GlobalPos ref : savedData.getTransceivers()) {
+            addRelevant(desired, activeDimensions, ref);
         }
 
         for (ResourceKey<Level> dimension : union(ACTIVE.keySet(), desired.keySet())) {
@@ -109,6 +112,13 @@ public final class ChunkLoadingService {
         BlockPos pos = ref.pos();
         desired.computeIfAbsent(ref.dimension(), ignored -> new HashSet<>())
                 .add(new ChunkPos(pos.getX() >> 4, pos.getZ() >> 4));
+    }
+
+    private static void addRelevant(Map<ResourceKey<Level>, Set<ChunkPos>> desired,
+                                    Set<ResourceKey<Level>> activeDimensions, GlobalPos ref) {
+        if (ref != null && activeDimensions.contains(ref.dimension())) {
+            addDesired(desired, ref);
+        }
     }
 
     private static Set<ResourceKey<Level>> union(Set<ResourceKey<Level>> a, Set<ResourceKey<Level>> b) {

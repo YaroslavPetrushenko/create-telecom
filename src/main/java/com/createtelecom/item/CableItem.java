@@ -65,7 +65,9 @@ public class CableItem extends Item {
                 "Right-click a telecom network block, then right-click a second one to stretch a sagging cable.")
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal(
-                "Attaches only to servers, transceivers, routers, network switches and fibre poles.")
+                kind == CableSpanEntity.Kind.FIBER
+                        ? "Fibre cable attaches to transceivers, home routers and fibre poles."
+                        : "Data cable attaches to provider servers, transceivers and network switches.")
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(Component.literal(
                 "Only a Create wrench can cut a stretched cable.")

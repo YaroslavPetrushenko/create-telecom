@@ -47,13 +47,6 @@ public final class CableSpanService {
         }
         BlockPos clickedPos = context.getClickedPos();
         Vec3 clickedPoint = context.getClickLocation();
-        if (!isValidEndpoint(level, clickedPos)) {
-            player.displayClientMessage(Component.literal(
-                    "Cables can only attach to telecom network blocks: server, transceiver, router, network switch or fibre pole.")
-                    .withStyle(ChatFormatting.RED), true);
-            return;
-        }
-        registerPassiveEndpoint(level, clickedPos);
         long now = System.currentTimeMillis();
         Pending pending = PENDING.get(player.getUUID());
 
@@ -62,6 +55,21 @@ public final class CableSpanService {
             pending = null;
         }
 
+        if (pending != null && pending.blockPos().equals(clickedPos)) {
+            // Cancelling must work regardless of the cable type currently held.
+            PENDING.remove(player.getUUID());
+            player.displayClientMessage(Component.literal("Cable anchor cleared.")
+                    .withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        if (!isValidEndpoint(level, clickedPos, kind)) {
+            player.displayClientMessage(Component.literal(kind == CableSpanEntity.Kind.FIBER
+                    ? "Fibre cable can only attach to signal transceivers, home routers and fibre poles."
+                    : "Data cable can only attach to provider servers, signal transceivers and network switches.")
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        registerPassiveEndpoint(level, clickedPos);
         if (pending == null) {
             PENDING.put(player.getUUID(), new Pending(kind, level.dimension(),
                     clickedPos.immutable(), clickedPoint, now));
@@ -69,13 +77,6 @@ public final class CableSpanService {
                     "Cable anchor set. Right-click another block to stretch it (max "
                             + (int) MAX_SPAN_LENGTH + " blocks).")
                     .withStyle(ChatFormatting.AQUA), true);
-            return;
-        }
-        if (pending.blockPos().equals(clickedPos)) {
-            // Cancelling must work regardless of the cable type currently held.
-            PENDING.remove(player.getUUID());
-            player.displayClientMessage(Component.literal("Cable anchor cleared.")
-                    .withStyle(ChatFormatting.GRAY), true);
             return;
         }
         if (pending.kind() != kind) {
@@ -98,7 +99,7 @@ public final class CableSpanService {
                     .withStyle(ChatFormatting.RED), true);
             return;
         }
-        if (!isValidEndpoint(level, pending.blockPos())) {
+        if (!isValidEndpoint(level, pending.blockPos(), kind)) {
             PENDING.remove(player.getUUID());
             player.displayClientMessage(Component.literal(
                     "The first anchor block is gone; anchor cleared.")
@@ -133,17 +134,23 @@ public final class CableSpanService {
                 .withStyle(ChatFormatting.GREEN), true);
     }
 
-    /** Cables are only allowed between blocks that belong to the telecom network. */
-    public static boolean isValidEndpoint(ServerLevel level, BlockPos pos) {
+    /**
+     * Each cable material has its own physical topology: data cables connect
+     * servers/transceivers/switches, fibre connects transceivers/routers/poles.
+     */
+    public static boolean isValidEndpoint(ServerLevel level, BlockPos pos, CableSpanEntity.Kind kind) {
         if (!level.isLoaded(pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
+        if (kind == CableSpanEntity.Kind.FIBER) {
+            return state.getBlock() instanceof SignalTransceiverBlock
+                    || state.getBlock() instanceof RouterBlock
+                    || state.getBlock() instanceof FiberPoleBlock;
+        }
         return state.getBlock() instanceof ProviderServerBlock
                 || state.getBlock() instanceof SignalTransceiverBlock
-                || state.getBlock() instanceof RouterBlock
-                || state.getBlock() instanceof NetworkSwitchBlock
-                || state.getBlock() instanceof FiberPoleBlock;
+                || state.getBlock() instanceof NetworkSwitchBlock;
     }
 
     /** Passive relay blocks have no block entity; remember them for chunk loading. */

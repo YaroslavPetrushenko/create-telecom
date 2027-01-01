@@ -62,32 +62,15 @@ public final class BackhaulNetwork {
                 queue.add(start);
                 while (!queue.isEmpty()) {
                     BlockPos current = queue.poll();
-                    for (Direction direction : Direction.values()) {
-                        BlockPos next = current.relative(direction);
-                        if (!level.isLoaded(next) || visitedPassive.contains(next)) {
-                            continue;
-                        }
-                        BlockState state = level.getBlockState(next);
-                        if (state.getBlock() instanceof FiberPoleBlock
-                                || state.getBlock() instanceof NetworkSwitchBlock) {
-                            visitedPassive.add(next);
-                            queue.add(next);
-                        } else if (state.getBlock() instanceof SignalTransceiverBlock) {
-                            if (towers.add(next)) {
-                                pendingTowers.add(next);
-                            }
-                        } else if (state.getBlock() instanceof RouterBlock) {
-                            routers.add(next);
-                        }
-                    }
-                    for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current)) {
+                    // Only Fibre Cable spans are optical edges. Fibre poles
+                    // relay it; switches belong to the data topology.
+                    for (CableSpanEntity span : CableSpanEntity.attachedTo(level, current, CableSpanEntity.Kind.FIBER)) {
                         BlockPos other = span.otherBlock(current);
                         if (other == null || !level.isLoaded(other) || visitedPassive.contains(other)) {
                             continue;
                         }
                         BlockState state = level.getBlockState(other);
-                        if (state.getBlock() instanceof FiberPoleBlock
-                                || state.getBlock() instanceof NetworkSwitchBlock) {
+                        if (state.getBlock() instanceof FiberPoleBlock) {
                             visitedPassive.add(other);
                             queue.add(other);
                         } else if (state.getBlock() instanceof SignalTransceiverBlock) {
