@@ -41,8 +41,17 @@ public class HomeComputerBlock extends Block implements IBE<HomeComputerBlockEnt
     /** Laptop footprint and tilted screen from the supplied PC.json model. */
     private static final VoxelShape SHAPE = Shapes.or(
             Block.box(2, 0, 3, 14, 1, 11),      // laptop base / keyboard
-            Block.box(2, 0.2, 0, 14, 5, 2.4),   // lower tilted lid
-            Block.box(2, 4.5, 0, 14, 9, 2.0));  // upper tilted lid
+            // Stepped approximation of the 75-degree tilted screen slab.
+            Block.box(2, 0.273, 1.857, 14, 1.071, 3.036),
+            Block.box(2, 1.071, 1.643, 14, 1.870, 2.892),
+            Block.box(2, 1.870, 1.429, 14, 2.668, 2.678),
+            Block.box(2, 2.668, 1.215, 14, 3.467, 2.464),
+            Block.box(2, 3.467, 1.001, 14, 4.266, 2.250),
+            Block.box(2, 4.266, 0.787, 14, 5.064, 2.036),
+            Block.box(2, 5.064, 0.573, 14, 5.863, 1.822),
+            Block.box(2, 5.863, 0.359, 14, 6.662, 1.608),
+            Block.box(2, 6.662, 0.145, 14, 7.460, 1.394),
+            Block.box(2, 7.460, 0.000, 14, 8.259, 1.180));
 
     public HomeComputerBlock(Properties properties) {
         super(properties);
