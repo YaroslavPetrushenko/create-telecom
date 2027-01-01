@@ -34,6 +34,13 @@
 
 ## User requests — do not lose
 
+- [ ] **PC / Home Computer interface — later pass (requested 01.01.2027):**
+  remake the current simple terminal-style `DeviceScreen` for the laptop into a
+  truly beautiful, phone-quality custom interface built like a desktop OS,
+  **with more functions than the phone** (status, network/Wi-Fi/Ethernet,
+  browser-like/home-internet info, downloads/speed-test, settings and other
+  desktop apps). The temporary green terminal panel is not the final design.
+  Keep the author's `PC.json` laptop model and `pc.png`/`pc2.png` textures.
 - [x] Use the author's own Blockbench textures for terminal and server.
 - [x] 3×3 server is one whole 3×3 cuboid, like a Create fluid tank. A full layer
   placed one block at a time merges once all 3×3 blocks are present.
